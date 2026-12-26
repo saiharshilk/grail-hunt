@@ -734,7 +734,7 @@ def puffer():
     g.patch("zip", [(-.011, -.052), (.011, -.052), (.011, -.675), (-.011, -.675)], .006)
     g.cord([(0, y, .003) for y in np.linspace(-.055, -.67, 38)], .0028, mat="metal", sides=5)
     g.info["sp"] = sp
-    g.build(low_tris=700)
+    g.build(low_tris=2200)
 
 
 def coat():
