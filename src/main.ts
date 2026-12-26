@@ -75,7 +75,7 @@ function setMode(m: Mode) {
     ui.stick(false);
     if (document.pointerLockElement) document.exitPointerLock();
   }
-  if (m === 'roam' || m === 'title') ui.flip(null, '', null, false);
+  if (m !== 'browse') ui.flip(null, '', null, false);
   if (m === 'roam') ui.clear();
 }
 function roam(lock = true) {
@@ -83,8 +83,8 @@ function roam(lock = true) {
   if (lock) grabMouse();
 }
 let lockFails = 0;
-function grabMouse() {
-  if (touch || document.pointerLockElement || lockFails > 2) return;
+function grabMouse(asked = false) {
+  if (touch || document.pointerLockElement || (lockFails > 2 && !asked)) return;
   try {
     const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
     p?.catch?.(() => { lockFails++; });
@@ -93,7 +93,7 @@ function grabMouse() {
 document.addEventListener('pointerlockchange', () => {
   player.locked = document.pointerLockElement === canvas;
   if (player.locked) lockFails = 0;
-  ui.hint(null);
+  ui.hint(!player.locked && mode === 'roam' ? 'Click to look around' : null);
 });
 
 const signOf = (id: string) => LAYOUT.racks.find((r) => r.id === id)?.sign ?? LAYOUT.bins.find((b) => b.id === id)?.sign ?? '';
@@ -117,7 +117,6 @@ function openLook(item: Item, from: NonNullable<typeof look>['from'], id?: strin
   look = { item, from, id, slot, comps: false };
   shelves.dropHi();
   setMode('look');
-  ui.flip(null, '', null, false);
   stage.open(item, from === 'phone' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera);
   sfx.play('open');
   drawCard();
@@ -167,7 +166,6 @@ function grabItem() {
 function openPhone() {
   setMode('phone');
   if (shelves.browse) shelves.close();
-  ui.flip(null, '', null, false);
   ui.phone();
   ui.afterRender();
 }
@@ -367,7 +365,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const isTouch = e.pointerType !== 'mouse';
   if (mode === 'roam' && !isTouch) {
     if (player.locked) return use();
-    grabMouse();
+    grabMouse(true);
   }
   if (mode === 'phone') return roam();
   try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ }
@@ -529,7 +527,8 @@ requestAnimationFrame(frame);
   await loadFonts();
   tick();
   await Promise.all([factory.load(BASE, tick), store.load(BASE, renderer, scene, saleColor(game.s.day), tick)]);
-  scene.environmentIntensity = 1.15;
+  scene.environmentIntensity = 0.8;
+  scene.add(new THREE.HemisphereLight('#f0f4ff', '#cfc6ba', 1.1));
   stage = new Stage(factory, store.env);
   ui.thumb = (i) => stage.thumb(i, renderer);
   scene.add(shelves.group, ...people.all.map((p) => p.group));

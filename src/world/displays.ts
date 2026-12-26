@@ -54,6 +54,8 @@ export class Displays {
   readonly holders = new Map<string, Holder>();
   readonly targets: Target[] = [];
   private folded = foldedGeometry();
+  private riser = new THREE.BoxGeometry(0.34, 0.35, 0.26);
+  private riserMat = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.8 });
   browse: { h: Holder; side: number; focus: number; t: number } | null = null;
   private focusHi: { slot: Slot; hi: THREE.Group } | null = null;
   /** something moved: the shadow map needs a redraw */
@@ -155,6 +157,12 @@ export class Displays {
       const b = this.f.shape(model).box;
       m.position.y = 0.46 - b.min.y + 0.35;
       m.rotation.y -= 0.45;
+      if (!m.children.length) {
+        const r = new THREE.Mesh(this.riser, this.riserMat);
+        r.position.y = b.min.y - 0.175;
+        r.receiveShadow = r.castShadow = true;
+        m.add(r);
+      }
     }
     s.x = s.pos.x;
     s.out = 0;
@@ -228,7 +236,8 @@ export class Displays {
   /** Camera pose for the current rack or bin. */
   cameraPose(aspect: number) {
     const { h, side } = this.browse!;
-    const back = aspect < 0.8 ? 1.85 : aspect < 1.2 ? 1.55 : 1.32;
+    // the next row of clothes is only 1.8 m away, so narrow screens cannot just step back
+    const back = aspect < 1.2 ? 1.36 : 1.3;
     const rack = h.c.kind === 'rack';
     const x = rack ? this.focusX(h, this.browse!.focus) : h.x;
     return { pos: new THREE.Vector3(x + (rack ? 0.16 * side : 0), rack ? 1.42 : 1.62, h.z + side * (rack ? 0.32 + back : 0.55 + back * 0.82)), look: new THREE.Vector3(x, rack ? 1.17 : 1.06, h.z + side * 0.2) };

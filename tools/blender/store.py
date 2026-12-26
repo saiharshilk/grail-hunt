@@ -17,6 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import *  # noqa
+from denoise import denoise_lightmap
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--size", type=int, default=1024)
@@ -507,7 +508,7 @@ for o in targets:
 bpy.context.view_layer.objects.active = targets[0]
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0012, area_weight=0, correct_aspect=True, scale_to_bounds=False)
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0021, area_weight=0, correct_aspect=True, scale_to_bounds=False)
 bpy.ops.object.mode_set(mode="OBJECT")
 json.dump(SIGNS, open(os.path.join(HERE, "../../src/data/signs.json"), "w"))
 print("tris", sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs), "signs", len(SIGNS), flush=True)
@@ -555,6 +556,17 @@ if not A.no_bake:
     import cv2
     from PIL import Image
 
+    # Blender pads each object on its own and overwrites its neighbours in a shared
+    # image, so bake one joined copy instead of the separate meshes
+    copies = []
+    for o in targets:
+        d_ = o.copy()
+        d_.data = o.data.copy()
+        sc.collection.objects.link(d_)
+        copies.append(d_)
+        o.hide_render = True
+    whole = join(copies, "whole")
+
     def bake(size, samples, passes, margin):
         """Bake every surface into one float image, returned top row first."""
         img = bpy.data.images.new("lm", size, size, float_buffer=True, alpha=False)
@@ -565,9 +577,8 @@ if not A.no_bake:
                 n.image = img
                 m_.node_tree.nodes.active = n
         bpy.ops.object.select_all(action="DESELECT")
-        for o in targets:
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = targets[0]
+        whole.select_set(True)
+        bpy.context.view_layer.objects.active = whole
         sc.cycles.samples = samples
         bpy.ops.object.bake(type="DIFFUSE", pass_filter=passes, use_clear=True, margin=margin)
         px = np.empty(size * size * 4, np.float32)
@@ -579,13 +590,8 @@ if not A.no_bake:
     direct = bake(A.size, max(8, A.samples // 3), {"DIRECT"}, 6)
     print("direct done", flush=True)
     bounce = bake(A.size // 2, A.samples * 2, {"INDIRECT"}, 6)
-    b_ = np.sqrt(np.maximum(bounce, 0))
-    for d_, sc_, ss_ in ((9, .22, 3), (15, .10, 6), (15, .06, 7)):
-        b_ = cv2.bilateralFilter(b_, d_, sc_, ss_)
-    bounce = cv2.resize(b_ * b_, (A.size, A.size), interpolation=cv2.INTER_LINEAR)
-    d2 = np.sqrt(np.maximum(direct, 0))
-    direct = cv2.bilateralFilter(d2, 7, .10, 2) ** 2
-    px = direct + bounce
+    bounce = cv2.resize(denoise_lightmap(bounce), (A.size, A.size), interpolation=cv2.INTER_LINEAR)
+    px = denoise_lightmap(direct) + bounce
     SCALE = 4.0
     e = np.clip(px / SCALE, 0, 1)
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e ** (1 / 2.4) - .055)

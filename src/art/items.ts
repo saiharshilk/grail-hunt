@@ -13,6 +13,22 @@ import { drawLabel, drawPriceTag } from './tags';
 /** The bottom slice of every texture is a row of flat swatches for soles, cords, buttons... */
 const MAIN = 0.94;
 const SLOTS = ['cord', 'button', 'metal', 'sole', 'outsole', 'lace', 'inner', 'trim', 'white'] as const;
+/** Models ship quantized; merging and moving them needs plain floats. */
+function floats(g: THREE.BufferGeometry) {
+  const out = new THREE.BufferGeometry();
+  out.setIndex(g.index!.clone());
+  for (const [k, a] of Object.entries(g.attributes)) {
+    if (!['position', 'normal', 'uv', 'color'].includes(k)) continue;
+    const n = k === 'uv' ? 2 : 3, f = new Float32Array(a.count * n);
+    for (let i = 0; i < a.count; i++) {
+      f[i * n] = a.getX(i);
+      f[i * n + 1] = a.getY(i);
+      if (n > 2) f[i * n + 2] = a.getZ(i);
+    }
+    out.setAttribute(k, new THREE.BufferAttribute(f, n));
+  }
+  return out;
+}
 const swatchUV = (i: number) => [(i + 0.5) / SLOTS.length, (1 + MAIN) / 2];
 const MODELS: Model[] = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt', 'lowtop', 'hightop', 'runner', 'boot', 'loafer', 'tote', 'duffel', 'flapbag', 'backpack', 'cap', 'beanie', 'bucket'];
 const RIBBED = new Set<Model>(['crewneck', 'hoodie', 'ziphoodie', 'bomber', 'sweats']);
@@ -93,8 +109,7 @@ export class ItemFactory {
         if (!(o instanceof THREE.Mesh)) return;
         const low = /_low/.test(o.name + (o.parent?.name ?? ''));
         const slot = (o.material as THREE.Material).name;
-        const geo = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
-        for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) geo.deleteAttribute(k);
+        const geo = floats(o.geometry as THREE.BufferGeometry).applyMatrix4(o.matrixWorld);
         // one layout for everything so the pieces can be merged
         const col = geo.getAttribute('color'), n = geo.getAttribute('position').count;
         const cc = new Float32Array(n * 3).fill(1);
@@ -112,11 +127,12 @@ export class ItemFactory {
       tick();
     }), (async () => {
       const g = await L.loadAsync(`${base}models/hangers.glb`);
+      g.scene.updateMatrixWorld(true);
       const grab = (name: string) => {
         const out: THREE.BufferGeometry[] = [];
         g.scene.traverse((o) => {
           if (!(o instanceof THREE.Mesh) || (o.parent?.name !== name && o.name !== name)) return;
-          const geo = (o.geometry as THREE.BufferGeometry).clone();
+          const geo = floats(o.geometry as THREE.BufferGeometry).applyMatrix4(o.matrixWorld);
           const c = new THREE.Color({ wood: '#c08a52', metal: '#b9bcc2', inner: '#26262a' }[(o.material as THREE.Material).name] ?? '#fff');
           const n = geo.getAttribute('position').count, cc = new Float32Array(n * 3);
           for (let i = 0; i < n; i++) cc.set([c.r, c.g, c.b], i * 3);

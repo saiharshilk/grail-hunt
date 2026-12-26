@@ -1,0 +1,101 @@
+// Plays a full loop in a real browser: rack, label, comps, bag, pay, list, sleep, sell, reload.
+// Needs the dev server on :5173.  node tests/game.e2e.cjs
+const { chromium } = require('playwright');
+const assert = require('node:assert');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 640, height: 400 } });
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await p.goto('http://localhost:5173/');
+  const go = async () => {
+    await p.waitForSelector('#start:not([hidden]) [data-act=start]', { timeout: 60000 });
+    await p.click('[data-act=start]');
+  };
+  const mode = () => p.evaluate(() => G.mode);
+  const state = (f) => p.evaluate(f);
+  const stand = (x, z, yaw) => p.evaluate(([x, z, y]) => { G.player.pos.set(x, 0, z); G.player.yaw = y; G.player.pitch = -0.1; }, [x, z, yaw]);
+  await go();
+
+  // walking stops at furniture
+  await stand(-1.3, 1.6, 0);
+  await p.keyboard.down('w');
+  await p.waitForTimeout(1500);
+  await p.keyboard.up('w');
+  assert(await state(() => G.player.pos.z > 0.5), 'walked through a rack');
+
+  // flip through every hanger and come out the other end
+  await stand(-1.3, -0.9, 0);
+  await p.waitForSelector('#prompt:not([hidden])');
+  await p.keyboard.press('e');
+  assert.equal(await mode(), 'browse');
+  for (let i = 0; i < 16; i++) await p.keyboard.press('d');
+  assert(await state(() => { const s = G.shelves.place; return s.n === s.of; }), 'did not reach the end of the rack');
+  await p.keyboard.press('a');
+
+  // look, read, comps, bag
+  await p.keyboard.press('e');
+  assert.equal(await mode(), 'look');
+  await p.keyboard.press('r');
+  await p.waitForSelector('#card img');
+  await p.keyboard.press('c');
+  await p.waitForSelector('#card .comps');
+  await p.keyboard.press('f');
+  assert.equal(await mode(), 'browse');
+  assert.equal(await state(() => G.game.s.bag.length), 1);
+  await p.keyboard.press('f');
+  await p.keyboard.press('q');
+  assert.equal(await mode(), 'roam');
+
+  // the bag view cannot take money, the register can
+  await p.keyboard.press('b');
+  assert(await p.isDisabled('[data-act=pay]'), 'paid without a register');
+  await p.click('[data-act=unbag]');
+  assert.equal(await state(() => G.game.s.bag.length), 1);
+  await p.click('[data-act=closemodal]');
+  await stand(-7.4, 3.9, Math.PI);
+  await p.waitForFunction(() => /Check out/.test(document.querySelector('#prompt').textContent));
+  await p.keyboard.press('e');
+  const cash = await state(() => G.game.s.cash);
+  await p.click('[data-act=pay]');
+  assert(await state(() => G.game.s.cash) < cash);
+  assert.equal(await state(() => G.game.s.closet.length), 1);
+
+  // list it cheap, go home, and it should be gone within a few nights
+  await p.keyboard.press('p');
+  await p.click('[data-act=sellform]');
+  await p.fill('#ask', '1');
+  await p.click('[data-act=post]');
+  assert.equal(await state(() => G.game.s.listings.length), 1);
+  await p.click('[data-act=closephone]');
+  for (let d = 0; d < 12 && (await state(() => G.game.s.listings.length)); d++) {
+    await stand(6.6, 5.6, Math.PI);
+    await p.waitForFunction(() => /Call it/.test(document.querySelector('#prompt').textContent));
+    await p.keyboard.press('e');
+    await p.click('[data-act=sleep]');
+    await p.click('[data-act=morning]');
+  }
+  assert.equal(await state(() => G.game.s.stats.sold), 1, 'never sold');
+
+  // an offer can be countered from the phone
+  await p.evaluate(() => {
+    const s = G.game.s, item = s.stock.rack3.find(Boolean);
+    s.listings.push({ item, paid: 5, price: 50, day: s.day, views: 9, likes: 1, offers: [{ id: 'x1', buyer: 'tester', amount: 30, max: 45, msg: 'hi', day: s.day }] });
+    G.act('phone', {});
+    G.act('tab', { tab: 'listings' });
+  });
+  await p.click('[data-act=counter]');
+  await p.fill('#ctr', '44');
+  await p.click('[data-act=sendcounter]');
+  assert.equal(await state(() => G.game.s.stats.sold), 2);
+
+  // progress survives a reload
+  const want = await state(() => [G.game.s.day, G.game.s.cash]);
+  await p.reload();
+  await go();
+  assert.deepEqual(await state(() => [G.game.s.day, G.game.s.cash]), want);
+  assert.deepEqual(errors, []);
+  await b.close();
+  console.log('full loop ok');
+})().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
