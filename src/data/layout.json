@@ -1,0 +1,246 @@
+{
+ "room": {
+  "w": 20,
+  "d": 15,
+  "h": 3.4
+ },
+ "railY": 1.62,
+ "racks": [
+  {
+   "id": "rack0",
+   "x": -5.2,
+   "z": -4.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "jackets",
+   "sign": "OUTERWEAR"
+  },
+  {
+   "id": "rack1",
+   "x": -1.3,
+   "z": -4.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "jackets",
+   "sign": "JACKETS & COATS"
+  },
+  {
+   "id": "rack2",
+   "x": 2.6,
+   "z": -4.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "hoodies",
+   "sign": "HOODIES"
+  },
+  {
+   "id": "rack3",
+   "x": -5.2,
+   "z": -2.0,
+   "len": 2.7,
+   "slots": 15,
+   "section": "tees",
+   "sign": "GRAPHIC TEES"
+  },
+  {
+   "id": "rack4",
+   "x": -1.3,
+   "z": -2.0,
+   "len": 2.7,
+   "slots": 15,
+   "section": "tees",
+   "sign": "TEES"
+  },
+  {
+   "id": "rack5",
+   "x": 2.6,
+   "z": -2.0,
+   "len": 2.7,
+   "slots": 15,
+   "section": "sweats",
+   "sign": "SWEATERS & CREWS"
+  },
+  {
+   "id": "rack6",
+   "x": -5.2,
+   "z": 0.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "shirts",
+   "sign": "BUTTON-UPS"
+  },
+  {
+   "id": "rack7",
+   "x": -1.3,
+   "z": 0.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "shirts2",
+   "sign": "POLOS & SHORT SLEEVE"
+  },
+  {
+   "id": "rack8",
+   "x": 2.6,
+   "z": 0.3,
+   "len": 2.7,
+   "slots": 15,
+   "section": "denim",
+   "sign": "DENIM"
+  },
+  {
+   "id": "rack9",
+   "x": -5.2,
+   "z": 2.6,
+   "len": 2.7,
+   "slots": 15,
+   "section": "womens",
+   "sign": "WOMEN'S"
+  },
+  {
+   "id": "rack10",
+   "x": -1.3,
+   "z": 2.6,
+   "len": 2.7,
+   "slots": 15,
+   "section": "pants",
+   "sign": "PANTS & SWEATS"
+  },
+  {
+   "id": "rack11",
+   "x": 2.6,
+   "z": 2.6,
+   "len": 2.7,
+   "slots": 15,
+   "section": "shorts",
+   "sign": "SHORTS & SKIRTS"
+  }
+ ],
+ "bins": [
+  {
+   "id": "bin0",
+   "x": 0.2,
+   "z": 5.2,
+   "w": 1.25,
+   "d": 0.85,
+   "h": 0.72,
+   "slots": 12,
+   "price": 3,
+   "sign": "$3 BIN"
+  },
+  {
+   "id": "bin1",
+   "x": 2.1,
+   "z": 5.2,
+   "w": 1.25,
+   "d": 0.85,
+   "h": 0.72,
+   "slots": 12,
+   "price": 3,
+   "sign": "$3 BIN"
+  },
+  {
+   "id": "bin2",
+   "x": -1.7,
+   "z": 5.2,
+   "w": 1.25,
+   "d": 0.85,
+   "h": 0.72,
+   "slots": 12,
+   "price": 5,
+   "sign": "$5 BIN"
+  }
+ ],
+ "shelves": [
+  {
+   "id": "shoes0",
+   "kind": "shoes",
+   "x": -3.6,
+   "z": -7.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "SHOES"
+  },
+  {
+   "id": "shoes1",
+   "kind": "shoes",
+   "x": -0.6,
+   "z": -7.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "SNEAKERS"
+  },
+  {
+   "id": "hats0",
+   "kind": "hats",
+   "x": 2.4,
+   "z": -7.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.55,
+    1.0,
+    1.45
+   ],
+   "per": 6,
+   "sign": "HATS"
+  },
+  {
+   "id": "bags0",
+   "kind": "bags",
+   "x": 9.7,
+   "z": -3.4,
+   "rot": -90,
+   "w": 3.0,
+   "d": 0.46,
+   "levels": [
+    0.25,
+    0.9,
+    1.55
+   ],
+   "per": 5,
+   "sign": "BAGS"
+  }
+ ],
+ "case": {
+  "id": "case0",
+  "x": 9.35,
+  "z": 0.9,
+  "rot": -90,
+  "w": 2.6,
+  "d": 0.6,
+  "slots": 5,
+  "sign": "DESIGNER CASE"
+ },
+ "counter": {
+  "x": -7.4,
+  "z": 4.9,
+  "w": 3.2,
+  "d": 0.8
+ },
+ "door": {
+  "x": 6.6,
+  "w": 2.0
+ },
+ "spawn": {
+  "x": 6.4,
+  "z": 6.2,
+  "yaw": 0.45
+ }
+}

@@ -264,7 +264,7 @@ def pillow(w, h, d, n=22, corner=.18, pinch=.0, taper=0.0, sag=.0):
                 V.append((x * ww, y, z * h / 2 + h / 2 - sag * (1 - a * a) * max(0, b) ** 2 * h))
                 u = (a + 1) / 2
                 U.append(((u if side < 0 else 1 + (1 - u)) * .5, (b + 1) / 2))
-        F += grid_faces(n + 1, n + 1, flip=side > 0, off=off)
+        F += grid_faces(n + 1, n + 1, flip=side < 0, off=off)
     return V, F, U
 
 

@@ -1,0 +1,19 @@
+<!doctype html><body style="margin:0;background:#cfc8bd;font:11px Inter"><style>span{position:absolute;transform:translateX(-50%);white-space:nowrap}</style><script type="module">
+// /dev/catalog.html?t=grail&o=0&c=8&n=24&v=1 : every design in a tier. v is the colourway, b=1 shows backs
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { ItemFactory, isBottom, isGarment } from '/src/art/items.ts';
+import { loadFonts } from '/src/art/fonts.ts';
+import { CATALOG } from '/src/data/catalog.ts';
+const q=new URLSearchParams(location.search),cols=+(q.get('c')||8),n=+(q.get('n')||24),o=+(q.get('o')||0),v=+(q.get('v')||0);
+const W=innerWidth,H=innerHeight,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);r.toneMapping=THREE.NeutralToneMapping;
+const s=new THREE.Scene();s.background=new THREE.Color('#cfc8bd');s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.75;
+const L=new THREE.DirectionalLight('#fff',1.6);L.position.set(-3,5,6);s.add(L);
+await loadFonts();const f=new ItemFactory(512,1024,8,99);await f.load('/',()=>{});
+const list=CATALOG.filter(d=>(q.get('q')?d.id.includes(q.get('q')):d.tier===q.get('t'))).slice(o,o+n);const rows=Math.ceil(list.length/cols),cw=W/cols,ch=H/rows;
+const cam=new THREE.OrthographicCamera(0,W,H,0,-2000,2000);
+list.forEach((d,i)=>{const g=f.high({uid:'u'+i,design:d.id,brand:d.brands[0],color:v%d.colors.length,seed:i*77+5+o});const b=new THREE.Box3();g.children.forEach(c=>{c.geometry.computeBoundingBox();b.union(c.geometry.boundingBox)});const z=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+ const k=Math.min(cw*.92/z.x,ch*.86/z.y,isGarment(d.model)?ch*.86/.75:1e9);const w=new THREE.Group(),u=g.clone();u.position.copy(c).multiplyScalar(-1);w.add(u);w.scale.setScalar(k);w.rotation.y=(q.get('b')?Math.PI:0)+(isGarment(d.model)?.12:.35);if(!isGarment(d.model))w.rotation.x=.25;w.position.set((i%cols+.5)*cw,H-(Math.floor(i/cols)+.47)*ch,0);s.add(w);
+ const t=document.createElement('span');t.textContent=d.brands[0]+' '+d.name;t.style.cssText=`left:${(i%cols+.5)*cw}px;top:${(Math.floor(i/cols)+1)*ch-14}px`;document.body.append(t);r.render(s,cam)});
+r.render(s,cam);document.title='ready';
+</script></body>

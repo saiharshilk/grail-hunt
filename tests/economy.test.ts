@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import { BRANDS } from '../src/data/brands';
+import { CATALOG, DESIGN, SECTION } from '../src/data/catalog';
+import SIGNS from '../src/data/signs.json';
+import { counterOffer, payout, worth } from '../src/sim/market';
+import { Rng } from '../src/sim/rng';
+import { CONTAINERS, Game } from '../src/sim/state';
+import { priceToday, saleColor } from '../src/sim/stock';
+
+describe('catalogue', () => {
+  it('has unique ids, real brands and sane values', () => {
+    expect(new Set(CATALOG.map((d) => d.id)).size).toBe(CATALOG.length);
+    for (const d of CATALOG) {
+      expect(d.brands.length, d.id).toBeGreaterThan(0);
+      for (const b of d.brands) expect(BRANDS[b], `${d.id}: ${b}`).toBeTruthy();
+      expect(d.colors.every((c) => /^#[0-9a-f]{6}$/i.test(c.a)), d.id).toBe(true);
+      expect(d.value).toBeGreaterThan(0);
+      expect(SECTION[d.model]).toBeTruthy();
+    }
+  });
+  it('uses every brand', () => {
+    const used = new Set(CATALOG.flatMap((d) => d.brands));
+    expect(Object.keys(BRANDS).filter((b) => !used.has(b))).toEqual([]);
+  });
+  it('fits the sign atlas', () => expect(SIGNS.length).toBeLessThanOrEqual(32));
+});
+
+describe('stock', () => {
+  it('is mostly junk with the odd grail', () => {
+    const n = { filler: 0, mid: 0, hype: 0, grail: 0 };
+    for (let s = 1; s <= 60; s++) for (const c of CONTAINERS) if (c.kind !== 'case') for (const i of Game.fresh(s).stock[c.id]) if (i) n[DESIGN[i.design].tier]++;
+    const all = n.filler + n.mid + n.hype + n.grail;
+    expect(n.filler / all).toBeGreaterThan(0.68);
+    expect(n.hype / all).toBeLessThan(0.06);
+    expect(n.grail / all).toBeGreaterThan(0.002);
+    expect(n.grail / all).toBeLessThan(0.015);
+  });
+  it('halves today’s tag colour', () => {
+    const i = Object.values(Game.fresh(3).stock).flat().find((x) => x)!;
+    expect(priceToday({ ...i, tag: saleColor(1), price: 9.99 }, 1)).toBe(5);
+    expect(new Set([1, 2, 3, 4, 5].map(saleColor)).size).toBe(5);
+  });
+});
+
+const grab = (g: Game) => {
+  const c = CONTAINERS.find((x) => x.kind === 'bin')!;
+  const k = g.s.stock[c.id].findIndex(Boolean);
+  return { c, k, item: g.take(c.id, k)! };
+};
+describe('a trip to the shop', () => {
+  it('takes, puts back, pays and respects the bag size', () => {
+    const g = new Game(Game.fresh(5));
+    const { c, k, item } = grab(g);
+    expect(g.s.stock[c.id][k]).toBeNull();
+    g.putBack(item.uid);
+    expect(g.s.stock[c.id][k]).toBe(item);
+    for (let i = 0; i < 9; i++) grab(g);
+    expect(g.s.bag.length).toBe(6);
+    const total = g.total;
+    expect(g.checkout()).toBe(true);
+    expect(g.s.cash).toBeCloseTo(40 - total, 2);
+    expect(g.s.closet.length).toBe(6);
+  });
+  it('refuses a sale you cannot afford', () => {
+    const g = new Game(Game.fresh(5));
+    grab(g);
+    g.s.cash = 0.5;
+    expect(g.checkout()).toBe(false);
+    expect(g.s.bag.length).toBe(1);
+  });
+  it('returns unpaid pieces to the rack overnight and restocks', () => {
+    const g = new Game(Game.fresh(5));
+    grab(g);
+    const before = JSON.stringify(g.s.stock);
+    g.endDay();
+    expect(g.s.bag.length).toBe(0);
+    expect(g.s.day).toBe(2);
+    expect(JSON.stringify(g.s.stock)).not.toBe(before);
+  });
+  it('bails you out when you have nothing left', () => {
+    const g = new Game(Game.fresh(5));
+    g.s.cash = 1;
+    expect(g.endDay().broke).toBe(true);
+    expect(g.s.cash).toBe(16);
+  });
+});
+
+describe('selling', () => {
+  const setup = (mult: number, seed: number) => {
+    const g = new Game(Game.fresh(seed));
+    const item = { ...Object.values(g.s.stock).flat().find((i) => i && DESIGN[i.design].tier === 'mid')! };
+    g.s.closet.push({ item, paid: 8, day: 1 });
+    const w = worth(item, g.s.trends);
+    g.list(item.uid, w * mult);
+    return { g, w };
+  };
+  const soldBy = (mult: number, days: number) => {
+    let n = 0;
+    for (let s = 1; s <= 80; s++) {
+      const { g } = setup(mult, s);
+      for (let d = 0; d < days; d++) g.endDay();
+      n += g.s.stats.sold;
+    }
+    return n / 80;
+  };
+  it('moves fairly priced pieces and leaves greedy ones sitting', () => {
+    const cheap = soldBy(0.7, 3), fair = soldBy(1, 3), greedy = soldBy(1.8, 3);
+    expect(cheap).toBeGreaterThan(fair);
+    expect(fair).toBeGreaterThan(0.35);
+    expect(greedy).toBeLessThan(0.08);
+  });
+  it('pays out minus the fee', () => {
+    const { g } = setup(1, 4);
+    const l = g.s.listings[0];
+    const cash = g.s.cash;
+    g.sell(l, 50);
+    expect(g.s.cash).toBeCloseTo(cash + payout(50), 2);
+    expect(g.s.stats.best!.profit).toBe(37);
+  });
+  it('handles counters', () => {
+    const o = () => ({ id: 'a', buyer: 'x', amount: 40, max: 50, msg: '', day: 1 });
+    const r = new Rng(1);
+    expect(counterOffer(o(), 49, r).ok).toBe(true);
+    const a = o();
+    expect(counterOffer(a, 60, r)).toMatchObject({ ok: false, gone: false });
+    expect(a.amount).toBe(49);
+    expect(counterOffer(a, 60, r)).toMatchObject({ ok: false, gone: true });
+    expect(counterOffer(o(), 90, r)).toMatchObject({ ok: false, gone: true });
+  });
+  it('lets a sensible player grow the bankroll', () => {
+    // buys anything where comps clear twice the sticker, lists at market
+    let up = 0;
+    for (let s = 1; s <= 30; s++) {
+      const g = new Game(Game.fresh(s * 13));
+      for (let d = 0; d < 6; d++) {
+        for (const c of CONTAINERS) g.s.stock[c.id].forEach((i, k) => {
+          if (i && worth(i, g.s.trends) > g.price(i) * 2.2 + 6 && g.total + g.price(i) <= g.s.cash) g.take(c.id, k);
+        });
+        g.checkout();
+        for (const o of [...g.s.closet]) g.list(o.item.uid, worth(o.item, g.s.trends));
+        g.endDay();
+        for (const l of [...g.s.listings]) { const best = l.offers.sort((a, b) => b.amount - a.amount)[0]; if (best && best.amount > l.price * 0.8) g.accept(l, best); }
+      }
+      if (g.s.cash > 80) up++;
+    }
+    expect(up).toBeGreaterThan(24);
+  });
+});
