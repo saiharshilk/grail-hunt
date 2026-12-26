@@ -231,7 +231,7 @@ def hightop():
 
 
 def runner():
-    shoe("runner", sole_h=(.046, .045, .042, .038, .035, .034, .034, .035, .037, .042), flare=.010, sculpt=.0022, out_frac=.22, tongue=.022,
+    shoe("runner", sole_h=(.046, .045, .042, .038, .035, .034, .034, .035, .037, .042), flare=.010, sculpt=.0014, out_frac=.22, tongue=.022,
          top=(.080, .086, .078, .068, .074, .070, .056, .048, .042, .026))
 
 
@@ -321,15 +321,13 @@ def duffel():
     f = grid_faces(N, M, wrap=True)
     f.append(tuple(range(M))[::-1])
     f.append(tuple(range((N - 1) * M, N * M)))
-    ob = mesh_object("b", v, f, u, mt("main"))
-    ps.append(ob)
+    ps.append(atlas_object("b", v, f, W / 2, H, mt("main")))
     for y in (-.062, .062):
         add(ps, handle(.075, .232, .125, y, .0068), "trim")
         for x in (-.075, .075):
             add(ps, tube([(x, y * 1.63, .10), (x, y * 1.61, .17), (x, y * 1.39, .213), (x, y * 1.05, .232)], .0105, 6), "trim")
             add(ps, ring((x, y * 1.04, .238), .011, .0028), "metal")
     for s in (-1, 1):
-        add(ps, tube([(s * .231, -.06, .05), (s * .236, 0, .055), (s * .231, .06, .05)], .008, 4), "trim")
         add(ps, tube([(s * .225, 0, .02), (s * .237, 0, .12), (s * .215, 0, .215)], .011, 4), "trim")
         add(ps, ring((s * .222, 0, .222), .013, .0028, "x"), "metal")
     add(ps, tube([(x, 0, .243 - .016 * (1 - (x / .23) ** 2)) for x in np.linspace(-.2, .2, 14)], .0045, 6), "metal")
@@ -355,7 +353,7 @@ def flapbag():
             v.append((a * .132, y, z))
             u.append(((a + 1) / 4, z / .17 if z < .17 else .99))
     ps.append(mesh_object("fl", v, grid_faces(n + 1, k + 1, flip=False), u, mt("main")))
-    rim = [(a * .132, -(.047 * max(0, 1 - abs(a) ** 6) ** .42) - .002, .176 - (.105 + .012 * (1 - abs(a) ** 3))) for a in np.linspace(-.99, .99, 24)]
+    rim = [(a * .132, -(.047 * max(0, 1 - abs(a) ** 6) ** .42) - .002, .176 - (.105 + .012 * (1 - abs(a) ** 3))) for a in np.linspace(-.93, .93, 24)]
     add(ps, tube(rim, .0022, 6), "trim")
     # clasp
     add(ps, ([(-.017, -.052, .062), (.017, -.052, .062), (.017, -.052, .088), (-.017, -.052, .088), (-.013, -.056, .066), (.013, -.056, .066), (.013, -.056, .084), (-.013, -.056, .084)],
@@ -370,7 +368,7 @@ def flapbag():
         up = np.array([0, 1, 0]) if i % 2 else np.cross(d, [0, 1, 0])
         loop = [tuple(np.array(c) + d * math.cos(t) * L * .68 + up * math.sin(t) * .0042) for t in np.linspace(0, 6.283, 11)[:-1]]
         add(ps, tube(loop, .0012, 4, closed=True), "metal")
-    finish(join(ps, "flapbag"), "flapbag", 900)
+    finish(join(ps, "flapbag"), "flapbag", 2600)
 
 
 def backpack():
@@ -388,6 +386,33 @@ def backpack():
     for s in (-1, 1):
         add(ps, tube([(s * .06, .035, .40), (s * .085, .10, .37), (s * .098, .125, .25), (s * .105, .10, .12), (s * .125, .05, .05)], .010, 6), "trim")
     finish(join(ps, "backpack"), "backpack", 700)
+
+
+def atlas_object(name, V, F, R, h, mat):
+    """Front and back halves each get their own half of the texture. Vertices on the side
+    seam are doubled, otherwise one strip of faces would run across the whole picture."""
+    V = np.array(V, float)
+    tri = np.array([t for f in F for t in ([(f[0], f[i], f[i + 1]) for i in range(1, len(f) - 1)])])
+    N = np.zeros_like(V)
+    fn = np.cross(V[tri[:, 1]] - V[tri[:, 0]], V[tri[:, 2]] - V[tri[:, 0]])
+    for k in range(3):
+        np.add.at(N, tri[:, k], fn)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    ids, nv, nf, uv = {}, [], [], []
+    for f in F:
+        back = V[list(f), 1].mean() > 0
+        g = []
+        for i in f:
+            if (i, back) not in ids:
+                ids[(i, back)] = len(nv)
+                nv.append(i)
+                u = min(.998, max(.002, (V[i, 0] / R + 1) / 2))
+                uv.append(((1 + (1 - u) if back else u) * .5, min(1, max(0, V[i, 2] / h))))
+            g.append(ids[(i, back)])
+        nf.append(g)
+    ob = mesh_object(name, V[nv], nf, uv, mat)
+    ob.data.normals_split_custom_set_from_vertices([tuple(N[i]) for i in nv])
+    return ob
 
 
 # ---------- hats ----------
@@ -410,8 +435,8 @@ def dome(R=.088, h=.125, n=48, m=16, fx=1.0, ry=1.12, p=2.0, wob=0.0):
 
 def cap():
     ps = []
-    v, f, u = dome(p=2.35)
-    ps.append(mesh_object("d", v, f, u, mt("main")))
+    v, f, _ = dome(p=2.35)
+    ps.append(atlas_object("d", v, f, .088, .125, mt("main")))
     v, f, _ = dome(R=.0855, h=.1225, p=2.35)
     ps.append(mesh_object("di", v, [q[::-1] for q in f], [(.5, .5)] * len(v), mt("inner")))
     v = []
@@ -439,8 +464,8 @@ def cap():
 
 def beanie():
     ps = []
-    v, f, u = dome(R=.084, h=.175, p=2.5, wob=.012, n=96, m=16)
-    ps.append(mesh_object("d", v, f, u, mt("main")))
+    v, f, _ = dome(R=.084, h=.175, p=2.5, wob=.012, n=96, m=16)
+    ps.append(atlas_object("d", v, f, .0945, .175, mt("main")))
     v, uv = [], []
     n = 96
     prof = [(.0835, .002), (.092, .004), (.0945, .014), (.0945, .052), (.092, .062), (.086, .063)]
@@ -469,7 +494,7 @@ def bucket():
             v.append((x, y, zz))
             uu = (x / .150 + 1) / 2
             u.append(((uu if y <= 0 else 1 + (1 - uu)) * .5, max(0, z / .150)))
-    ps.append(mesh_object("d", v, grid_faces(len(prof), n, wrap=True), u, mt("main")))
+    ps.append(atlas_object("d", v, grid_faces(len(prof), n, wrap=True), .150, .150, mt("main")))
     ins = [(x * .975, y * .975, z - .003) for x, y, z in v]
     ps.append(mesh_object("i", ins, grid_faces(len(prof), n, wrap=True, flip=True), [(.5, .5)] * len(ins), mt("inner")))
     finish(join(ps, "bucket"), "bucket", 600)
@@ -484,10 +509,11 @@ def hook(z=0.0):
 def hangers():
     objs = []
     ps = []
-    arm = [(x, 0, .012 - .052 * (abs(x) / .205) ** 1.35) for x in np.linspace(-.205, .205, 25)]
-    v, f = tube(arm, lambda t: .0085 - .003 * abs(t * 2 - 1), 8)
+    # only the part in the neck opening ever shows; longer arms would poke through thin cloth
+    arm = [(x, 0, -.006 - .13 * (abs(x) / .205) ** 1.5) for x in np.linspace(-.086, .086, 21)]
+    v, f = tube(arm, lambda t: .0075 - .003 * abs(t * 2 - 1), 8)
     add(ps, (v, f), "wood")
-    add(ps, hook(.016), "metal")
+    add(ps, hook(-.002), "metal")
     objs.append(join(ps, "hanger"))
     ps = []
     add(ps, tube([(x, 0, .030) for x in np.linspace(-.17, .17, 5)], .0042, 8), "metal")

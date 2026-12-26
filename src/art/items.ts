@@ -45,6 +45,8 @@ interface Shape {
 }
 
 export const isGarment = (m: Model) => MODELS.indexOf(m) < 21;
+/** Height of the inside of the hook above the garment's own origin. */
+export const hookOf = (m: Model) => (isBottom(m) ? 0.119 : 0.085);
 export const isBottom = (m: Model) => ['jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt'].includes(m);
 
 export function paintItem(canvas: HTMLCanvasElement, d: Design, c: Colorway, seed: number, flaw?: Item['flaw']) {

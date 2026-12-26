@@ -344,6 +344,62 @@ class Garment:
     def sel(self, fn):
         return [i for i, (p, l) in enumerate(zip(self.flat, self.lab)) if fn(p, l, self.side[i])]
 
+    def rim(self, back):
+        """Edges used by a single triangle of one panel."""
+        key = "_rimb" if back else "_rimf"
+        if not hasattr(self, key):
+            T = self.F[self.nf:] if back else self.F[:self.nf]
+            e = np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
+            u, c = np.unique(e, axis=0, return_counts=True)
+            setattr(self, key, u[c == 1])
+        return getattr(self, key)
+
+    def stand(self, h, thick=.007, flare=.10, puff=0.0):
+        """A collar that stands up all the way round the neck: one closed, padded band."""
+        sides = []
+        for sd in (-1, 1):
+            i = [k for k, (l, s_) in enumerate(zip(self.lab, self.side)) if l == "neck" and (s_ == sd or s_ == 0)]
+            sides.append(sorted(i, key=lambda k: self.flat[k][0]))
+        loop = [(k, False) for k in sides[0]] + [(k, True) for k in sides[1][::-1]]
+        # drop doubled points where the two halves meet at the shoulder
+        L = [q for j, q in enumerate(loop) if np.linalg.norm(self.x[q[0]] - self.x[loop[j - 1][0]]) > 1e-5]
+        X = np.array([self.x[k] for k, _ in L])
+        for _ in range(4):  # the drape leaves small steps in the edge
+            X = X * .5 + .25 * (np.roll(X, 1, 0) + np.roll(X, -1, 0))
+        c = X.mean(0)
+        out = X - c
+        out[:, 2] = 0
+        out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-9
+        prof = [(0, -.012), (1, .0), (1.25 + puff, h * .30), (1.25 + puff, h * .70), (1, h * .95), (.4, h), (-.4, h), (-1, h * .92), (-1, h * .4), (-.6, -.01)]
+        n, V, U, B_ = len(L), [], [], []
+        for o, z in prof:
+            for j, (k, bk) in enumerate(L):
+                V.append(X[j] + out[j] * (thick * o + flare * max(0, z) * .6) + np.array([0, 0, z]))
+                U.append((self.flat[k][0], self.flat[k][1] + max(0, z)))
+        V, U = np.array(V), np.array(U)
+        for back in (False, True):
+            T = []
+            for r in range(len(prof) - 1):
+                for j in range(n):
+                    j2 = (j + 1) % n
+                    if (L[j][1] or L[j2][1] and not L[j][1]) != back:
+                        continue
+                    a, b, d, e = r * n + j, r * n + j2, (r + 1) * n + j2, (r + 1) * n + j
+                    T += [(a, b, d), (a, d, e)]
+            T = np.array(T)
+            nn = normals(V, T)
+            mid = [j for j in range(n) if L[j][1] == back][n // 6]
+            if nn[2 * n + mid] @ out[mid] < 0:
+                T = T[:, ::-1]
+            keep = np.unique(T)
+            re_ = np.zeros(len(V), int)
+            re_[keep] = np.arange(len(keep))
+            self.extra.append((V[keep], re_[T], U[keep], back, "fabric"))
+            ed = [self.flat[k] for k, bk in L if bk == back]
+            ed = sorted(ed, key=lambda q: q[0])
+            pg = [(float(x), float(y) - .004) for x, y in ed] + [(float(x), float(y) + h + .006) for x, y in ed[::-1]]
+            self.parts.setdefault(("b_" if back else "") + "collar", []).append([[round(a, 4) for a in q] for q in pg])
+
     def surf(self, q, back=False, off=0.0):
         """Flat point -> draped surface point."""
         T = self.F[self.nf:] if back else self.F[:self.nf]
@@ -354,13 +410,18 @@ class Garment:
         c = 1 - a - b
         mn = np.minimum(np.minimum(a, b), c)
         k = int(np.argmax(mn))
+        t, w = T[k], np.array([a[k], b[k], c[k]])
+        q = np.asarray(q, float)
         if mn[k] < -1e-6:
-            k = int(np.argmin(((np.stack([A, B, C]).mean(0) - np.asarray(q)) ** 2).sum(1)))
-        t = T[k]
-        w = np.clip([a[k], b[k], c[k]], 0, 1)
-        w /= w.sum()
-        # outside the pattern (collars over the neck hole): carry on flat from the nearest edge
-        gap = np.asarray(q, float) - w @ self.flat[t]
+            # outside the pattern (collars over the neck hole): slide along the closest edge
+            E = self.rim(back)
+            P0, P1 = self.flat[E[:, 0]], self.flat[E[:, 1]]
+            d_ = P1 - P0
+            u = np.clip(((q - P0) * d_).sum(1) / np.maximum((d_ * d_).sum(1), 1e-12), 0, 1)
+            e = int(np.argmin(((P0 + d_ * u[:, None] - q) ** 2).sum(1)))
+            t, w = E[e], np.array([1 - u[e], u[e]])
+        # and carry on flat from there
+        gap = q - w @ self.flat[t]
         p = w @ self.x[t] + np.array([gap[0], 0, gap[1]])
         n = w @ self.n[t]
         # fade to straight front/back there too, so collars stay smooth
@@ -436,6 +497,11 @@ class Garment:
         if displace:
             self.x = self.x + self.n * np.array([displace(p, l, s) for p, l, s in zip(self.flat, self.lab, self.side)])[:, None]
             self.n = normals(self.x, self.F)
+        # collars stand above the body pattern: grow the texture area so they are on it too
+        for _, _, fl, bk, m in self.extra:
+            if m == "fabric":
+                fl = np.asarray(fl, float)
+                self.box = [min(self.box[0], fl[:, 0].min() - .004), min(self.box[1], fl[:, 1].min() - .004), max(self.box[2], fl[:, 0].max() + .004), max(self.box[3], fl[:, 1].max() + .004)]
         mats = [material("fabric"), material("metal", (0.75, 0.7, 0.6), 0.35, 1), material("cord", (0.9, 0.9, 0.9)), material("button", (0.9, 0.88, 0.8), 0.4)]
         idx = {"fabric": 0, "metal": 1, "cord": 2, "button": 3}
         # front/back faces need their own UVs at the shared seam, so split there
@@ -639,10 +705,7 @@ def trucker():
 
 def bomber():
     g = top("bomber", nw=.088, nf=.062, sh=(.265, -.06), co=(.45, -.575), ci=(.355, -.61), pit=(.31, -.285), hem=(.27, -.67), rib=0, seed=13, depth=.075, stiff=.8, puff=3.5, waist=(.30, -.56))
-    nb = curve((0, -.062), (.055, -.045), (.085, -.012), (.088, 0))
-    g.patch("collar", band(nb, .036, -1), .006, step=.01, lift=lambda q: .006)
-    bk = curve((0, -.022), (.05, -.017), (.088, 0))
-    g.patch("collar", band(bk, .036, -1), .006, back=True, step=.01, lift=lambda q: .004)
+    g.stand(.034, .0055)
     g.patch("zip", [(-.012, -.062), (.012, -.062), (.012, -.665), (-.012, -.665)], .005)
     for y in np.linspace(-.12, -.63, 7):
         g.button((0, y), .0075, off=.009)
@@ -667,12 +730,9 @@ def puffer():
 
     g.x = g.x + g.n * np.array([baffle(p, l, s) for p, l, s in zip(g.flat, g.lab, g.side)])[:, None]
     g.n = normals(g.x, g.F)
-    nb = curve((0, -.05), (.055, -.037), (.085, -.01), (.088, 0))
-    g.patch("collar", band(nb, .055, -1), .010, step=.012, lift=lambda q: .006)
-    bk = curve((0, -.022), (.05, -.017), (.088, 0))
-    g.patch("collar", band(bk, .055, -1), .010, back=True, step=.012, lift=lambda q: .006)
-    g.patch("zip", [(-.011, .0), (.011, .0), (.011, -.675), (-.011, -.675)], .006)
-    g.cord([(0, y, .003) for y in np.linspace(-.01, -.67, 40)], .0028, mat="metal", sides=5)
+    g.stand(.055, .012, puff=.5)
+    g.patch("zip", [(-.011, -.052), (.011, -.052), (.011, -.675), (-.011, -.675)], .006)
+    g.cord([(0, y, .003) for y in np.linspace(-.055, -.67, 38)], .0028, mat="metal", sides=5)
     g.info["sp"] = sp
     g.build(low_tris=700)
 

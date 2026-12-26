@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isGarment, type ItemFactory } from '../art/items';
+import { hookOf, isGarment, type ItemFactory } from '../art/items';
 import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
 import LAYOUT from '../data/layout.json';
@@ -9,7 +9,8 @@ import { CONTAINERS, type Container, type Game } from '../sim/state';
 import { Pile, PileKit } from './pile';
 
 const RY = LAYOUT.railY;
-const HOOK = 0.072;
+/** top of a rail the hooks hang on */
+const RAIL = 0.015;
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 interface Slot {
@@ -47,7 +48,7 @@ export class Displays {
     const box = (x: number, y0: number, y1: number, z: number, w: number, d: number) => new THREE.Box3(new THREE.Vector3(x - w / 2, y0, z - d / 2), new THREE.Vector3(x + w / 2, y1, z + d / 2));
     for (const k of LAYOUT.racks) {
       const step = (k.len - 0.3) / (k.slots - 1);
-      const slots = Array.from({ length: k.slots }, (_, i) => slot(new THREE.Vector3(k.x - (k.len - 0.3) / 2 + i * step + r.gauss() * 0.012, RY - HOOK, k.z), new THREE.Euler(0, Math.PI / 2 + r.gauss() * 0.09, 0)));
+      const slots = Array.from({ length: k.slots }, (_, i) => slot(new THREE.Vector3(k.x - (k.len - 0.3) / 2 + i * step + r.gauss() * 0.012, RY + RAIL, k.z), new THREE.Euler(0, Math.PI / 2 + r.gauss() * 0.09, 0)));
       this.holders.set(k.id, { c: by(k.id), slots, x: k.x, z: k.z, w: k.len, d: 0.5 });
       this.targets.push({ kind: 'rack', id: k.id, box: box(k.x, 0.3, 2.1, k.z, k.len, 0.6) });
     }
@@ -70,7 +71,7 @@ export class Displays {
     const c = LAYOUT.case;
     this.holders.set(c.id, {
       c: by(c.id), x: c.x, z: c.z, w: c.w, d: c.d,
-      slots: Array.from({ length: c.slots }, (_, i) => slot(place(c, ((i + 0.5) / c.slots - 0.5) * (c.w - 0.1), 1.8 - HOOK, -0.02), new THREE.Euler(0, (c.rot * Math.PI) / 180 + 0.75, 0))),
+      slots: Array.from({ length: c.slots }, (_, i) => slot(place(c, ((i + 0.5) / c.slots - 0.5) * (c.w - 0.1), 1.81, -0.02), new THREE.Euler(0, (c.rot * Math.PI) / 180 + 0.75, 0))),
     });
     const k = LAYOUT.counter;
     this.targets.push({ kind: 'counter', id: 'counter', box: box(k.x, 0, 1.75, k.z, k.w + 0.2, k.d + 0.5) });
@@ -145,6 +146,7 @@ export class Displays {
   }
   private home(h: Holder, s: Slot, m: THREE.Object3D, model: Model) {
     m.position.copy(s.pos);
+    if (h.c.kind === 'rack' || (h.c.kind === 'case' && isGarment(model))) m.position.y -= hookOf(model);
     m.rotation.copy(s.rot);
     m.scale.setScalar(1);
     if (h.c.kind === 'shelf') {
@@ -290,7 +292,7 @@ export class Displays {
       s.swayV += (-s.sway * 70 - s.swayV * 5) * dt;
       s.sway += s.swayV * dt;
       const o = this.focusHi?.slot === s ? this.focusHi.hi : s.obj;
-      o.position.set(s.x, s.pos.y, s.pos.z + s.out);
+      o.position.set(s.x, s.pos.y - hookOf(DESIGN[s.item!.design].model), s.pos.z + s.out);
       o.rotation.set(0, s.yaw, s.sway * 0.16);
     });
     if (b) this.sharpen(b, h.slots[b.focus]);

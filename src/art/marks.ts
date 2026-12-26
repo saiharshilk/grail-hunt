@@ -551,3 +551,19 @@ export const paisleyTile = (p: P, bg: string, fg: string, s = 6) => {
 export const interlockMark = (p: P, letter: string, x: number, y: number, s: number, col: string) => {
   p.text(letter, x - s * 0.2, y, { font: 'didone', size: s, color: col }).text(letter, x + s * 0.2, y, { font: 'didone', size: s, color: col, rot: Math.PI });
 };
+
+/** Teddy in a navy blazer, tie and chinos. About 34 cm tall, centred on x, y. */
+export const poloBear = (p: P, x: number, y: number) => {
+  const F = '#b98849', D = '#5f3d1c', L = '#e3c48f';
+  for (const s of [-1, 1]) {
+    p.circle(x + s * 5.4, y - 15.6, 2.7, F, D, 0.3).circle(x + s * 5.4, y - 15.6, 1.4, L);
+    p.poly([[x + s * 5.5, y - 3], [x + s * 10.6, y + 5], [x + s * 8.6, y + 7.4], [x + s * 4, y + 3]], '#2f4f86', '#16253f', 0.3).circle(x + s * 10, y + 6.8, 1.9, F, D, 0.3);
+    p.poly([[x + s * 0.4, y + 7], [x + s * 6.4, y + 7], [x + s * 5.8, y + 14.6], [x + s * 1, y + 14.6]], '#d9c79c', '#8a744a', 0.3).poly([[x + s * 0.8, y + 14.4], [x + s * 7.4, y + 14.4], [x + s * 7.6, y + 16.8], [x + s * 0.8, y + 16.8]], '#6b3a1e');
+  }
+  p.poly([[x - 6, y - 4.6], [x + 6, y - 4.6], [x + 7, y + 8.2], [x - 7, y + 8.2]], '#2f4f86', '#16253f', 0.35);
+  p.poly([[x - 2.8, y - 4.6], [x + 2.8, y - 4.6], [x, y + 4]], '#f4f0e6').poly([[x - 0.9, y - 4.2], [x + 0.9, y - 4.2], [x + 1.1, y + 1.6], [x, y + 3.2], [x - 1.1, y + 1.6]], '#a8262f');
+  for (const k of [4.6, 6.6]) p.circle(x + 1.6, y + k, 0.42, '#d9b65a');
+  p.circle(x, y - 10.6, 6.6, F, D, 0.3).circle(x, y - 8.7, 3.1, L);
+  p.circle(x - 2.4, y - 11.8, 0.62, '#1c1410').circle(x + 2.4, y - 11.8, 0.62, '#1c1410');
+  p.path('M10 0H90L50 60ZM50 60V100', x, y - 9.1, 2, 100, '#1c1410', '#1c1410', 14);
+};
