@@ -166,7 +166,8 @@
     1.44
    ],
    "per": 6,
-   "sign": "SHOES"
+   "sign": "SHOES",
+   "top": 1.95
   },
   {
    "id": "shoes1",
@@ -183,7 +184,8 @@
     1.44
    ],
    "per": 6,
-   "sign": "SNEAKERS"
+   "sign": "SNEAKERS",
+   "top": 1.95
   },
   {
    "id": "hats0",
@@ -199,7 +201,8 @@
     1.45
    ],
    "per": 6,
-   "sign": "HATS"
+   "sign": "HATS",
+   "top": 1.95
   },
   {
    "id": "bags0",
@@ -210,12 +213,13 @@
    "w": 3.0,
    "d": 0.46,
    "levels": [
-    0.25,
-    0.9,
-    1.55
+    0.2,
+    0.81,
+    1.42
    ],
    "per": 5,
-   "sign": "BAGS"
+   "sign": "BAGS",
+   "top": 2.04
   }
  ],
  "case": {

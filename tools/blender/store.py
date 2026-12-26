@@ -52,7 +52,7 @@ M = {
     "vc": nodemat("vc", "#ffffff", vc=True),
     "floor": nodemat("floor", "#b9ab93", .4),
     "wall": nodemat("wall", "#e6dcc6"),
-    "ceiling": nodemat("ceiling", "#e8e5dc"),
+    "ceiling": nodemat("ceiling", "#f1efe8"),
     "wood": nodemat("wood", "#a9764a", .5),
     "chrome": nodemat("chrome", "#b9bcc0", .3, 0),
     "sign": nodemat("sign", "#d9cdb4"),
@@ -282,7 +282,7 @@ for b in L["bins"]:
 # ---------- shelves ----------
 for s in L["shelves"]:
     c, r, w, d = (s["x"], 0, s["z"]), s["rot"], s["w"], s["d"]
-    top = 1.95
+    top = s["top"]
     for q in (-1, 1):
         p = rot((q * (w / 2 + .02), top / 2, 0), c, r)
         box("wood", p, (.04, top, d), r=r, bevel=.006)
@@ -332,8 +332,6 @@ for f in (0, 180):
     quad("sign", (x, 2.52, z + .1 + (.027 if f == 0 else -.027)), 2.1, .40, f, sign("CHECKOUT"))
 for s in (-1, 1):
     pipe("chrome", [(x + s * .9, 2.75, z + .1), (x + s * .9, H, z + .1)], .006, n=6)
-# back shelf behind the counter
-box("wood", (x, 1.35, hd - .20), (2.6, .04, .30))
 
 # ---------- left wall: housewares ----------
 PAL = ["#b6452c", "#d89a3a", "#3f6f73", "#7a8f4a", "#c7b299", "#8a4f6d", "#e4dccb", "#35516e", "#d8765a", "#5b4636", "#9fb7b0"]
@@ -533,18 +531,18 @@ if not A.no_bake:
         if o.name in ("glass", "sky"):
             o.hide_render = True
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 5.5
+    sun.energy = 7
     sun.color = (1, .83, .62)
     sun.angle = .02
     so = bpy.data.objects.new("sun", sun)
-    so.rotation_euler = (math.radians(-58), 0, math.radians(24))
+    so.rotation_euler = (math.radians(61), 0, math.radians(-22))
     sc.collection.objects.link(so)
     for x_, z_ in LIGHTS:
         li_ = bpy.data.lights.new("a", "AREA")
         li_.shape = "RECTANGLE"
         li_.size, li_.size_y = 1.3, .36
-        li_.energy = 62
-        li_.color = (1, .925, .80)
+        li_.energy = 74
+        li_.color = (1, .965, .90)
         lo_ = bpy.data.objects.new("a", li_)
         lo_.location = (x_, -z_, H - .085)
         sc.collection.objects.link(lo_)
@@ -554,27 +552,44 @@ if not A.no_bake:
         p_ = bpy.context.object
         p_.scale = (s_[0], s_[2], s_[1])
         p_.data.materials.append(pm)
-    img = bpy.data.images.new("lm", A.size, A.size, float_buffer=True, alpha=False)
-    for o in targets:
-        for m_ in o.data.materials:
-            n = m_.node_tree.nodes.get("LM") or m_.node_tree.nodes.new("ShaderNodeTexImage")
-            n.name = "LM"
-            n.image = img
-            m_.node_tree.nodes.active = n
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in targets:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = targets[0]
-    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, use_clear=True, margin=6)
-    px = np.empty(A.size * A.size * 4, np.float32)
-    img.pixels.foreach_get(px)
-    px = px.reshape(A.size, A.size, 4)[::-1, :, :3]
-    from PIL import Image, ImageFilter
+    import cv2
+    from PIL import Image
+
+    def bake(size, samples, passes, margin):
+        """Bake every surface into one float image, returned top row first."""
+        img = bpy.data.images.new("lm", size, size, float_buffer=True, alpha=False)
+        for o in targets:
+            for m_ in o.data.materials:
+                n = m_.node_tree.nodes.get("LM") or m_.node_tree.nodes.new("ShaderNodeTexImage")
+                n.name = "LM"
+                n.image = img
+                m_.node_tree.nodes.active = n
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in targets:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = targets[0]
+        sc.cycles.samples = samples
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter=passes, use_clear=True, margin=margin)
+        px = np.empty(size * size * 4, np.float32)
+        img.pixels.foreach_get(px)
+        return np.ascontiguousarray(px.reshape(size, size, 4)[::-1, :, :3])
+
+    # direct light is sharp and nearly noise free; bounce light is soft, so bake it
+    # smaller with more samples and smooth it without crossing island edges
+    direct = bake(A.size, max(8, A.samples // 3), {"DIRECT"}, 6)
+    print("direct done", flush=True)
+    bounce = bake(A.size // 2, A.samples * 2, {"INDIRECT"}, 6)
+    b_ = np.sqrt(np.maximum(bounce, 0))
+    for d_, sc_, ss_ in ((9, .22, 3), (15, .10, 6), (15, .06, 7)):
+        b_ = cv2.bilateralFilter(b_, d_, sc_, ss_)
+    bounce = cv2.resize(b_ * b_, (A.size, A.size), interpolation=cv2.INTER_LINEAR)
+    d2 = np.sqrt(np.maximum(direct, 0))
+    direct = cv2.bilateralFilter(d2, 7, .10, 2) ** 2
+    px = direct + bounce
     SCALE = 4.0
     e = np.clip(px / SCALE, 0, 1)
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e ** (1 / 2.4) - .055)
-    im = Image.fromarray((e * 255 + .5).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))
-    im.save(os.path.join(OUT, "lightmap.jpg"), quality=92)
+    Image.fromarray((e * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, "lightmap.jpg"), quality=93)
     print("lightmap mean", px.mean(), "p99", np.percentile(px, 99), flush=True)
     for m_ in bpy.data.materials:  # keep the bake image out of the export
         if m_.node_tree and m_.node_tree.nodes.get("LM"):

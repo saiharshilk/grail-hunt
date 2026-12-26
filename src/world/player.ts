@@ -1,0 +1,88 @@
+import * as THREE from 'three';
+import LAYOUT from '../data/layout.json';
+
+interface Block { x0: number; x1: number; z0: number; z1: number }
+const RADIUS = 0.24;
+export const EYE = 1.6;
+
+/** Walls and furniture as flat rectangles; the player is a circle. */
+export const BLOCKS: Block[] = (() => {
+  const b = (x: number, z: number, w: number, d: number): Block => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  const turned = (o: { x: number; z: number; rot: number; w: number; d: number }) => (Math.abs(o.rot) === 90 ? b(o.x, o.z, o.d, o.w) : b(o.x, o.z, o.w, o.d));
+  return [
+    ...LAYOUT.racks.map((r) => b(r.x, r.z, r.len, 0.5)),
+    ...LAYOUT.bins.map((x) => b(x.x, x.z, x.w, x.d)),
+    ...LAYOUT.shelves.map(turned),
+    turned(LAYOUT.case),
+    b(LAYOUT.counter.x, LAYOUT.counter.z, LAYOUT.counter.w + 0.1, LAYOUT.counter.d + 0.1),
+    b(-9.75, -1.6, 0.5, 2.7), b(-9.75, 1.4, 0.5, 2.7),
+    b(-9.1, -5.9, 1.75, 2.8),
+    b(8.9, 6.7, 0.5, 0.5), b(4.95, 6.9, 0.4, 0.4), b(9.3, -6.8, 0.5, 0.5), b(4.95, 5.9, 0.46, 0.34),
+  ];
+})();
+export function collide(p: { x: number; z: number }, r = RADIUS) {
+  for (const b of BLOCKS) {
+    const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1));
+    const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d >= r) continue;
+    if (d > 1e-5) {
+      p.x = cx + (dx / d) * r;
+      p.z = cz + (dz / d) * r;
+    } else {
+      const s = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], k = s.indexOf(Math.min(...s));
+      if (k === 0) p.x = b.x0 - r; else if (k === 1) p.x = b.x1 + r; else if (k === 2) p.z = b.z0 - r; else p.z = b.z1 + r;
+    }
+  }
+  const { w, d } = LAYOUT.room;
+  p.x = Math.max(-w / 2 + r + 0.05, Math.min(w / 2 - r - 0.05, p.x));
+  p.z = Math.max(-d / 2 + r + 0.05, Math.min(d / 2 - r - 0.05, p.z));
+}
+
+export class Player {
+  pos = new THREE.Vector3(LAYOUT.spawn.x, 0, LAYOUT.spawn.z);
+  yaw = LAYOUT.spawn.yaw;
+  pitch = -0.06;
+  readonly keys = new Set<string>();
+  /** -1..1 from the touch stick */
+  stick = { x: 0, y: 0 };
+  locked = false;
+  private vel = new THREE.Vector3();
+  private stride = 0;
+  onStep = () => {};
+
+  reset() {
+    this.pos.set(LAYOUT.spawn.x, 0, LAYOUT.spawn.z);
+    this.yaw = LAYOUT.spawn.yaw;
+    this.pitch = -0.06;
+  }
+  look(dx: number, dy: number, k = 0.0022) {
+    this.yaw -= dx * k;
+    this.pitch = Math.max(-1.35, Math.min(1.2, this.pitch - dy * k));
+  }
+  update(dt: number) {
+    const k = this.keys;
+    let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y;
+    let s = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.stick.x;
+    const turn = (k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0);
+    this.yaw += turn * 2.1 * dt;
+    const l = Math.hypot(f, s);
+    if (l > 1) { f /= l; s /= l; }
+    const sp = k.has('ShiftLeft') || k.has('ShiftRight') ? 4.4 : 2.7;
+    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
+    const tx = (-sin * f + cos * s) * sp, tz = (-cos * f - sin * s) * sp;
+    const e = 1 - Math.exp(-12 * dt);
+    this.vel.x += (tx - this.vel.x) * e;
+    this.vel.z += (tz - this.vel.z) * e;
+    this.pos.x += this.vel.x * dt;
+    this.pos.z += this.vel.z * dt;
+    collide(this.pos);
+    const v = Math.hypot(this.vel.x, this.vel.z), was = this.stride;
+    this.stride += v * dt * 1.35;
+    if (Math.floor(was) !== Math.floor(this.stride) && v > 0.6) this.onStep();
+  }
+  pose(cam: THREE.PerspectiveCamera) {
+    const v = Math.min(1, Math.hypot(this.vel.x, this.vel.z) / 2.7);
+    cam.position.set(this.pos.x, EYE + Math.sin(this.stride * Math.PI * 2) * 0.016 * v, this.pos.z);
+    cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+  }
+}

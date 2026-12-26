@@ -1,0 +1,74 @@
+# Grail Hunt
+
+A first-person thrift store game for the browser. Flip through racks, dig in bins, check labels, and find the good stuff hiding between the family reunion tees. Then sell it on your phone.
+
+Personal project. Brand names and logos belong to their owners, so keep the repo private.
+
+## Play it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| | |
+|---|---|
+| Walk / look | WASD, mouse (Shift to hurry) |
+| Dig in, look closer | E |
+| Flip hangers | A / D, arrows or scroll |
+| Check the label | R |
+| Sold prices | C |
+| Put in bag | F |
+| Step back | Q |
+| Phone / bag | P / B |
+
+On a phone: drag on the left to walk, on the right to look, tap to dig in. Swipe to flip.
+
+## How it works
+
+You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, list pieces in the `flipt` app, and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `src/data/brands.ts` | Every brand, its tier and its neck label |
+| `src/data/filler.ts` | Generic discount-store clothes |
+| `src/data/branded.ts` | Name brands: mid, hype and grail |
+| `src/art/marks.ts` | Logos, patterns and prints, drawn in code |
+| `src/art/painter.ts` | Paints a design onto a garment's sewing pattern |
+| `src/sim/` | Stock odds, prices, buyers, save data |
+| `src/world/` | Store, racks, player, people, close-up view |
+| `src/ui/` | HUD, phone, receipts, sound |
+| `tools/blender/` | Scripts that build every model and bake the store lighting |
+
+### Add a piece
+
+Add one entry to `src/data/branded.ts`. Measurements are in centimetres on the flat garment: x is centred, y runs down from the neck.
+
+```ts
+add('stussy', 'Stock Logo Tee', 'tee', 48, 'jersey', cw('Black #1b1b1d #f1efe9'), (p, c) => {
+  p.fill(c.a);
+  p.front(() => m.stussy(p, 0, 21, 14, c.b));
+});
+```
+
+`/dev/catalog.html?t=grail` shows every design in a tier. Use `t=mid`, `t=hype`, `t=filler`, or `q=supreme` to search, and `b=1` for the backs.
+
+### Rebuild the models
+
+Needs Python 3.13 with `pip install bpy numpy pillow opencv-python-headless`.
+
+```bash
+npm run models
+```
+
+The store layout is in `src/data/layout.json`; the game and the Blender script both read it.
+
+## Tests
+
+```bash
+npm test
+```

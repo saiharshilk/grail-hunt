@@ -8,13 +8,25 @@ import { Rng } from '../sim/rng';
 import { shade } from './color';
 import { FEEL, fabricNormal } from './fabric';
 import { Painter } from './painter';
+import { drawLabel, drawPriceTag } from './tags';
 
 /** The bottom slice of every texture is a row of flat swatches for soles, cords, buttons... */
 const MAIN = 0.94;
-const SLOTS = ['cord', 'button', 'metal', 'sole', 'outsole', 'lace', 'inner', 'trim'] as const;
+const SLOTS = ['cord', 'button', 'metal', 'sole', 'outsole', 'lace', 'inner', 'trim', 'white'] as const;
+const swatchUV = (i: number) => [(i + 0.5) / SLOTS.length, (1 + MAIN) / 2];
 const MODELS: Model[] = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt', 'lowtop', 'hightop', 'runner', 'boot', 'loafer', 'tote', 'duffel', 'flapbag', 'backpack', 'cap', 'beanie', 'bucket'];
 const RIBBED = new Set<Model>(['crewneck', 'hoodie', 'ziphoodie', 'bomber', 'sweats']);
-interface Shape { low: THREE.BufferGeometry; main: THREE.BufferGeometry; metal?: THREE.BufferGeometry }
+interface Shape {
+  low: THREE.BufferGeometry;
+  /** low plus its hanger, still one draw call */
+  hung: THREE.BufferGeometry;
+  main: THREE.BufferGeometry;
+  metal?: THREE.BufferGeometry;
+  box: THREE.Box3;
+  /** where the neck label and the price tag attach */
+  label?: THREE.Vector3;
+  tag: THREE.Vector3;
+}
 
 export const isGarment = (m: Model) => MODELS.indexOf(m) < 21;
 export const isBottom = (m: Model) => ['jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt'].includes(m);
@@ -41,9 +53,10 @@ export function paintItem(canvas: HTMLCanvasElement, d: Design, c: Colorway, see
   g.drawImage(art, 0, 0);
   const base = p.base;
   const s: Required<Slots> = { cord: shade(base, 0.25), button: '#e6dfcc', metal: '#c9b27a', sole: '#eeece4', outsole: '#b98e5c', lace: '#efede6', inner: '#3a3634', trim: shade(base, -0.3), ...d.slots?.(c) };
+  const swatch: Record<string, string> = { ...s, white: '#ffffff' };
   SLOTS.forEach((k, i) => {
-    g.fillStyle = s[k];
-    g.fillRect((i * canvas.width) / 8, full * MAIN, canvas.width / 8 + 1, full);
+    g.fillStyle = swatch[k];
+    g.fillRect((i * canvas.width) / SLOTS.length, full * MAIN, canvas.width / SLOTS.length + 1, full);
   });
   return { base, slots: s, span: p.span };
 }
@@ -64,6 +77,9 @@ export class ItemFactory {
   clipHanger!: THREE.BufferGeometry;
   /** hi-res paints are kept for the last few pieces only */
   private hi = new Map<string, THREE.Group>();
+  private hangerMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+  private labelGeo = new THREE.PlaneGeometry(0.056, 0.028);
+  private tagGeo = new THREE.PlaneGeometry(0.052, 0.104).translate(0, -0.045, 0);
 
   constructor(private lowSize = 512, private hiSize = 2048, private aniso = 8, private keep = 6) {}
 
@@ -87,12 +103,12 @@ export class ItemFactory {
         const uv = geo.getAttribute('uv');
         const flat = new Float32Array(n * 2);
         const i = SLOTS.indexOf(slot as (typeof SLOTS)[number]);
-        for (let k = 0; k < n; k++) i < 0 ? flat.set([uv.getX(k), uv.getY(k) * MAIN], k * 2) : flat.set([(i + 0.5) / 8, (1 + MAIN) / 2], k * 2);
+        for (let k = 0; k < n; k++) i < 0 ? flat.set([uv.getX(k), uv.getY(k) * MAIN], k * 2) : flat.set(swatchUV(i), k * 2);
         geo.setAttribute('uv', new THREE.BufferAttribute(flat, 2));
         parts[low ? 'low' : slot === 'metal' ? 'metal' : 'main'].push(geo);
       });
       const join = (a: THREE.BufferGeometry[]) => (a.length ? mergeGeometries(a) : undefined);
-      this.shapes.set(m, { low: join(parts.low)!, main: join(parts.main)!, metal: join(parts.metal) });
+      this.shapes.set(m, this.anchors(m, { low: join(parts.low)!, main: join(parts.main)!, metal: join(parts.metal) }));
       tick();
     }), (async () => {
       const g = await L.loadAsync(`${base}models/hangers.glb`);
@@ -106,6 +122,9 @@ export class ItemFactory {
           for (let i = 0; i < n; i++) cc.set([c.r, c.g, c.b], i * 3);
           for (const k of Object.keys(geo.attributes)) if (!['position', 'normal'].includes(k)) geo.deleteAttribute(k);
           geo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+          const w = swatchUV(SLOTS.indexOf('white')), uv = new Float32Array(n * 2);
+          for (let i = 0; i < n; i++) uv.set(w, i * 2);
+          geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
           out.push(geo);
         });
         return mergeGeometries(out)!;
@@ -114,6 +133,22 @@ export class ItemFactory {
       this.clipHanger = grab('cliphanger');
       tick();
     })()]);
+    for (const [m, s] of this.shapes) if (isGarment(m)) s.hung = mergeGeometries([s.low, isBottom(m) ? this.clipHanger : this.hanger])!;
+  }
+  private anchors(m: Model, s: Pick<Shape, 'low' | 'main' | 'metal'>): Shape {
+    s.main.computeBoundingBox();
+    const box = s.main.boundingBox!, size = box.getSize(new THREE.Vector3());
+    const probe = new THREE.Mesh(s.main, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const ray = new THREE.Raycaster();
+    const hit = (x: number, y: number, z: number, dz: number) => {
+      ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 0, dz));
+      return ray.intersectObject(probe)[0]?.point;
+    };
+    const top = isGarment(m) && !isBottom(m);
+    const label = top ? hit(0, m === 'tank' || m === 'dress' ? -0.085 : -0.05, 0, -1) : undefined;
+    const tx = isGarment(m) ? (top ? -0.13 : -0.1) : box.min.x + size.x * 0.3, ty = isGarment(m) ? (top ? -0.09 : -0.045) : box.min.y + size.y * 0.62;
+    const tag = hit(tx, ty, 2, -1) ?? new THREE.Vector3(tx, ty, box.max.z);
+    return { ...s, hung: s.low, box, label, tag };
   }
   static readonly steps = MODELS.length + 1;
 
@@ -138,8 +173,9 @@ export class ItemFactory {
   }
 
   /** Cheap version for the racks: one mesh, one draw call. */
-  low(it: Item) {
-    const m = new THREE.Mesh(this.shape(DESIGN[it.design].model).low, this.material(it, this.lowSize).mat);
+  low(it: Item, hung = false) {
+    const sh = this.shape(DESIGN[it.design].model);
+    const m = new THREE.Mesh(hung ? sh.hung : sh.low, this.material(it, this.lowSize).mat);
     m.castShadow = m.receiveShadow = true;
     return m;
   }
@@ -150,8 +186,17 @@ export class ItemFactory {
     mat.dispose();
   }
 
-  /** Full detail, for looking at a piece up close. */
-  high(it: Item) {
+  /** Prices change overnight, so the printed tags have to go. */
+  forgetHigh() {
+    for (const g of this.hi.values()) {
+      g.traverse((o) => { if (o instanceof THREE.Mesh && o.name !== 'hanger') this.dispose(o); });
+      g.removeFromParent();
+    }
+    this.hi.clear();
+  }
+
+  /** Full detail, for looking at a piece up close. `price` prints the hang tag. */
+  high(it: Item, price?: { now: number; was: number }) {
     const hit = this.hi.get(it.uid);
     if (hit) {
       this.hi.delete(it.uid);
@@ -163,11 +208,33 @@ export class ItemFactory {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(s.main, mat));
     if (s.metal) g.add(new THREE.Mesh(s.metal, new THREE.MeshStandardMaterial({ color: slots.metal, metalness: 1, roughness: 0.28, vertexColors: true })));
+    const model = DESIGN[it.design].model;
+    if (isGarment(model)) {
+      const h = new THREE.Mesh(isBottom(model) ? this.clipHanger : this.hanger, this.hangerMat);
+      h.name = 'hanger';
+      g.add(h);
+    }
+    if (s.label) {
+      const t = new THREE.CanvasTexture(drawLabel(it));
+      t.colorSpace = THREE.SRGBColorSpace;
+      const l = new THREE.Mesh(this.labelGeo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
+      l.position.copy(s.label).add(new THREE.Vector3(0, 0, 0.004));
+      g.add(l);
+    }
+    if (price) {
+      const t = new THREE.CanvasTexture(drawPriceTag(it, price));
+      t.colorSpace = THREE.SRGBColorSpace;
+      const l = new THREE.Mesh(this.tagGeo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }));
+      l.name = 'price';
+      l.position.copy(s.tag).add(new THREE.Vector3(0, 0, 0.012));
+      l.rotation.set(-0.06, 0, 0.12);
+      g.add(l);
+    }
     g.traverse((o) => { o.castShadow = o.receiveShadow = true; });
     this.hi.set(it.uid, g);
     if (this.hi.size > this.keep) {
       const [k, old] = this.hi.entries().next().value!;
-      old.traverse((o) => { if (o instanceof THREE.Mesh) this.dispose(o); });
+      old.traverse((o) => { if (o instanceof THREE.Mesh && o.name !== 'hanger') this.dispose(o); });
       old.removeFromParent();
       this.hi.delete(k);
     }
