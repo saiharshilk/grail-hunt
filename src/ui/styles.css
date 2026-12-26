@@ -32,6 +32,7 @@ kbd { font: 700 13px/1 var(--sign); border: 1.5px solid currentColor; border-rad
 .push { flex: 1; }
 .hudbtn { display: flex; align-items: center; gap: 8px; background: rgba(34, 26, 21, .78); color: var(--paper); font: 700 17px/1 var(--sign); height: 48px; border-radius: 24px; padding: 0 18px; position: relative; }
 .hudbtn:hover { background: rgba(60, 45, 36, .92); }
+.hudbtn kbd { margin: 0 -6px 0 2px; opacity: .7; }
 .hudbtn svg { width: 22px; height: 22px; }
 .hudbtn em { position: absolute; top: -5px; right: -3px; min-width: 23px; height: 23px; border-radius: 12px; background: #d5382c; color: #fff; font: 800 13px/23px var(--body); text-align: center; padding: 0 5px; }
 #dot { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -4px; border-radius: 50%; background: rgba(255, 250, 235, .85); box-shadow: 0 0 0 1.5px rgba(30, 20, 12, .4); pointer-events: none; transition: transform .12s; }

@@ -31,8 +31,8 @@ export class UI {
       <div id="hud" hidden>
         <div class="wallet"><b></b><span></span></div>
         <div class="sale"><i></i><span></span></div><div class="push"></div>
-        <button class="hudbtn" data-act="bag" aria-label="Your bag">${BAG}<span></span></button>
-        <button class="hudbtn" data-act="phone" aria-label="Phone">${PHONE}<span>Phone</span></button>
+        <button class="hudbtn" data-act="bag" aria-label="Your bag">${BAG}<span></span><kbd>B</kbd></button>
+        <button class="hudbtn" data-act="phone" aria-label="Phone">${PHONE}<span>Phone</span><kbd>P</kbd></button>
       </div>
       <div id="dot" hidden></div><button id="prompt" data-act="use" hidden></button><div id="hint" hidden></div>
       <div id="stick" hidden><i></i></div>
