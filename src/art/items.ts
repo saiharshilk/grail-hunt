@@ -79,10 +79,16 @@ export function paintItem(canvas: HTMLCanvasElement, d: Design, c: Colorway, see
 
 /** Cloth seen from the inside is plain and darker, with no print showing through. */
 function insideOut(mat: THREE.MeshStandardMaterial, color: string) {
-  const u = { value: new THREE.Color(color) };
+  const u = { value: new THREE.Color(color) }, scan = { value: -99 };
+  mat.userData.scan = scan;
   mat.onBeforeCompile = (s) => {
     s.uniforms.insideColor = u;
-    s.fragmentShader = 'uniform vec3 insideColor;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = insideColor * ${'0.5'};`);
+    s.uniforms.scan = scan;
+    s.vertexShader = 'varying float vRise;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRise = position.y;');
+    // below the scan line a piece is only a brown shape
+    s.fragmentShader = 'uniform vec3 insideColor;\nuniform float scan;\nvarying float vRise;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (!gl_FrontFacing) diffuseColor.rgb = insideColor * 0.5;
+      if (vRise < scan) diffuseColor.rgb = vec3(0.2, 0.135, 0.09) * vColor.r;`);
   };
   mat.customProgramCacheKey = () => 'cloth';
 }

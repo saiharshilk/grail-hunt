@@ -1,7 +1,7 @@
 import { drawLabel } from '../art/tags';
 import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
-import { CONDITION, FLAW_TEXT, TAG_HEX, type Item } from '../data/item';
+import { CONDITION, FLAW_TEXT, RARITY, rarityOf, TAG_HEX, type Item } from '../data/item';
 import { brandName, comps, FEE, payout, type Listing, type MarketEvent, type Offer } from '../sim/market';
 import type { Game } from '../sim/state';
 import { saleColor } from '../sim/stock';
@@ -36,7 +36,7 @@ export class UI {
       </div>
       <div id="dot" hidden></div><button id="prompt" data-act="use" hidden></button><div id="hint" hidden></div>
       <div id="stick" hidden><i></i></div>
-      <div id="flip" hidden></div><div id="slot"></div><div id="toasts" role="status"></div>`;
+      <div id="marks" hidden></div><div id="seen" hidden></div><div id="flip" hidden></div><div id="slot"></div><div id="toasts" role="status"></div>`;
     this.root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
       if (b && !(b as HTMLButtonElement).disabled) act(b.dataset.act!, b.dataset, b);
@@ -103,28 +103,67 @@ export class UI {
       <button class="plain" data-act="back"><kbd>Q</kbd>Leave</button><button class="arrow" data-act="next" aria-label="Next">▶</button></div>`;
   }
 
-  card(it: Item, o: { read: boolean; comps: boolean; own?: number; fresh?: boolean }) {
+  /** Bottom bar and progress while digging in a bin. */
+  dig(sign: string, seen: number, of: number, tip: string) {
+    const f = $('#flip');
+    f.hidden = false;
+    const p = $('#seen');
+    p.hidden = false;
+    p.innerHTML = `<b>${seen} of ${of} seen</b><p>${Array.from({ length: of }, (_, i) => `<i class="${i < seen ? 'on' : ''}"></i>`).join('')}</p>`;
+    f.innerHTML = `<div class="digbar"><div><b>${sign.toLowerCase()}. Bag ${this.g.s.bag.length}/${this.g.s.capacity}, ${usd(this.g.total)}</b><span>${tip}</span></div><button class="alt" data-act="back"><kbd>Q</kbd>Done</button></div>`;
+  }
+  /** Markers floating over the heap: pull rings, and a tag on anything you have freed. */
+  marks(list: { x: number; y: number; text: string; up: boolean; on: boolean }[] | null) {
+    const m = $('#marks');
+    m.hidden = !list;
+    if (!list) { $('#seen').hidden = true; return; }
+    while (m.children.length < list.length) m.append(document.createElement('div'));
+    while (m.children.length > list.length) m.lastElementChild!.remove();
+    list.forEach((k, i) => {
+      const e = m.children[i] as HTMLElement, c = `${k.up ? 'up' : ''}${k.on ? ' on' : ''}`;
+      if (e.className !== c) e.className = c;
+      if (e.textContent !== k.text) e.textContent = k.text;
+      e.style.transform = `translate(${k.x}px,${k.y}px) translate(-50%,-50%)`;
+    });
+  }
+  /** Viewfinder and build-up while a piece is being scanned. */
+  scan(it: Item | null) {
+    $('#scan')?.remove();
+    if (!it) return;
+    const r = rarityOf(DESIGN[it.design]), v = RARITY[r];
+    this.slot('');
+    this.root.insertAdjacentHTML('beforeend', `<div id="scan" class="${r}" style="--r:${v.color};--t:${v.seconds}s"><div class="frame"><i></i><i></i><i></i><i></i></div>${r === 'grail' || r === 'legendary' ? '<div class="ring"></div>' : ''}</div>`);
+  }
+  private burst(it: Item) {
+    const r = rarityOf(DESIGN[it.design]), v = RARITY[r], n = { common: 0, rare: 10, epic: 18, legendary: 30, grail: 46 }[r];
+    if (!n) return;
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    $('#burst')?.remove();
+    this.root.insertAdjacentHTML('beforeend', `<div id="burst" class="${r}" style="--r:${v.color}">${r === 'grail' ? '<div class="rays"></div>' : ''}${r === 'grail' || r === 'legendary' ? '<div class="glow"></div>' : ''}${Array.from({ length: n }, () => `<i style="left:${rnd(6, innerWidth > 760 ? 68 : 94)}%;top:${rnd(8, 88)}%;--s:${rnd(9, r === 'rare' ? 15 : 25)}px;animation-delay:${rnd(0, 1.8).toFixed(2)}s;animation-duration:${rnd(1.1, 2.3).toFixed(2)}s"></i>`).join('')}</div>`);
+  }
+  calm() { $('#burst')?.remove(); $('#scan')?.remove(); }
+
+  card(it: Item, o: { read: boolean; own?: number; fresh?: boolean; bin?: boolean }) {
     const d = DESIGN[it.design], now = this.g.price(it), half = now < it.price;
     const col = d.colors[it.color].name;
     const c = comps(it, this.g.s.trends);
     const kind = d.model === 'tank' ? 'Tank top' : { babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants' }[d.model as string] ?? cap(d.model);
     const lo = Math.min(...c.sold, now), hi = Math.max(...c.sold, now), at = (v: number) => ((v - lo) / (hi - lo || 1)) * 100;
-    const stamp = o.fresh && d.tier === 'grail' ? '<div class="stamp">GRAIL</div>' : o.fresh && d.tier === 'hype' ? '<div class="stamp hype">HEAT</div>' : '';
+    const rar = rarityOf(d), rv = RARITY[rar], gain = Math.round(payout(c.mid) - (o.own ?? now));
     const body = o.read
       ? `<div class="label"><img alt="${brandName(it)} label" src="${drawLabel(it).toDataURL()}"></div>
-        <h2>${brandName(it)} ${d.name}</h2><p class="sub">${[col !== 'Stock' && col, d.era].filter(Boolean).join(', ')}</p>
+        <h2>${brandName(it)} ${d.name}</h2><p class="sub"><em class="pill">${rv.name}</em>${[col !== 'Stock' && col, d.era].filter(Boolean).join(', ')}</p>
+        <div class="comps"><div><span>Sells for<b>${usd(c.low)} to ${usd(c.high)}</b></span><span>Est. profit<b class="${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : ''}${usd(gain)}</b></span></div><div class="dots">${c.sold.map((v) => `<i style="left:${at(v)}%"></i>`).join('')}${o.own === undefined ? `<u style="left:${at(now)}%"></u>` : ''}</div></div>
         <ul><li><span>Condition</span><b>${it.cond}${it.flaw ? `. ${FLAW_TEXT[it.flaw]}` : ''}</b></li><li><span>Size</span><b>${it.size === 'OS' ? 'One size' : it.size}</b></li><li><span>Made in</span><b>${it.made}</b></li><li><span>Fabric</span><b>${d.content}</b></li></ul>
-        ${d.note ? `<p class="note">${d.note}</p>` : ''}
-        ${o.comps ? `<div class="comps">Recently sold for<b>${usd(c.low)} to ${usd(c.high)}</b><div class="dots">${c.sold.map((v) => `<i style="left:${at(v)}%"></i>`).join('')}${o.own === undefined ? `<u style="left:${at(now)}%"></u>` : ''}</div></div>` : ''}`
+        ${d.note ? `<p class="note">${d.note}</p>` : ''}`
       : `<button class="label" data-act="read"><span><kbd>R</kbd>Check the label</span></button><h2>${kind}</h2><p class="sub">${col === 'Stock' ? '' : `${col}, `}size ${it.size === 'OS' ? 'one size' : it.size}. ${CONDITION[it.cond].blurb}</p>`;
-    const compBtn = o.read && !o.comps ? '<button class="plain wide" data-act="comps"><kbd>C</kbd>Look up sold prices</button>' : '';
     const acts = o.own === undefined
-      ? `${compBtn}<button class="go" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag is full' : 'Put in bag'}</button><button class="plain" data-act="unlook"><kbd>Q</kbd>Put back</button>`
-      : `${compBtn}<button class="plain wide" data-act="unlook">Done</button>`;
-    this.slot(`<div id="card" style="--tag:${TAG_HEX[it.tag]}"><div class="top"></div><div class="in">
-      <div class="price">${o.own === undefined ? `${half ? `<s>${usd(it.price)}</s>` : ''}${usd(now)}` : `<small style="margin:0">You paid</small>${usd(o.own)}`}<small>${o.own === undefined ? (half ? 'half off today' : `${it.tag} tag`) : ''}</small></div>
-      ${body}<div class="acts">${acts}</div></div>${stamp}</div>`);
-    if (o.fresh && d.tier === 'grail') this.root.insertAdjacentHTML('beforeend', '<div id="flash"></div>'), setTimeout(() => $('#flash')?.remove(), 1600);
+      ? `<button class="go" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag is full' : 'Put in bag'}</button><button class="plain" data-act="unlook"><kbd>Q</kbd>${o.bin ? 'Set aside' : 'Put back'}</button>`
+      : `<button class="plain wide" data-act="unlook">Done</button>`;
+    this.slot(`<div id="card" class="${o.read ? 'read ' + rar : ''}" style="--tag:${o.read ? rv.color : TAG_HEX[it.tag]};--dark:${o.read ? rv.dark : '#3a2d23'}"><div class="top"></div><div class="in">
+      <div class="price">${o.own === undefined ? `${half ? `<s>${usd(it.price)}</s>` : ''}${usd(now)}` : `<small style="margin:0">You paid</small>${usd(o.own)}`}<small>${o.own === undefined ? `<i class="dot" style="background:${TAG_HEX[it.tag]}"></i>${half ? 'half off today' : `${it.tag} tag`}` : ''}</small></div>
+      ${body}<div class="acts">${acts}</div></div></div>`);
+    if (o.fresh) this.burst(it);
   }
 
   // ---------- phone ----------

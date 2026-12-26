@@ -6,6 +6,7 @@ import LAYOUT from '../data/layout.json';
 import type { Model } from '../data/types';
 import { Rng } from '../sim/rng';
 import { CONTAINERS, type Container, type Game } from '../sim/state';
+import { Pile, PileKit } from './pile';
 
 const RY = LAYOUT.railY;
 const HOOK = 0.072;
@@ -26,34 +27,12 @@ interface Slot {
 export interface Holder { c: Container; slots: Slot[]; x: number; z: number; w: number; d: number }
 export interface Target { kind: 'rack' | 'bin' | 'item' | 'counter' | 'door'; box: THREE.Box3; id: string; slot?: number }
 
-/** A folded piece in a bin: a soft slab showing the chest of the garment. */
-function foldedGeometry() {
-  const g = new THREE.BoxGeometry(0.32, 0.055, 0.27, 12, 3, 10);
-  const p = g.getAttribute('position'), n = g.getAttribute('normal'), uv = g.getAttribute('uv');
-  const col = new Float32Array(p.count * 3).fill(1);
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const ex = Math.abs(x) / 0.16, ez = Math.abs(z) / 0.135;
-    y *= (1 - 0.55 * ex ** 5) * (1 - 0.55 * ez ** 5);
-    y += Math.sin(x * 31 + z * 9) * 0.004 + Math.sin(z * 27 + 1) * 0.004;
-    x *= 1 - 0.05 * ez ** 3;
-    z *= 1 - 0.06 * ex ** 3;
-    p.setXYZ(i, x, y, z);
-    const up = n.getY(i);
-    uv.setXY(i, 0.25 + x * 0.62, 0.3 + z * 0.9);
-    const k = up > 0.5 ? 1 : 0.62;
-    col.set([k, k, k], i * 3);
-  }
-  g.computeVertexNormals();
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
-}
-
 export class Displays {
   readonly group = new THREE.Group();
   readonly holders = new Map<string, Holder>();
   readonly targets: Target[] = [];
-  private folded = foldedGeometry();
+  readonly piles = new Map<string, Pile>();
+  private kit?: PileKit;
   private riser = new THREE.BoxGeometry(0.34, 0.35, 0.26);
   private riserMat = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.8 });
   browse: { h: Holder; side: number; focus: number; t: number } | null = null;
@@ -61,7 +40,7 @@ export class Displays {
   /** something moved: the shadow map needs a redraw */
   dirty = true;
 
-  constructor(private f: ItemFactory, private game: Game) {
+  constructor(private f: ItemFactory, private game: Game, private detailed = true) {
     const r = new Rng(3);
     const slot = (pos: THREE.Vector3, rot: THREE.Euler): Slot => ({ item: null, obj: null, pos, rot, x: pos.x, out: 0, yaw: rot.y, sway: 0, swayV: 0 });
     const by = (id: string) => CONTAINERS.find((c) => c.id === id)!;
@@ -73,9 +52,7 @@ export class Displays {
       this.targets.push({ kind: 'rack', id: k.id, box: box(k.x, 0.3, 2.1, k.z, k.len, 0.6) });
     }
     for (const b of LAYOUT.bins) {
-      const slots = Array.from({ length: b.slots }, (_, i) => slot(
-        new THREE.Vector3(b.x + (((i % 4) - 1.5) / 4) * (b.w - 0.3) + r.gauss() * 0.018, 0.42 + Math.floor(i / 4) * 0.075 + r.next() * 0.03, b.z + (((i % 3) - 1) / 3) * (b.d - 0.3) + r.gauss() * 0.018),
-        new THREE.Euler(r.gauss() * 0.13, r.pick([0, Math.PI]) + r.gauss() * 0.3, r.gauss() * 0.13)));
+      const slots = Array.from({ length: b.slots }, () => slot(new THREE.Vector3(b.x, 0.7, b.z), new THREE.Euler()));
       this.holders.set(b.id, { c: by(b.id), slots, x: b.x, z: b.z, w: b.w, d: b.d });
       this.targets.push({ kind: 'bin', id: b.id, box: box(b.x, 0, 0.95, b.z, b.w, b.d) });
     }
@@ -107,7 +84,15 @@ export class Displays {
     let n = 0;
     const total = CONTAINERS.reduce((t, c) => t + c.slots, 0);
     let last = performance.now();
-    for (const h of this.holders.values()) for (let i = 0; i < h.slots.length; i++) {
+    this.kit = new PileKit(this.f, this.detailed);
+    for (const h of this.holders.values()) if (h.c.kind === 'bin') {
+      const p = new Pile(this.f, this.kit, h, h.slots.length);
+      this.piles.set(h.c.id, p);
+      this.group.add(p.group);
+      this.refill(h.c.id);
+      n += h.slots.length;
+    }
+    for (const h of this.holders.values()) if (h.c.kind !== 'bin') for (let i = 0; i < h.slots.length; i++) {
       this.set(h.c.id, i, this.game.s.stock[h.c.id][i]);
       n++;
       if (performance.now() - last > 30) {
@@ -119,8 +104,22 @@ export class Displays {
     this.dirty = true;
   }
 
+  /** Tip a whole new heap into a bin. */
+  refill(id: string) {
+    const h = this.holders.get(id)!, stock = this.game.s.stock[id];
+    h.slots.forEach((s, i) => { s.item = stock[i] ?? null; });
+    this.piles.get(id)!.rebuild(stock, new Set(this.game.s.read), this.game.s.day * 97 + this.game.s.seed + id.charCodeAt(3));
+    this.dirty = true;
+  }
+
   set(id: string, i: number, item: Item | null) {
     const h = this.holders.get(id)!, s = h.slots[i];
+    if (h.c.kind === 'bin') {
+      s.item = item;
+      item ? this.piles.get(id)!.put(i, item) : this.piles.get(id)!.take(i);
+      this.dirty = true;
+      return;
+    }
     if (s.item?.uid === item?.uid && !!s.obj === !!item) return;
     if (this.focusHi?.slot === s) this.dropHi();
     if (s.obj) {
@@ -135,7 +134,6 @@ export class Displays {
     if (!item) return;
     const model = DESIGN[item.design].model;
     const m = this.f.low(item, h.c.kind === 'rack' || (h.c.kind === 'case' && isGarment(model)));
-    if (h.c.kind === 'bin') m.geometry = this.folded;
     this.home(h, s, m, model);
     s.obj = m;
     this.group.add(m);
@@ -179,19 +177,26 @@ export class Displays {
       const d = Math.abs(s.pos.x - from.x);
       if (s.item && d < best) { best = d; focus = i; }
     });
-    this.browse = { h, side, focus, t: 0 };
+    const pile = this.piles.get(id);
+    this.browse = { h, side, focus: pile ? pile.focus : focus, t: 0 };
     return true;
   }
   close() {
     if (!this.browse) return;
     this.dropHi();
-    this.settling = { h: this.browse.h, t: 0.7 };
-    if (this.browse.h.c.kind === 'bin') for (const s of this.browse.h.slots) if (s.obj && s.item) this.home(this.browse.h, s, s.obj, DESIGN[s.item.design].model);
+    if (this.browse.h.c.kind !== 'bin') this.settling = { h: this.browse.h, t: 0.7 };
     this.browse = null;
     this.dirty = true;
   }
   private settling: { h: Holder; t: number } | null = null;
-  get focused() { return this.browse ? this.browse.h.slots[this.browse.focus].item : null; }
+  /** the bin being dug through, if any */
+  get pile() { return this.browse ? this.piles.get(this.browse.h.c.id) : undefined; }
+  get focused() {
+    if (!this.browse) return null;
+    const p = this.pile;
+    if (p && !['up', 'aside'].includes(p.spots[this.browse.focus].state)) return null;
+    return this.browse.h.slots[this.browse.focus].item;
+  }
   /** position among the pieces still there, for "7 of 13" */
   get place() {
     const b = this.browse!;
@@ -208,6 +213,7 @@ export class Displays {
       this.dropHi();
       b.focus = i;
       b.t = 0;
+      if (this.pile) { this.pile.focus = i; return true; }
       b.h.slots[i].swayV += dir * 2.6;
       for (const q of [i - d, i - 2 * d]) if (b.h.slots[q]) b.h.slots[q].swayV -= dir * 1.4;
       return true;
@@ -222,6 +228,7 @@ export class Displays {
     for (let k = 1; k < b.h.slots.length; k++) for (const i of [b.focus + k, b.focus - k]) if (b.h.slots[i]?.item) {
       b.focus = i;
       b.t = 0;
+      if (this.pile) this.pile.focus = i;
       return true;
     }
     return false;
@@ -233,14 +240,17 @@ export class Displays {
     this.focusHi = null;
   }
 
-  /** Camera pose for the current rack or bin. */
-  cameraPose(aspect: number) {
+  /** Camera pose for the current rack, or looking straight down into a bin. */
+  cameraPose(aspect: number, fov: number) {
     const { h, side } = this.browse!;
+    if (h.c.kind === 'bin') {
+      const t = Math.tan((fov * Math.PI) / 360);
+      const far = Math.max(1.5 / (2 * t), (h.w + 0.16) / (2 * t * aspect));
+      return { pos: new THREE.Vector3(h.x, 0.66 + far * 0.94, h.z + side * far * 0.34), look: new THREE.Vector3(h.x, 0.66, h.z + side * 0.07) };
+    }
     // the next row of clothes is only 1.8 m away, so narrow screens cannot just step back
-    const back = aspect < 1.2 ? 1.36 : 1.3;
-    const rack = h.c.kind === 'rack';
-    const x = rack ? this.focusX(h, this.browse!.focus) : h.x;
-    return { pos: new THREE.Vector3(x + (rack ? 0.16 * side : 0), rack ? 1.42 : 1.62, h.z + side * (rack ? 0.32 + back : 0.55 + back * 0.82)), look: new THREE.Vector3(x, rack ? 1.17 : 1.06, h.z + side * 0.2) };
+    const back = aspect < 1.2 ? 1.36 : 1.3, x = this.focusX(h, this.browse!.focus);
+    return { pos: new THREE.Vector3(x + 0.16 * side, 1.42, h.z + side * (0.32 + back)), look: new THREE.Vector3(x, 1.17, h.z + side * 0.2) };
   }
   private focusX(h: Holder, i: number) {
     const e = h.w / 2 - 0.55;
@@ -248,18 +258,15 @@ export class Displays {
   }
 
   update(dt: number) {
+    for (const p of this.piles.values()) if (p.update(dt)) this.dirty = true;
     const b = this.browse;
     const h = b?.h ?? this.settling?.h;
-    if (!h) return;
+    if (!h || h.c.kind === 'bin') return;
     this.dirty = true;
     if (b) b.t += dt;
     else if (this.settling && (this.settling.t -= dt) <= 0) {
       for (const s of h.slots) if (s.obj && s.item) this.home(h, s, s.obj, DESIGN[s.item.design].model);
       this.settling = null;
-      return;
-    }
-    if (h.c.kind === 'bin') {
-      if (b) this.updateBin(b, dt);
       return;
     }
     const n = h.slots.length;
@@ -288,31 +295,14 @@ export class Displays {
     });
     if (b) this.sharpen(b, h.slots[b.focus]);
   }
-  private updateBin(b: NonNullable<Displays['browse']>, dt: number) {
-    b.h.slots.forEach((s, i) => { if (s.obj) s.obj.visible = i !== b.focus; });
-    const s = b.h.slots[b.focus];
-    if (!s.item) return;
-    s.swayV += (-s.sway * 70 - s.swayV * 5) * dt;
-    s.sway += s.swayV * dt;
-    if (!this.sharpen(b, s, 0)) return;
-    const g = this.focusHi!.hi;
-    const k = 1 - Math.exp(-b.t * 7);
-    const model = DESIGN[s.item.design].model, box = this.f.shape(model).box;
-    const half = (box.max.y - box.min.y) / 2;
-    g.position.set(b.h.x, 0.62 + 0.56 * k + half * 0.94 + Math.min(0, 0.36 - half * 0.5), b.h.z + b.side * 0.1);
-    g.rotation.set(0.25 * (1 - k) - 0.05, b.side > 0 ? 0 : Math.PI, s.sway * 0.16);
-    g.scale.setScalar(0.5 + 0.5 * k);
-  }
   /** Swap the piece in front of you for the detailed version once you stop on it. */
-  private sharpen(b: NonNullable<Displays['browse']>, s: Slot, after = 0.13) {
+  private sharpen(b: NonNullable<Displays['browse']>, s: Slot) {
     if (this.focusHi?.slot === s) return true;
-    if (b.t < after || !s.item || !s.obj) return false;
+    if (b.t < 0.13 || !s.item || !s.obj) return false;
     this.dropHi();
     const it = s.item;
     const hi = this.f.high(it, { now: this.game.price(it), was: it.price });
     hi.scale.setScalar(1);
-    const hg = hi.getObjectByName('hanger');
-    if (hg) hg.visible = b.h.c.kind === 'rack';
     s.obj.visible = false;
     hi.position.copy(s.obj.position);
     hi.rotation.copy(s.obj.rotation);

@@ -25,3 +25,14 @@ export const CONDITION: Record<Condition, { mult: number; blurb: string }> = {
 };
 export const FLAW_TEXT: Record<Flaw, string> = { stain: 'Stain on the front', hole: 'Small holes', fade: 'Sun faded', crack: 'Cracked print', pill: 'Pilling all over' };
 export const TAG_HEX: Record<TagColor, string> = { red: '#d5382c', yellow: '#f0bf2f', green: '#3f9a4f', blue: '#2f74b8', white: '#f3efe4' };
+
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'grail';
+/** How hard the reveal goes. seconds = how long the scan keeps you waiting. */
+export const RARITY: Record<Rarity, { name: string; color: string; dark: string; seconds: number }> = {
+  common: { name: 'Common', color: '#cdbf9f', dark: '#5d4f3a', seconds: 0.75 },
+  rare: { name: 'Rare', color: '#7db4f2', dark: '#184a8c', seconds: 1 },
+  epic: { name: 'Epic', color: '#bb93ef', dark: '#55278f', seconds: 1.35 },
+  legendary: { name: 'Legendary', color: '#f3bd4e', dark: '#7a3f0a', seconds: 1.9 },
+  grail: { name: 'Grail', color: '#fff3cf', dark: '#1d1a16', seconds: 3 },
+};
+export const rarityOf = (d: { tier: string; value: number }): Rarity => (d.tier === 'filler' ? 'common' : d.tier === 'mid' ? 'rare' : d.tier === 'hype' ? 'epic' : d.value < 900 ? 'legendary' : 'grail');

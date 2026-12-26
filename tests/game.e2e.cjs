@@ -39,7 +39,6 @@ const assert = require('node:assert');
   assert.equal(await mode(), 'look');
   await p.keyboard.press('r');
   await p.waitForSelector('#card img');
-  await p.keyboard.press('c');
   await p.waitForSelector('#card .comps');
   await p.keyboard.press('f');
   assert.equal(await mode(), 'browse');
@@ -47,6 +46,26 @@ const assert = require('node:assert');
   await p.keyboard.press('f');
   await p.keyboard.press('q');
   assert.equal(await mode(), 'roam');
+
+  // dig through a bin: pull until something comes loose, scan it, set it aside, bag it
+  await stand(0.15, 6.35, 0);
+  await p.evaluate(() => { G.player.pitch = -0.6; });
+  await p.waitForFunction(() => /bin/.test(document.querySelector('#prompt').textContent));
+  await p.keyboard.press('e');
+  assert.equal(await state(() => G.shelves.focused), null, 'could see a buried piece');
+  await p.keyboard.press('f');
+  assert.equal(await state(() => G.game.s.bag.length), 2, 'bagged something still buried');
+  for (let i = 0; i < 4 && !(await state(() => G.shelves.focused)); i++) await p.keyboard.press('e');
+  assert(await state(() => G.shelves.focused), 'nothing came loose');
+  await p.keyboard.press('e');
+  assert.equal(await mode(), 'look');
+  await p.waitForSelector('#card img', { timeout: 8000 });
+  await p.click('[data-act=unlook]');
+  assert.equal(await state(() => G.shelves.pile.spots[G.shelves.browse.focus].state), 'aside');
+  await p.keyboard.press('f');
+  assert.equal(await state(() => G.game.s.bag.length), 3);
+  await p.keyboard.press('q');
+  await p.evaluate(() => { const b = G.game.s.bag[2]; G.game.s.bag.pop(); G.game.s.stock[b.from][b.slot] = b.item; G.shelves.set(b.from, b.slot, b.item); });
 
   // the bag view cannot take money, the register can
   await p.keyboard.press('b');

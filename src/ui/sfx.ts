@@ -76,6 +76,16 @@ export class Sfx {
       case 'grail': [392, 523, 659, 784, 1046, 1318].forEach((f, i) => { this.tone(f, t + i * 0.1, 1.5, 0.12, 'triangle'); this.tone(f * 2, t + i * 0.1 + 0.02, 0.9, 0.04); }); this.hiss(t + 0.5, 1.6, 0.07, 7000, 0.6); break;
     }
   }
+  /** Tension under the scanner. The better the find, the longer and higher it climbs. */
+  scan(len: number, rarity: string) {
+    if (!this.ac || this.muted) return;
+    const t = this.ac.currentTime, big = rarity === 'grail' || rarity === 'legendary';
+    this.hiss(t, len, 0.05, 2600, 2);
+    this.tone(180, t, len, 0.05, 'triangle', undefined, big ? 4 : 2);
+    if (!big) return;
+    const n = Math.round(len * 5);
+    for (let i = 0; i < n; i++) this.tone(330 * 2 ** (i / 9), t + (i / n) ** 0.8 * len, 0.16, 0.02 + (i / n) * 0.05, 'triangle');
+  }
   /** Dusty chords from a radio somewhere behind the counter. */
   private radio() {
     const ac = this.ac!;

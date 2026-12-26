@@ -3,7 +3,7 @@ import { loadFonts } from './art/fonts';
 import { ItemFactory } from './art/items';
 import { DESIGN } from './data/catalog';
 import LAYOUT from './data/layout.json';
-import type { Item } from './data/item';
+import { RARITY, rarityOf, type Item } from './data/item';
 import { brandName, type MarketEvent } from './sim/market';
 import { Game } from './sim/state';
 import { saleColor } from './sim/stock';
@@ -47,13 +47,13 @@ const sfx = new Sfx();
 const factory = new ItemFactory(touch ? 256 : 512, touch ? 1024 : 2048);
 const store = new Store();
 const player = new Player();
-const shelves = new Displays(factory, game);
+const shelves = new Displays(factory, game, !touch);
 let stage: Stage;
 const people = makePeople();
 let mode: Mode = 'title';
 let target: Target | null = null;
 /** where the piece being looked at came from */
-let look: { item: Item; from: 'browse' | 'shelf' | 'phone'; id?: string; slot?: number; comps: boolean } | null = null;
+let look: { item: Item; from: 'browse' | 'shelf' | 'phone'; id?: string; slot?: number; scanning?: boolean } | null = null;
 let ready = false;
 let atCounter = false;
 
@@ -97,15 +97,55 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 const signOf = (id: string) => LAYOUT.racks.find((r) => r.id === id)?.sign ?? LAYOUT.bins.find((b) => b.id === id)?.sign ?? '';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawFlip() {
   const it = shelves.focused;
   ui.hud(true);
+  const pile = shelves.pile;
+  if (pile) {
+    const s = pile.spots[shelves.browse!.focus], live = pile.spots.filter((x) => x.state !== 'gone').length;
+    const E = touch ? 'Tap' : 'Click or press E';
+    ui.dig(signOf(shelves.browse!.h.c.id), pile.seen - (pile.spots.length - live), live, s?.state === 'hidden' ? (s.done ? 'Something moved. Pull again.' : `${E} to pull a loose edge`) : `${E} on the tag to inspect it`);
+    return;
+  }
   ui.flip(it, signOf(shelves.browse!.h.c.id), it && shelves.place, !!it && game.s.read.includes(it.uid));
 }
 function flip(dir: number) {
   if (mode !== 'browse' || !shelves.flip(dir)) return;
   sfx.play('slide');
   drawFlip();
+}
+/** Work on one spot in the bin: tug at the heap, or pick up what came loose. */
+function dig(i = shelves.browse!.focus) {
+  const b = shelves.browse, pile = shelves.pile;
+  if (!b || !pile || !pile.spots[i] || pile.spots[i].state === 'gone') return;
+  b.focus = pile.focus = i;
+  const st = pile.spots[i].state;
+  if (st === 'hidden') {
+    sfx.play(pile.pull(i, b.side) ? 'tag' : 'grab');
+    drawFlip();
+  } else if (shelves.focused) openLook(shelves.focused, 'browse', b.h.c.id, i);
+}
+const at3 = new THREE.Vector3();
+function markers() {
+  const pile = mode === 'browse' ? shelves.pile : undefined;
+  if (!pile) return ui.marks(null);
+  ui.marks(pile.spots.flatMap((s, i) => {
+    if (s.state === 'gone') return [];
+    pile.marker(i, at3).project(camera);
+    return [{ i, x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, up: s.state !== 'hidden', on: i === shelves.browse!.focus, text: s.state === 'hidden' ? `${s.done}/${s.pulls}` : s.state === 'up' ? 'Inspect' : 'Seen' }];
+  }));
+}
+function nearestMark(x: number, y: number) {
+  const pile = shelves.pile;
+  let best = -1, bd = Math.max(70, Math.min(W, H) * 0.16);
+  pile?.spots.forEach((s, i) => {
+    if (s.state === 'gone') return;
+    pile.marker(i, at3).project(camera);
+    const d = Math.hypot(((at3.x + 1) / 2) * W - x, ((1 - at3.y) / 2) * H - y) - (s.state === 'up' ? 25 : 0);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
 }
 function closeBrowse() {
   shelves.close();
@@ -114,23 +154,27 @@ function closeBrowse() {
 }
 
 function openLook(item: Item, from: NonNullable<typeof look>['from'], id?: string, slot?: number) {
-  look = { item, from, id, slot, comps: false };
+  look = { item, from, id, slot };
   shelves.dropHi();
   setMode('look');
   stage.open(item, from === 'phone' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera);
   sfx.play('open');
-  drawCard();
+  // a piece out of the bins goes straight under the scanner
+  if (from === 'browse' && shelves.pile && !game.s.read.includes(item.uid)) readLabel();
+  else drawCard();
 }
 const paidFor = (it: Item) => game.s.closet.find((o) => o.item.uid === it.uid)?.paid ?? game.s.listings.find((l) => l.item.uid === it.uid)?.paid ?? 0;
 function drawCard(fresh = false) {
   if (!look) return;
   const own = look.from === 'phone';
-  ui.card(look.item, { read: own || game.s.read.includes(look.item.uid), comps: look.comps, own: own ? paidFor(look.item) : undefined, fresh });
+  ui.card(look.item, { read: own || game.s.read.includes(look.item.uid), own: own ? paidFor(look.item) : undefined, fresh, bin: look.from === 'browse' && !!shelves.pile });
 }
 function closeLook() {
   const l = look;
   look = null;
+  if (l?.from === 'browse' && l.slot !== undefined) shelves.pile?.aside(l.slot);
   stage.close();
+  ui.calm();
   ui.clear();
   if (l?.from === 'phone') openPhone();
   else if (l?.from === 'browse' && shelves.refocus()) {
@@ -141,16 +185,24 @@ function closeLook() {
 }
 
 function readLabel() {
-  if (!look || game.s.read.includes(look.item.uid)) return;
-  game.s.read.push(look.item.uid);
-  const tier = DESIGN[look.item.design].tier;
-  sfx.play(tier === 'grail' ? 'grail' : tier === 'hype' ? 'hype' : 'tag');
-  drawCard(true);
-  save();
+  if (!look || look.scanning || game.s.read.includes(look.item.uid)) return;
+  const l = look, r = rarityOf(DESIGN[l.item.design]);
+  l.scanning = true;
+  ui.scan(l.item);
+  sfx.scan(reduced ? 0.2 : RARITY[r].seconds, r);
+  stage.scan(reduced ? 0.2 : RARITY[r].seconds, { common: 0.8, rare: 0.7, epic: 0.5, legendary: 0.28, grail: 0.08 }[r], () => {
+    if (look !== l) return;
+    l.scanning = false;
+    game.s.read.push(l.item.uid);
+    ui.scan(null);
+    sfx.play(r === 'grail' || r === 'legendary' ? 'grail' : r === 'epic' ? 'hype' : 'tag');
+    drawCard(true);
+    save();
+  });
 }
 function grabItem() {
   const id = look ? look.id : shelves.browse?.h.c.id, slot = look ? look.slot : shelves.browse?.focus;
-  if (id === undefined || slot === undefined) return;
+  if (id === undefined || slot === undefined || look?.scanning || (!look && !shelves.focused)) return;
   if (game.full) { sfx.play('no'); ui.toast('Your bag is full. Pay for something or put it back.', 'bad'); return; }
   const it = game.take(id, slot);
   if (!it) return;
@@ -187,7 +239,10 @@ function announce(events: MarketEvent[]) {
 }
 function restock() {
   factory.forgetHigh();
-  for (const h of shelves.holders.values()) h.slots.forEach((_, i) => shelves.set(h.c.id, i, game.s.stock[h.c.id][i]));
+  for (const h of shelves.holders.values()) {
+    if (h.c.kind === 'bin') shelves.refill(h.c.id);
+    else h.slots.forEach((_, i) => shelves.set(h.c.id, i, game.s.stock[h.c.id][i]));
+  }
   store.setSale(saleColor(game.s.day));
 }
 
@@ -232,12 +287,11 @@ function act(name: string, d: DOMStringMap) {
     case 'use': use(); break;
     case 'prev': flip(-1); break;
     case 'next': flip(1); break;
-    case 'look': { const b = shelves.browse; if (mode === 'browse' && b && shelves.focused) openLook(shelves.focused, 'browse', b.h.c.id, b.focus); break; }
+    case 'look': { if (shelves.pile) { dig(); break; } const b = shelves.browse; if (mode === 'browse' && b && shelves.focused) openLook(shelves.focused, 'browse', b.h.c.id, b.focus); break; }
     case 'grab': grabItem(); break;
     case 'back': closeBrowse(); break;
     case 'unlook': closeLook(); sfx.play('back'); break;
     case 'read': readLabel(); break;
-    case 'comps': if (look) { look.comps = true; sfx.play('tap'); drawCard(); } break;
     case 'bag': if (mode === 'roam' || mode === 'browse') { if (shelves.browse) shelves.close(); setMode('modal'); bagView(); } break;
     case 'phone': if (mode === 'phone') roam(); else if (mode === 'roam' || mode === 'browse') { sfx.play('tap'); openPhone(); } break;
     case 'closephone': roam(); break;
@@ -347,7 +401,6 @@ addEventListener('keydown', (e) => {
   } else if (mode === 'look') {
     if (quit) act('unlook', {});
     else if (k === 'KeyR' || (k === 'KeyE' && look?.from !== 'phone')) readLabel();
-    else if (k === 'KeyC') act('comps', {});
     else if (k === 'KeyF' && look?.from !== 'phone') grabItem();
     else if (k === 'Space') stage.turn();
     else if (k === 'ArrowLeft' || k === 'KeyA') stage.drag(-26, 0);
@@ -391,7 +444,10 @@ const lift = (e: PointerEvent) => {
   fingers.delete(e.pointerId);
   if (f.stick) player.stick = { x: 0, y: 0 };
   const tap = f.moved < 12 && performance.now() - f.t < 350;
-  if (mode === 'browse') {
+  if (mode === 'browse' && shelves.pile) {
+    const i = f.moved < 24 ? nearestMark(f.x, f.y) : -1;
+    if (i >= 0) dig(i);
+  } else if (mode === 'browse') {
     const dx = f.x - f.x0;
     if (Math.abs(dx) > 40) flip(dx < 0 ? 1 : -1);
     else if (tap) { const k = f.x / innerWidth; if (k < 0.3) flip(-1); else if (k > 0.7) flip(1); else act('look', {}); }
@@ -428,7 +484,7 @@ function aim() {
   const n = game.s.bag.length;
   ui.prompt({
     rack: left ? `Flip through ${signOf(best.id).toLowerCase()}` : 'Picked clean',
-    bin: left ? `Dig in the ${signOf(best.id).toLowerCase()}` : 'Picked clean',
+    bin: left ? `Dig through the ${signOf(best.id).toLowerCase()}` : 'Picked clean',
     item: 'Take a look',
     counter: n ? `Check out ${n} ${n > 1 ? 'pieces' : 'piece'}` : 'Talk to the cashier',
     door: 'Call it a day',
@@ -486,7 +542,7 @@ function frame(now: number) {
     camera.position.set(2.2 + Math.sin(a) * 2.4, 1.95, 5.2 + Math.cos(a) * 0.9);
     camera.lookAt(-1.6 + Math.sin(a * 0.7) * 2, 1.2, -4);
   } else if (mode === 'browse' && shelves.browse) {
-    const p = shelves.cameraPose(camera.aspect);
+    const p = shelves.cameraPose(camera.aspect, camera.fov);
     helper.position.copy(p.pos);
     helper.lookAt(p.look);
     camTo.pos.copy(p.pos);
@@ -507,6 +563,8 @@ function frame(now: number) {
     }
     aim();
   }
+  camera.updateMatrixWorld();
+  markers();
   if (shelves.dirty) {
     renderer.shadowMap.needsUpdate = true;
     shelves.dirty = false;

@@ -264,21 +264,49 @@ for r in L["racks"]:
         quad("sign", (x, RY + .33, z + (.0165 if f == 0 else -.0165)), 1.06, .25, f, sign(r["sign"]))
     proxies.append(((x, 1.12, z), (r["len"] - .35, .72, .46)))
 
-# ---------- bins ----------
+# ---------- bins: big blue tubs on casters ----------
+def tub(c, w, d, h, color):
+    n = 7
+    def ring(k, y, r):
+        hw_, hd_ = w / 2 * k - r, d / 2 - (w / 2 - w / 2 * k) - r
+        out = []
+        for q, (sx, sz) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
+            for i in range(n):
+                a = math.pi / 2 * (q + i / (n - 1))
+                out.append((c[0] + sx * hw_ + r * math.cos(a), c[1] + y, c[2] + sz * hd_ + r * math.sin(a)))
+        return out
+    prof = [(.90, .13, .10), (.985, h - .05, .13), (.985, h - .045, .13), (1.03, h - .05, .15), (1.035, h - .012, .15), (1.02, h, .145),
+            (.965, h, .12), (.955, h - .012, .12), (.93, h - .06, .115), (.86, .20, .09), (.80, .18, .07)]
+    V, F = [], []
+    for q in prof:
+        V += ring(*q)
+    m_ = 4 * n
+    for i in range(len(prof) - 1):
+        for k in range(m_):
+            a, b_ = i * m_ + k, i * m_ + (k + 1) % m_
+            F.append((a, a + m_, b_ + m_, b_))
+    F.append(tuple(range((len(prof) - 1) * m_, len(prof) * m_))[::-1])
+    F.append(tuple(range(m_)))
+    emit("vc", V, F, color, smooth=True)
+
+
 for b in L["bins"]:
     x, z, w, d, h = b["x"], b["z"], b["w"], b["d"], b["h"]
-    t = .03
+    tub((x, 0, z), w, d, h, "#1f5ad0")
+    for i in range(5):  # moulded ribs
+        for s in (-1, 1):
+            box("vc", (x + (i - 2) * w * .19, .40, z + s * (d / 2 - .035)), (.035, .44, .03), "#1c50bb", bevel=.01)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            lathe("vc", (x + sx * w * .36, 0, z + sz * d * .32), [(.03, 0), (.045, .015), (.045, .075), (.03, .09), (.02, .14)], "#26282c", 10)
     for s in (-1, 1):
-        for i in range(4):
-            y = .13 + i * .165
-            box("wood", (x, y, z + s * (d / 2 - t / 2)), (w, .145, t), bevel=.006)
-            box("wood", (x + s * (w / 2 - t / 2), y, z), (t, .145, d - t * 2), bevel=.006)
-        for q in (-1, 1):
-            box("wood", (x + s * (w / 2 - .035), h / 2, z + q * (d / 2 - .05)), (.05, h, .04), bevel=.006)
-    box("wood", (x, .08, z), (w - .05, .03, d - .05))
-    quad("sign", (x, .42, z + d / 2 + .012), .62, .31, 0, sign(b["sign"]))
-    quad("sign", (x, .42, z - d / 2 - .012), .62, .31, 180, sign(b["sign"]))
-    proxies.append(((x, .42, z), (w - .1, .5, d - .1)))
+        box("vc", (x, .43, z + s * (d / 2 + .008)), (.66, .35, .02), "#7c2f24", bevel=.006)
+        quad("sign", (x, .43, z + s * (d / 2 + .019)), .62, .31, 0 if s > 0 else 180, sign(b["sign"]))
+    # painted bay on the floor
+    for s in (-1, 1):
+        box("vc", (x + s * (w / 2 + .13), .003, z), (.05, .006, d + .36), "#e0a92e", bevel=.001)
+        box("vc", (x, .003, z + s * (d / 2 + .16)), (w + .31, .006, .05), "#e0a92e", bevel=.001)
+    proxies.append(((x, .45, z), (w - .26, .5, d - .26)))
 
 # ---------- shelves ----------
 for s in L["shelves"]:

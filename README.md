@@ -19,7 +19,7 @@ Then open http://localhost:5173.
 | Dig in, look closer | E |
 | Flip hangers | A / D, arrows or scroll |
 | Check the label | R |
-| Sold prices | C |
+| Pull at the heap (bins) | E or click a spot |
 | Put in bag | F |
 | Step back | Q |
 | Phone / bag | P / B |
@@ -27,6 +27,8 @@ Then open http://localhost:5173.
 On a phone: drag on the left to walk, on the right to look, tap to dig in. Swipe to flip.
 
 ## How it works
+
+The blue bins are the main event. Pull clothes off the heap until something comes loose, then inspect it. The scan takes longer and hits harder the better the piece is: common, rare, epic, legendary, grail. Racks and shelves work the same way once you check the label.
 
 You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, list pieces in the `flipt` app, and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
 
@@ -41,6 +43,7 @@ You start with $40 and room for 6 pieces. Each day one tag colour is half off. P
 | `src/art/painter.ts` | Paints a design onto a garment's sewing pattern |
 | `src/sim/` | Stock odds, prices, buyers, save data |
 | `src/world/` | Store, racks, player, people, close-up view |
+| `src/world/pile.ts` | The bins: tossed clothes, pulling, what is buried |
 | `src/ui/` | HUD, phone, receipts, sound |
 | `tools/blender/` | Scripts that build every model and bake the store lighting |
 

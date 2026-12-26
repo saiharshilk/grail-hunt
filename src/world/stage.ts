@@ -29,12 +29,12 @@ export class Stage {
     rim.position.set(2.4, 1.2, -1.8);
     this.scene.add(key, rim, this.pivot);
     this.bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      uniforms: { t: { value: this.rt.texture }, k: { value: 0 }, a: { value: 1.7 } },
+      uniforms: { t: { value: this.rt.texture }, k: { value: 0 }, a: { value: 1.7 }, dim: { value: 1 } },
       depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',
-      fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float k,a;
+      fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float k,a,dim;
         void main(){vec3 s=vec3(0.);float w=0.;for(int i=0;i<40;i++){float r=sqrt(float(i)/40.)*.045*k,g=float(i)*2.399;vec2 o=vec2(cos(g),sin(g)*a)*r;s+=min(textureLod(t,u+o,3.6*k).rgb,vec3(1.6));w+=1.;}
-        vec2 v=(u-.5)*vec2(1.,.9);gl_FragColor=vec4(s/w*mix(1.,.62,k)*(1.-dot(v,v)*.9*k),1.);
+        vec2 v=(u-.5)*vec2(1.,.9);gl_FragColor=vec4(s/w*mix(1.,.62,k)*(1.-dot(v,v)*.9*k)*dim,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }`,
@@ -63,6 +63,7 @@ export class Stage {
     this.size = Math.max(isGarment(model) ? s.y + 0.15 : s.y * 1.12, s.x * 0.95, isGarment(model) ? 0.7 : 0.16);
     this.pivot.clear();
     this.pivot.add(g);
+    this.mask(-99, true);
     this.yaw = isGarment(model) ? 0.9 : 1.4;
     this.vy = 0;
     this.pitch = isGarment(model) ? 0 : 0.16;
@@ -71,15 +72,63 @@ export class Stage {
     this.zoomTo = 1;
     this.t = 0;
     this.held = false;
+    this.after = this.bg.material.uniforms.dim.value = 1;
   }
   private home = 0;
   private held = false;
+  private scanning: { from: number; len: number; dim: number; lo: number; hi: number; done: () => void } | null = null;
+  private line = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.014), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4.6), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthTest: false }));
+  /** Hide the piece as a silhouette, then uncover it from the top down. */
+  scan(len: number, dim: number, done: () => void) {
+    if (!this.hi || !this.item) return done();
+    const b = this.f.shape(DESIGN[this.item.design].model).box;
+    this.scanning = { from: performance.now(), len, dim, lo: b.min.y - 0.02, hi: b.max.y + 0.02, done };
+    this.home = Math.round(this.home / (Math.PI * 2)) * Math.PI * 2;
+    this.held = false;
+    this.zoomTo = 1;
+    this.line.scale.x = (b.max.x - b.min.x) * 1.25;
+    this.line.position.set(0, 0, b.max.z + 0.03);
+    this.hi.add(this.line);
+    this.mask(this.scanning.hi, false);
+  }
+  private mask(y: number, extras: boolean) {
+    this.hi?.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || o === this.line) return;
+      const u = (o.material as THREE.Material).userData.scan as { value: number } | undefined;
+      if (u) u.value = y;
+      else if (o.name !== 'hanger') o.visible = extras;
+    });
+  }
+  private step(dt: number) {
+    const s = this.scanning;
+    const d = this.bg.material.uniforms.dim;
+    if (!s) { d.value += (this.after - d.value) * (1 - Math.exp(-5 * dt)); return; }
+    // real time, so it stays in step with the overlay on slow machines
+    const k = Math.min(1, (performance.now() - s.from) / 1000 / s.len);
+    d.value = 1 - (1 - s.dim) * Math.min(1, k * 1.6);
+    this.after = 0.55 + 0.45 * s.dim;
+    // hold on the shape first, sweep, and slow down near the end
+    const e = Math.max(0, (k - 0.25) / 0.75), y = s.hi + (s.lo - s.hi) * (e < 0.7 ? e * 1.15 : 0.805 + (e - 0.7) * 0.65);
+    this.line.position.y = y;
+    this.mask(y, false);
+    if (k < 1) return;
+    this.endScan();
+    s.done();
+  }
+  private after = 1;
+  private endScan() {
+    this.scanning = null;
+    this.line.removeFromParent();
+    this.mask(-99, true);
+  }
   close() {
+    if (this.scanning) this.endScan();
     this.item = null;
     this.hi?.removeFromParent();
     this.hi = null;
   }
   drag(dx: number, dy: number) {
+    if (this.scanning) return;
     this.held = true;
     this.yaw += dx * 0.009;
     this.vy = dx * 0.5;
@@ -93,6 +142,7 @@ export class Stage {
 
   render(dt: number, r: THREE.WebGLRenderer, w: number, h: number, panel: number) {
     this.t += dt;
+    this.step(dt);
     if (this.held) {
       this.vy *= Math.exp(-3 * dt);
       this.yaw += this.vy * dt * 0.6;

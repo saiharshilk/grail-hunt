@@ -62,7 +62,10 @@ export class Game {
       // a design that no longer exists would break the shop, so drop those pieces
       const ok = (i: Item | null) => (i && DESIGN[i.design] ? i : null);
       for (const k of Object.keys(s.stock)) s.stock[k] = s.stock[k].map(ok);
-      s.bag = s.bag.filter((b) => ok(b.item));
+      // a container that changed size since the save gets fresh stock
+      const r = new Rng(s.seed + s.day);
+      for (const c of CONTAINERS) if (s.stock[c.id].length !== c.slots) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? Game.roll(c, r) : null));
+      s.bag = s.bag.filter((b) => ok(b.item) && b.slot < (s.stock[b.from]?.length ?? 0));
       s.closet = s.closet.filter((b) => ok(b.item));
       s.listings = s.listings.filter((b) => ok(b.item));
       return s;
