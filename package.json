@@ -1,0 +1,40 @@
+{
+  "name": "grail-hunt",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "models": "python tools/blender/garments.py && python tools/blender/props.py && python tools/blender/store.py"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^6.0.0",
+    "@fontsource/archivo-black": "^6.0.0",
+    "@fontsource/archivo-narrow": "^6.0.0",
+    "@fontsource/bodoni-moda": "^6.0.0",
+    "@fontsource/bungee": "^6.0.0",
+    "@fontsource/creepster": "^6.0.0",
+    "@fontsource/graduate": "^6.0.0",
+    "@fontsource/inter": "^6.0.0",
+    "@fontsource/jost": "^6.0.0",
+    "@fontsource/pacifico": "^6.0.0",
+    "@fontsource/permanent-marker": "^6.0.0",
+    "@fontsource/playfair-display": "^6.0.0",
+    "@fontsource/rye": "^6.0.0",
+    "@fontsource/sedgwick-ave-display": "^6.0.0",
+    "@fontsource/unifrakturcook": "^6.0.0",
+    "@fontsource/yellowtail": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
