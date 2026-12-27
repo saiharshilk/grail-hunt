@@ -61,7 +61,7 @@ kbd { font: 700 13px/1 var(--sign); border: 1.5px solid currentColor; border-rad
 #flip .plain { background: var(--paper); }
 
 /* ---- hang tag card ---- */
-#card { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 350px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; filter: drop-shadow(0 12px 22px rgba(20, 12, 6, .45)); animation: drop .3s cubic-bezier(.2, 1.3, .5, 1); }
+#card { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 350px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; filter: drop-shadow(0 12px 22px rgba(20, 12, 6, .45)); animation: drop .3s cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes drop { from { transform: translateY(calc(-50% - 26px)) rotate(-2.5deg); opacity: 0; } }
 #card .top { height: 48px; background: var(--tag); clip-path: polygon(44px 0, calc(100% - 44px) 0, 100% 100%, 0 100%); position: relative; }
 #card .top::after { content: ""; position: absolute; left: 50%; top: 13px; width: 19px; height: 19px; margin-left: -10px; border-radius: 50%; background: #3a2d23; box-shadow: 0 0 0 4px rgba(255, 255, 255, .35); }
@@ -127,7 +127,7 @@ kbd { font: 700 13px/1 var(--sign); border: 1.5px solid currentColor; border-rad
 #flip .digbar span { color: var(--soft); }
 
 /* ---- phone ---- */
-#phone { position: absolute; right: 26px; bottom: 20px; width: 372px; height: min(730px, calc(100vh - 40px)); background: #17130f; border-radius: 42px; padding: 11px; box-shadow: 0 24px 60px rgba(15, 8, 3, .6); display: flex; animation: up .28s ease-out; }
+#phone { position: absolute; right: 26px; bottom: 20px; width: 372px; height: min(730px, calc(100vh - 40px)); height: min(730px, calc(100dvh - 40px)); background: #17130f; border-radius: 42px; padding: 11px; box-shadow: 0 24px 60px rgba(15, 8, 3, .6); display: flex; animation: up .28s ease-out; }
 @keyframes up { from { transform: translateY(60px); opacity: 0; } }
 #phone .screen { flex: 1; background: #fbf7ee; border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; }
 #phone header { display: flex; align-items: center; padding: 14px 10px 10px 20px; gap: 8px; }
@@ -172,7 +172,7 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
 
 /* ---- receipt, day end, title ---- */
 .veil { position: absolute; inset: 0; background: rgba(30, 20, 13, .58); display: grid; place-items: center; padding: 14px; overflow-y: auto; }
-.receipt { width: min(410px, 100%); background: #fffdf6; padding: 24px 24px 30px; font-size: 15px; animation: up .28s ease-out; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); max-height: calc(100vh - 28px); display: flex; flex-direction: column; }
+.receipt { width: min(410px, 100%); background: #fffdf6; padding: 24px 24px 30px; font-size: 15px; animation: up .28s ease-out; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); display: flex; flex-direction: column; }
 .receipt h2 { font: 400 30px/1.05 var(--big); margin: 0 0 2px; }
 .receipt > p { margin: 0 0 12px; color: var(--soft); }
 .receipt .lines { overflow-y: auto; border-top: 2px dashed #cdbf9f; border-bottom: 2px dashed #cdbf9f; padding: 4px 0; }
@@ -224,11 +224,11 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
   #ui:has(#phone) #toasts div { max-width: none; }
   #burst { --x: 50%; bottom: 52vh; }
   #card.read h2 { font-size: 21px; }
-  #seen { top: 92px; }
+
 }
 @media (max-height: 520px) and (min-width: 600px) {
-  #card { left: auto; width: 330px; max-height: 100vh; }
-  #phone { left: auto; width: 360px; height: 100vh; }
+  #card { left: auto; width: 330px; max-height: 100vh; max-height: 100dvh; }
+  #phone { left: auto; width: 360px; height: 100vh; height: 100dvh; }
 }
 @media (max-width: 420px) {
   #hud { gap: 6px; inset: 10px 10px auto 10px; }
@@ -256,5 +256,11 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
   #title p { margin: 12px 0; font-size: 16px; }
   #title .keys { margin: 10px 0 0; }
   #title .acts2 button { height: 48px; }
+}
+@media (max-width: 900px) and (min-height: 521px) { #seen { top: 92px; } }
+@media (max-width: 420px) {
+  #flip .row { gap: 5px; }
+  #flip button { padding: 0 8px; font-size: 14px; }
+  #flip .arrow { flex: none; width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

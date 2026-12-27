@@ -11,7 +11,7 @@ export interface Offer { id: string; buyer: string; amount: number; /** the most
 export interface Listing { item: Item; paid: number; price: number; day: number; views: number; likes: number; offers: Offer[] }
 export type MarketEvent = { kind: 'sold'; listing: Listing; buyer: string; amount: number } | { kind: 'offer'; listing: Listing; offer: Offer };
 
-const HEAT: Record<Tier, number> = { filler: 0.03, mid: 0.085, hype: 0.13, grail: 0.11 };
+const HEAT: Record<Tier, number> = { filler: 0.02, mid: 0.042, hype: 0.055, grail: 0.04 };
 const BUYERS = ['archivedaddy', 'thriftgod_99', 'emma.k', 'y2kbaddie', 'notyourmomscloset', 'jp_archive', 'sizeXLproblems', 'vintage.vinny', 'depop_dave', 'mallgoth2003', 'oldheadfits', 'cozyboikev', 'lena_wears', 'grailedgary', 'fitpicfrank', 'selvedgesam', 'moonboots', 'tuckedintee', 'rackrat', 'closetcase_', 'softgrunge', 'dripcheck1', 'nana.finds', 'kyoto_kid', 'studioleftovers'];
 const NICE = ['hey! would you take ${}?', 'love this. can you do ${} shipped?', '${} and i’ll pay right now', 'been looking for this forever, ${}?', 'would ${} work for you?', 'can do ${} today if you’re down'];
 const LOW = ['${} lol', 'is this real?? also ${}', '${} final. i know what i have (your shirt)', 'my cousin sells these for ${}', 'ill give u ${} and a trade', '${} cuz of shipping u know how it is'];

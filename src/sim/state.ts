@@ -28,8 +28,8 @@ export interface Save {
   stats: { spent: number; earned: number; sold: number; bought: number; grails: number; best?: { name: string; profit: number } };
 }
 export const BAGS = [
-  { capacity: 10, price: 30, name: 'Big blue tote' },
-  { capacity: 16, price: 120, name: 'Rolling cart' },
+  { capacity: 10, price: 60, name: 'Big blue tote' },
+  { capacity: 16, price: 250, name: 'Rolling cart' },
 ];
 const KEY = 'grail-hunt-save';
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -104,7 +104,8 @@ export class Game {
     return s;
   }
   static roll(c: Container, r: Rng) {
-    return c.kind === 'case' ? rollCase(r) : rollFor(r, c.sections, { price: c.price });
+    // bins are what the racks did not want, so less good stuff, but nobody checked the price
+    return c.kind === 'case' ? rollCase(r) : rollFor(r, c.sections, { price: c.price, luck: c.kind === 'bin' ? 0.6 : 1 });
   }
   static load(): Save | undefined {
     try {
@@ -112,6 +113,9 @@ export class Game {
     } catch {
       return;
     }
+  }
+  static forget() {
+    try { localStorage.removeItem(KEY); } catch { /* nothing stored anyway */ }
   }
   save() {
     try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* private mode: play on without saving */ }

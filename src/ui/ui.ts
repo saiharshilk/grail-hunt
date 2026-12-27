@@ -10,6 +10,7 @@ export const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocal
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l1.2 12.5H3.8z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg>';
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.4h3"/></svg>';
 
 const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants', vest: 'Puffer vest', moto: 'Biker jacket', quarterzip: 'Quarter-zip', trackjacket: 'Track jacket', hoops: 'Basketball jersey', sweatervest: 'Sweater vest', cami: 'Top', flares: 'Flared pants', jorts: 'Long shorts', maxiskirt: 'Maxi skirt', slide: 'Slides', clog: 'Clogs', pump: 'Heels', cowboyboot: 'Western boots', tabi: 'Ankle boots', saddle: 'Saddle bag', messenger: 'Messenger bag', beltbag: 'Belt bag', bucketbag: 'Bucket bag', cowboyhat: 'Western hat', trapper: 'Trapper hat', shades: 'Sunglasses', chain: 'Necklace' };
@@ -47,20 +48,29 @@ export class UI {
       <div id="marks" hidden></div><div id="seen" hidden></div><div id="flip" hidden></div><div id="slot"></div><div id="toasts" role="status"></div>`;
     // A tap must start and end on the same button. Without this, the click a browser sends
     // after a tap on the store lands on whatever dialog just opened under the finger.
-    let down: Element | null = null, last = { t: -1e4, x: 0, y: 0 };
-    addEventListener('pointerdown', (e) => { down = (e.target as Element).closest?.('[data-act]') ?? null; }, true);
-    this.root.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+    // Touches act on finger-up: browsers send no click for a second finger, and the first
+    // one is usually busy walking.
+    let last = { t: -1e4, x: 0, y: 0 }, touched = -1e4;
+    const down = new Map<number, { el: Element | null; x: number; y: number }>();
+    addEventListener('pointerdown', (e) => { down.set(e.pointerId, { el: (e.target as Element).closest?.('[data-act]') ?? null, x: e.clientX, y: e.clientY }); }, true);
+    addEventListener('pointercancel', (e) => { down.delete(e.pointerId); }, true);
+    const press = (e: PointerEvent | MouseEvent) => {
+      const b = (e.target as HTMLElement).closest?.<HTMLElement>('[data-act]');
+      const id = 'pointerId' in e ? e.pointerId : 1, from = down.get(id) ?? [...down.values()].pop();
+      down.delete(id);
       if (!b || (b as HTMLButtonElement).disabled) return;
       const name = b.dataset.act!, flick = name === 'prev' || name === 'next';
-      if (e.detail > 0) { // 0 means the keyboard pressed it
-        if (b !== down) return;
+      if (e.detail > 0 || e.type !== 'click') { // a click with no detail is the keyboard
+        if (b !== from?.el || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 24) return;
         // the second half of a double click belongs to the button that is already gone
         if (!flick && e.timeStamp - last.t < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) return;
       }
       if (!flick) last = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      if (e.type !== 'click') touched = e.timeStamp;
       act(name, b.dataset, b);
-    });
+    };
+    this.root.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') press(e); });
+    this.root.addEventListener('click', (e) => { if (e.detail === 0 || e.timeStamp - touched > 600) press(e); });
     this.root.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement;
       if (t.id === 'ask' || t.id === 'askr') this.syncAsk(+t.value, t.id);
@@ -205,15 +215,24 @@ export class UI {
     main.addEventListener('scroll', () => this.scrolled.set(view, main.scrollTop), { passive: true });
     if (same) $('#phone').style.animation = 'none';
   }
-  private pic(i: Item) {
-    let t = this.thumbs.get(i.uid);
-    if (!t) this.thumbs.set(i.uid, (t = this.thumb(i)));
-    return t;
+  private wanted: Item[] = [];
+  /** Picture of a piece. Drawing one costs a few milliseconds, so they fill in one per frame. */
+  private img(i: Item, cls = '') {
+    const t = this.thumbs.get(i.uid);
+    if (!t && !this.wanted.some((w) => w.uid === i.uid)) this.wanted.push(i);
+    return `<img alt="" class="${cls}" data-t="${i.uid}" src="${t ?? BLANK}">`;
+  }
+  pump() {
+    const i = this.wanted.shift();
+    if (!i) return;
+    const t = this.thumbs.get(i.uid) ?? this.thumb(i);
+    this.thumbs.set(i.uid, t);
+    this.root.querySelectorAll<HTMLImageElement>(`img[data-t="${i.uid}"]`).forEach((e) => { e.src = t; });
   }
   private closet() {
     const c = this.g.s.closet;
     if (!c.length) return `<div class="empty"><b>${this.g.s.listings.length ? 'Everything is listed' : 'Nothing to sell yet'}</b><p>Pay for something at the checkout and it shows up here, ready to list.</p></div>`;
-    return `<h2>Ready to list</h2>${c.map((o) => `<div class="it"><button class="pic" data-act="own" data-id="${o.item.uid}" aria-label="Look at it"><img alt="" src="${this.pic(o.item)}"></button><div><b>${brandName(o.item)} ${DESIGN[o.item.design].name}</b><small>${o.item.cond}, size ${o.item.size}</small><small>Paid ${usd(o.paid)}</small></div><button class="go" data-act="sellform" data-id="${o.item.uid}">Sell</button></div>`).join('')}`;
+    return `<h2>Ready to list</h2>${c.map((o) => `<div class="it"><button class="pic" data-act="own" data-id="${o.item.uid}" aria-label="Look at it">${this.img(o.item)}</button><div><b>${brandName(o.item)} ${DESIGN[o.item.design].name}</b><small>${o.item.cond}, size ${o.item.size}</small><small>Paid ${usd(o.paid)}</small></div><button class="go" data-act="sellform" data-id="${o.item.uid}">Sell</button></div>`).join('')}`;
   }
   private ask = 0;
   startListing(uid: string | null) {
@@ -232,7 +251,7 @@ export class UI {
     if (!o) { this.listing = null; return this.tab === 'listings' ? this.listings() : this.closet(); }
     const live = 'offers' in o;
     const c = comps(o.item, this.g.s.trends);
-    return `<img class="shot" alt="" src="${this.pic(o.item)}"><h2>${brandName(o.item)} ${DESIGN[o.item.design].name}</h2>
+    return `${this.img(o.item, 'shot')}<h2>${brandName(o.item)} ${DESIGN[o.item.design].name}</h2>
       <p>Similar pieces sold for ${usd(c.low)} to ${usd(c.high)}. Price low to sell tonight, high if you can wait.</p>
       <div class="money">$<input id="ask" inputmode="numeric" type="number" min="1" max="99999" value="${this.ask}" aria-label="Your price"></div>
       <input id="askr" type="range" min="1" max="${Math.max(5, Math.round(c.mid * 2))}" value="${this.ask}" aria-label="Your price">
@@ -257,7 +276,7 @@ export class UI {
     const L = this.g.s.listings;
     if (!L.length) return '<div class="empty"><b>No listings</b><p>List something from your closet. Buyers send offers while you shop and overnight.</p></div>';
     const age = (l: Listing) => { const d = this.g.s.day - l.day; return d ? `${d} day${d > 1 ? 's' : ''}` : 'today'; };
-    return `<h2>Your listings</h2>${[...L].sort((a, b) => b.offers.length - a.offers.length).map((l) => `<div class="it"><button class="pic" data-act="own" data-id="${l.item.uid}" aria-label="Look at it"><img alt="" src="${this.pic(l.item)}"></button>
+    return `<h2>Your listings</h2>${[...L].sort((a, b) => b.offers.length - a.offers.length).map((l) => `<div class="it"><button class="pic" data-act="own" data-id="${l.item.uid}" aria-label="Look at it">${this.img(l.item)}</button>
       <div><b>${brandName(l.item)} ${DESIGN[l.item.design].name}</b><small>${l.views} views, ${l.likes} likes. Listed ${age(l)}</small><small>Paid ${usd(l.paid)}</small></div>
       <div><div class="amt">${usd(l.price)}</div><button class="plain" style="padding:0 10px;font-size:13px;margin-top:4px" data-act="edit" data-id="${l.item.uid}">Edit</button></div></div>
       ${l.offers.map((o) => this.offer(l, o)).join('')}`).join('')}`;
@@ -293,7 +312,7 @@ export class UI {
   checkout(register = true) {
     this.modal = register ? 'checkout' : 'bag';
     const s = this.g.s, total = this.g.total, short = total > s.cash, up = this.g.nextBag;
-    const lines = s.bag.map(({ item: i }) => { const col = DESIGN[i.design].colors[i.color].name; const n = this.g.price(i); const known = s.read.includes(i.uid); return `<div class="line"><img alt="" src="${this.pic(i)}"><div>${known ? `${brandName(i)} ${DESIGN[i.design].name}` : `${kindOf(i)}${col === 'Stock' ? '' : `, ${col.toLowerCase()}`}`}<small>${n < i.price ? `was ${usd(i.price)}` : `${cap(i.tag)} tag`}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
+    const lines = s.bag.map(({ item: i }) => { const col = DESIGN[i.design].colors[i.color].name; const n = this.g.price(i); const known = s.read.includes(i.uid); return `<div class="line">${this.img(i)}<div>${known ? `${brandName(i)} ${DESIGN[i.design].name}` : `${kindOf(i)}${col === 'Stock' ? '' : `, ${col.toLowerCase()}`}`}<small>${n < i.price ? `was ${usd(i.price)}` : `${cap(i.tag)} tag`}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
     this.slot(`<div class="veil"><div class="receipt"><h2>Second Chances</h2><p>${s.bag.length ? 'All sales final. No refunds, no exceptions.' : 'Nothing in your bag yet. Take your time.'}</p>
       ${s.bag.length ? `<div class="lines">${lines}</div><div class="total"><span>Total</span><span class="${short ? 'down' : ''}">${usd(total)}</span></div>` : ''}
       ${short ? `<p class="down">You have ${usd(s.cash)}. Something has to go back.</p>` : ''}
@@ -306,7 +325,7 @@ export class UI {
       <div class="acts2"><button class="go" data-act="sleep">Head home</button><button class="plain" data-act="closemodal">Stay</button></div></div></div>`);
   }
   morning(r: { events: MarketEvent[]; broke: boolean }) {
-    const s = this.g.s, sold = r.events.filter((e) => e.kind === 'sold'), offers = r.events.filter((e) => e.kind === 'offer'), n = s.news, c = saleColor(s.day);
+    const s = this.g.s, sold = r.events.filter((e) => e.kind === 'sold'), offers = r.events.filter((e) => e.kind === 'offer' && s.listings.some((l) => l.offers.includes(e.offer))), n = s.news, c = saleColor(s.day);
     const made = sold.reduce((t, e) => t + (e.kind === 'sold' ? payout(e.amount) : 0), 0);
     this.slot(`<div class="veil"><div class="receipt"><h2>Day ${s.day}</h2><p>${cap(c)} tags are half off today.${n ? ` ${BRANDS[n.brand].name} is ${n.up ? 'heating up' : 'cooling off'}.` : ''}</p>
       ${r.events.length ? `<div class="lines">${sold.map((e) => (e.kind === 'sold' ? `<div class="line"><div>${DESIGN[e.listing.item.design].name}<small>sold to @${e.buyer}</small></div><b class="up">+${usd(payout(e.amount))}</b></div>` : '')).join('')}${offers.length ? `<div class="line"><div>${offers.length} new offer${offers.length > 1 ? 's' : ''}<small>waiting on your phone</small></div></div>` : ''}</div>${made ? `<div class="total"><span>Overnight</span><span class="up">+${usd(Math.round(made * 100) / 100)}</span></div>` : ''}` : `<p>${s.listings.length ? 'Quiet night. No bites on your listings.' : 'Your shop is empty. List something and it can sell while you sleep.'}</p>`}
@@ -328,5 +347,9 @@ export class UI {
     return false;
   }
   progress(k: number) { const i = $('#load i'); if (i) i.style.width = `${Math.round(k * 100)}%`; }
+  /** Last resort when the store will not load with this save. */
+  broken(msg: string) {
+    this.slot(`<div class="veil"><div class="receipt"><h2>The store would not open</h2><p>${msg.replace(/[<>&]/g, '')}</p><p>Reloading usually helps. If it keeps happening, your save may be damaged.</p><div class="acts2"><button class="go" data-act="reload">Reload</button><button class="plain" data-act="wipe">Start fresh</button></div></div></div>`);
+  }
   ready() { const l = $('#load'); if (l) l.hidden = true; const s = $('#start'); if (s) s.hidden = false; }
 }

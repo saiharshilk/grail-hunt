@@ -6,6 +6,13 @@ import type { Rng } from './rng';
 
 export const TAGS: TagColor[] = ['red', 'yellow', 'green', 'blue', 'white'];
 const ODDS: Record<Tier, number> = { grail: 0.006, hype: 0.032, mid: 0.2, filler: 0.762 };
+/** How often staff recognise a piece, and the share of its resale value they then ask. */
+const SPOTTED: Record<Tier, { chance: number; from: number; to: number }> = {
+  filler: { chance: 0, from: 0, to: 0 },
+  mid: { chance: 0.8, from: 0.42, to: 0.85 },
+  hype: { chance: 0.82, from: 0.4, to: 0.75 },
+  grail: { chance: 0.72, from: 0.3, to: 0.6 },
+};
 const TIERS = Object.keys(ODDS) as Tier[];
 
 const byKey = new Map<string, Design[]>();
@@ -39,11 +46,10 @@ export function rollItem(r: Rng, d: Design, o: { price?: number; known?: boolean
   const brand = r.pick(d.brands);
   const [lo, hi] = BASE_PRICE[SECTION[d.model]];
   let price = r.range(lo, hi);
-  // sometimes the sorting table knows exactly what it has
-  const spotted = r.chance({ filler: 0, mid: 0.35, hype: 0.45, grail: 0.5 }[d.tier]);
-  if (d.tier === 'mid' && spotted) price *= r.range(1.2, 2);
-  if (d.tier === 'hype' && spotted) price = Math.max(price, d.value * r.range(0.2, 0.42));
-  if (d.tier === 'grail' && spotted) price = Math.max(price, d.value * r.range(0.12, 0.3));
+  // The sorting table usually knows a name when it sees one, and prices it so there is
+  // only a little left to make. The money is in what slips past them.
+  const { chance, from, to } = SPOTTED[d.tier];
+  if (r.chance(chance)) price = Math.max(price, d.value * r.range(from, to));
   if (o.known) price = d.value * CONDITION[cond].mult * r.range(0.5, 0.72);
   return {
     uid: `${Date.now().toString(36)}${(counter++).toString(36)}${Math.floor(r.next() * 1e6).toString(36)}`,

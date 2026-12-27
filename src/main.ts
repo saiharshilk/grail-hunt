@@ -58,6 +58,9 @@ let ready = false;
 
 const ui = new UI(game, act);
 ui.title(saved ? game.s.day : null, touch);
+const remember = (k: string, v?: string) => { try { if (v !== undefined) localStorage.setItem(`grail-hunt-${k}`, v); return localStorage.getItem(`grail-hunt-${k}`); } catch { return null; } };
+ui.muted = remember('mute') === '1';
+sfx.mute(ui.muted);
 player.onStep = () => sfx.play('step');
 const save = () => game.save();
 
@@ -293,6 +296,8 @@ function act(name: string, d: DOMStringMap) {
       if (!game.s.read.length && !game.s.stats.bought) tip = touch ? 'Walk up to a blue bin or a rack and tap it' : 'Walk up to a blue bin or a rack and press E';
       hint();
       break;
+    case 'reload': location.reload(); break;
+    case 'wipe': Game.forget(); location.reload(); break;
     case 'use': use(); break;
     case 'prev': flip(-1); break;
     case 'next': flip(1); break;
@@ -344,7 +349,7 @@ function act(name: string, d: DOMStringMap) {
       done();
       break;
     }
-    case 'mute': ui.muted = !ui.muted; sfx.mute(ui.muted); ui.phone(); break;
+    case 'mute': ui.muted = !ui.muted; sfx.mute(ui.muted); remember('mute', ui.muted ? '1' : ''); ui.phone(); break;
     case 'reset': if (ui.askReset()) { newGame(); player.reset(); roam(); } break;
     case 'unbag': putBack(d.id!); ui.checkout(ui.modal === 'checkout'); break;
     case 'pay': {
@@ -454,13 +459,26 @@ canvas.addEventListener('pointermove', (e) => {
     const x = (f.x - f.x0) / 48, y = (f.y - f.y0) / 48, l = Math.max(1, Math.hypot(x, y));
     player.stick = { x: x / l, y: y / l };
   } else if (mode === 'roam') player.look(dx, dy, e.pointerType === 'mouse' ? 0.0038 : 0.0062);
-  else if (mode === 'look') stage.drag(dx, dy);
+  else if (mode === 'look') {
+    const two = [...fingers.values()];
+    if (two.length === 2) {
+      const span = Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y);
+      if (pinch) stage.wheel((pinch - span) * 6);
+      pinch = span;
+    } else stage.drag(dx, dy);
+  }
 });
+let pinch = 0;
 const lift = (e: PointerEvent) => {
+  pinch = 0;
   const f = fingers.get(e.pointerId);
   if (!f) return;
   fingers.delete(e.pointerId);
-  if (f.stick) player.stick = { x: 0, y: 0 };
+  if (f.stick) {
+    // the walking thumb coming up is never a tap on whatever opened meanwhile
+    player.stick = { x: 0, y: 0 };
+    if (mode !== 'roam') return;
+  }
   if (mode === 'look') stage.release();
   const tap = f.moved < 12 && e.timeStamp - f.t < 350;
   if (mode === 'browse' && shelves.pile) {
@@ -512,7 +530,8 @@ function aim() {
   }[best.kind]);
 }
 
-let ratio = Math.min(devicePixelRatio, touch ? 1.75 : 2);
+const sharpest = Math.min(devicePixelRatio, touch ? 1.75 : 2), floor = Math.min(sharpest, 0.9);
+let ratio = sharpest, calm = 0;
 let W = 0, H = 0;
 function resize() {
   W = innerWidth;
@@ -540,7 +559,10 @@ function frame(now: number) {
   if (real < 0.5 && !document.hidden) {
     slow += real;
     if (++frames === 90) {
-      if (slow / 90 > 0.026 && ratio > 0.8) { ratio = Math.max(0.75, ratio * 0.8); resize(); }
+      // a steady 30 is fine (phones in low power mode cap there); below that, trade sharpness for speed
+      const t = slow / 90;
+      if (t > 0.04 && ratio > floor) { ratio = Math.max(floor, ratio * 0.82); calm = 0; resize(); }
+      else if (t < 0.021 && ratio < sharpest && ++calm > 4) { ratio = Math.min(sharpest, ratio * 1.15); calm = 0; resize(); }
       slow = frames = 0;
     }
   }
@@ -589,6 +611,7 @@ function frame(now: number) {
   }
   camera.updateMatrixWorld();
   markers();
+  ui.pump();
   if (shelves.dirty) {
     renderer.shadowMap.needsUpdate = true;
     shelves.dirty = false;
@@ -625,5 +648,5 @@ requestAnimationFrame(frame);
   if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, announce } });
 })().catch((e) => {
   console.error(e);
-  ui.toast(`The store failed to open: ${String((e as Error).message ?? e)}`, 'bad');
+  ui.broken(String((e as Error).message ?? e));
 });
