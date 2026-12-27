@@ -10,6 +10,12 @@ type Pt = [number, number];
 /** Outlines pattern pieces, for braid, piping and grosgrain. Pieces a shape does not have are skipped. */
 export const edge = (p: P, names: string[], col: string, lw = 0.6) =>
   p.both(() => names.forEach((n) => p.piece(n).forEach((q) => p.poly(q, undefined, col, lw))));
+/** Runs once per pattern piece with its centre and size, so trims land wherever the pockets really are. */
+export const onPieces = (p: P, names: string[], fn: (x: number, y: number, w: number, h: number) => void) =>
+  p.front(() => names.forEach((n) => p.piece(n).forEach((q) => {
+    const xs = q.map((a) => a[0]), ys = q.map((a) => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    fn(x0 + w / 2, y0 + h / 2, w, h);
+  })));
 /** Puffed diamond quilting. */
 export const quilt = (p: P, col: string, s = 4) => {
   p.fill(col);
@@ -91,11 +97,6 @@ export const zigzag = (p: P, cols: string[], amp = 2, period = 5.2, lw = 1.1) =>
     for (let x = -p.w / 2; x < p.w / 2; x += 0.42) p.rect(x, p.top, 0.12, p.h, 'rgba(0,0,0,.1)');
   });
 };
-/** Heat-set micro pleats. */
-export const pleats = (p: P, col: string, s = 0.9) =>
-  p.both(() => {
-    for (let x = -p.w / 2; x < p.w / 2; x += s) p.rect(x, p.top, s * 0.3, p.h, shade(col, -0.5)).rect(x + s * 0.45, p.top, s * 0.22, p.h, shade(col, 0.22));
-  });
 export const splatter = (p: P, cols: string[], n = 160, big = 1.1) =>
   p.both(() => {
     const r = p.rng;
