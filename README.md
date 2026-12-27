@@ -1,8 +1,8 @@
 # Grail Hunt
 
-A first-person thrift store game for the browser. Flip through racks, dig in bins, check labels, and find the good stuff hiding between the family reunion tees. Then sell it on your phone.
+A first-person thrift store game for the browser. Flip through racks, dig in bins, check prices, and find the good stuff hiding between the family reunion tees. Then sell it on your phone.
 
-Personal project. Brand names and logos belong to their owners, so keep the repo private.
+Personal project. Fan-made and free, with no ties to any brand in it. Brand names and logos belong to their owners.
 
 ## Play it
 
@@ -18,7 +18,8 @@ Then open http://localhost:5173.
 | Walk / look | WASD, mouse (Shift to hurry) |
 | Dig in, look closer | E |
 | Flip hangers | A / D, arrows or scroll |
-| Check the label | R |
+| Check resale price (close up) | E or R |
+| Guide: every piece and its rarity | G |
 | Pull at the heap (bins) | E or click a spot |
 | Put in bag | F |
 | Step back | Q |
@@ -28,7 +29,7 @@ On a phone: drag on the left to walk, on the right to look, tap to dig in. Swipe
 
 ## How it works
 
-The blue bins are the main event. Pull clothes off the heap until something comes loose, then inspect it. The scan takes longer and hits harder the better the piece is: common, rare, epic, legendary, grail. Racks and shelves work the same way once you check the label.
+The blue bins are the main event. Pull clothes off the heap until something comes loose, then look closer. The label tells you what it is. A price check tells you what it sells for, and it takes longer and hits harder the better the piece is: common, rare, epic, legendary, grail. Racks and shelves work the same way.
 
 You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, list pieces in the `flipt` app, and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
 
@@ -75,3 +76,7 @@ The store layout is in `src/data/layout.json`; the game and the Blender script b
 ```bash
 npm test
 ```
+
+## Publishing
+
+Every push to `main` runs the tests and puts the game on GitHub Pages (Settings, Pages, Source: GitHub Actions).

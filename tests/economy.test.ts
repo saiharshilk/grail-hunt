@@ -145,4 +145,11 @@ describe('selling', () => {
     }
     expect(up).toBeGreaterThan(24);
   });
+  it('never lets one label take over the shop', () => {
+    for (let k = 0; k < 30; k++) {
+      const n: Record<string, number> = {};
+      for (const i of Object.values(Game.fresh(k * 31 + 2).stock).flat()) if (i && DESIGN[i.design].tier !== 'filler') n[i.brand] = (n[i.brand] ?? 0) + 1;
+      expect(Math.max(...Object.values(n)), JSON.stringify(n)).toBeLessThanOrEqual(6);
+    }
+  });
 });

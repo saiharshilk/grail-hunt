@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadFonts } from './art/fonts';
 import { ItemFactory } from './art/items';
+import { BRANDS } from './data/brands';
 import { DESIGN } from './data/catalog';
 import LAYOUT from './data/layout.json';
 import { RARITY, rarityOf, type Item } from './data/item';
@@ -53,7 +54,7 @@ const people = makePeople();
 let mode: Mode = 'title';
 let target: Target | null = null;
 /** where the piece being looked at came from */
-let look: { item: Item; from: 'browse' | 'shelf' | 'phone'; id?: string; slot?: number; scanning?: boolean } | null = null;
+let look: { item: Item; from: 'browse' | 'shelf' | 'phone' | 'guide'; id?: string; slot?: number; scanning?: boolean } | null = null;
 let ready = false;
 
 const ui = new UI(game, act);
@@ -78,7 +79,7 @@ function setMode(m: Mode) {
     ui.stick(false);
     if (document.pointerLockElement) document.exitPointerLock();
   }
-  if (m !== 'browse') ui.flip(null, '', null, false);
+  if (m !== 'browse') ui.flip(null, null);
   if (m === 'roam') ui.clear();
   hint();
 }
@@ -118,7 +119,7 @@ function drawFlip() {
     ui.dig(signOf(shelves.browse!.h.c.id), pile.seen - (pile.spots.length - live), live, s?.state === 'hidden' ? (s.done ? 'Something moved. Pull again.' : `${E} to pull a loose edge`) : `${E} on the tag to inspect it`);
     return;
   }
-  ui.flip(it, signOf(shelves.browse!.h.c.id), it && shelves.place, !!it && game.s.read.includes(it.uid));
+  ui.flip(it, it && shelves.place);
 }
 function flip(dir: number) {
   if (mode !== 'browse') return;
@@ -147,7 +148,7 @@ function markers() {
     if (s.state === 'gone') return [];
     pile.marker(i, at3, shelves.browse!.side).project(camera);
     const it = s.item;
-    return [{ i, x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, kind: s.state === 'hidden' ? 'pull' : s.state === 'up' ? 'up' : 'old', on: i === shelves.browse!.focus, color: it && s.state === 'aside' ? RARITY[rarityOf(DESIGN[it.design])].color : undefined, text: s.state === 'hidden' ? '●'.repeat(s.done) + '○'.repeat(s.pulls - s.done) : s.state === 'up' ? 'Inspect' : it ? brandName(it) : '' }];
+    return [{ i, x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, kind: s.state === 'hidden' ? 'pull' : s.state === 'up' ? 'up' : 'old', on: i === shelves.browse!.focus, color: it && s.state === 'aside' && game.s.read.includes(it.uid) ? RARITY[rarityOf(DESIGN[it.design])].color : undefined, text: s.state === 'hidden' ? '●'.repeat(s.done) + '○'.repeat(s.pulls - s.done) : s.state === 'up' ? 'Inspect' : it ? brandName(it) : '' }];
   }));
 }
 function nearestMark(x: number, y: number) {
@@ -180,15 +181,16 @@ function openLook(item: Item, from: NonNullable<typeof look>['from'], id?: strin
   shelves.dropHi();
   if (id !== undefined && slot !== undefined) shelves.hold(id, slot, true);
   setMode('look');
-  stage.open(item, from === 'phone' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera, start);
+  stage.open(item, from === 'phone' || from === 'guide' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera, start);
   sfx.play('open');
-  // a piece out of the bins goes straight under the scanner
-  if (from === 'browse' && shelves.pile && !game.s.read.includes(item.uid)) readLabel();
-  else drawCard();
+  // the label says what it is; what it is worth takes a price check
+  if (from !== 'guide' && !game.s.found.includes(item.design)) { game.s.found.push(item.design); save(); }
+  drawCard();
 }
 const paidFor = (it: Item) => game.s.closet.find((o) => o.item.uid === it.uid)?.paid ?? game.s.listings.find((l) => l.item.uid === it.uid)?.paid ?? 0;
 function drawCard(fresh = false) {
   if (!look) return;
+  if (look.from === 'guide') return ui.card(look.item, { read: false, guide: true });
   const own = look.from === 'phone';
   ui.card(look.item, { read: own || game.s.read.includes(look.item.uid), own: own ? paidFor(look.item) : undefined, fresh, bin: look.from === 'browse' && !!shelves.pile });
 }
@@ -201,6 +203,7 @@ function closeLook() {
   ui.calm();
   ui.clear();
   if (l?.from === 'phone') openPhone();
+  else if (l?.from === 'guide') { setMode('modal'); ui.guide(); }
   else if (l?.from === 'browse' && shelves.refocus()) {
     shelves.advance();
     setMode('browse');
@@ -211,7 +214,7 @@ function closeLook() {
 
 function readLabel() {
   if (look?.scanning) return stage.hurry();
-  if (!look || game.s.read.includes(look.item.uid)) return;
+  if (!look || look.from === 'phone' || look.from === 'guide' || game.s.read.includes(look.item.uid)) return;
   const l = look, r = rarityOf(DESIGN[l.item.design]);
   l.scanning = true;
   ui.scan(l.item);
@@ -322,6 +325,16 @@ function act(name: string, d: DOMStringMap) {
     case 'unlook': closeLook(); sfx.play('back'); break;
     case 'read': readLabel(); break;
     case 'bag': if (mode === 'roam' || mode === 'browse') { if (shelves.browse) shelves.close(); setMode('modal'); bagView(); } break;
+    case 'guide': if (mode === 'roam' || mode === 'browse') { if (shelves.browse) shelves.close(); setMode('modal'); sfx.play('tap'); ui.guide(); } break;
+    case 'peek': case 'tint': {
+      const x = name === 'peek' ? DESIGN[d.id!] : look && DESIGN[look.item.design];
+      if (!x || (name === 'tint' && look?.from !== 'guide')) break;
+      const color = name === 'tint' ? +d.v! : 0;
+      openLook({ uid: `g:${x.id}:${color}`, design: x.id, brand: x.brands[0], color, size: 'M', cond: 'Excellent', made: BRANDS[x.brands[0]].made[0], seed: 7, price: 1, tag: 'white' }, 'guide');
+      break;
+    }
+    case 'grar': sfx.play('tap'); ui.filter('rarity', d.v!); break;
+    case 'gkind': sfx.play('tap'); ui.filter('kind', d.v!); break;
     case 'phone': if (mode === 'phone') roam(); else if (mode === 'roam' || mode === 'browse') { sfx.play('tap'); openPhone(); } break;
     case 'closephone': roam(); break;
     case 'tab': sfx.play('tap'); ui.setTab(d.tab as never); break;
@@ -426,6 +439,7 @@ addEventListener('keydown', (e) => {
     if (k === 'KeyE' || k === 'Enter' || k === 'Space') use();
     else if (k === 'KeyP' || k === 'Tab') act('phone', {});
     else if (k === 'KeyB') act('bag', {});
+    else if (k === 'KeyG') act('guide', {});
     else player.keys.add(k);
   } else if (mode === 'browse') {
     if (k === 'KeyA' || k === 'ArrowLeft') flip(-1);
@@ -435,6 +449,7 @@ addEventListener('keydown', (e) => {
     else if (shelves.pile && ['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown'].includes(k)) { if (shelves.row(k === 'KeyS' || k === 'ArrowDown' ? 1 : -1)) { sfx.play('slide'); drawFlip(); } }
     else if (quit || k === 'KeyS' || k === 'ArrowDown') closeBrowse();
     else if (k === 'KeyB') act('bag', {});
+    else if (k === 'KeyG') act('guide', {});
     else if (k === 'KeyP' || k === 'Tab') act('phone', {});
   } else if (mode === 'look') {
     if (quit) act('unlook', {});
@@ -445,7 +460,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'ArrowRight' || k === 'KeyD') { stage.drag(26, 0); stage.release(); }
   } else if (mode === 'phone' && (quit || k === 'KeyP' || k === 'Tab')) roam();
   else if (mode === 'modal' && (k === 'Enter' || k === 'Space')) { e.preventDefault(); document.querySelector<HTMLButtonElement>('#slot .receipt .go:not(:disabled)')?.click(); }
-  else if (mode === 'modal' && quit && document.querySelector('[data-act=closemodal]')) roam();
+  else if (mode === 'modal' && (quit || (k === 'KeyG' && document.querySelector('#guide'))) && document.querySelector('[data-act=closemodal]')) roam();
 });
 addEventListener('keyup', (e) => player.keys.delete(e.code));
 addEventListener('blur', () => player.keys.clear());
@@ -549,11 +564,11 @@ function aim() {
   target = best;
   if (!best) return ui.prompt(null);
   const left = best.kind === 'rack' || best.kind === 'bin' ? game.s.stock[best.id].filter(Boolean).length : 1;
-  const n = game.s.bag.length;
+  const n = game.s.bag.length, held = best.kind === 'item' ? game.s.stock[best.id][best.slot!] : null;
   ui.prompt({
     rack: left ? `Flip through ${signOf(best.id).toLowerCase()}` : 'Picked clean',
     bin: left ? `Dig through the ${signOf(best.id).toLowerCase()}` : 'Picked clean',
-    item: 'Take a look',
+    item: held ? `${brandName(held)} ${DESIGN[held.design].name}, ${usd(game.price(held))}` : 'Take a look',
     counter: n ? `Check out ${n} ${n > 1 ? 'pieces' : 'piece'}` : 'Talk to the cashier',
     door: 'Call it a day',
   }[best.kind]);
@@ -679,7 +694,7 @@ requestAnimationFrame(frame);
   ui.progress(1);
   ui.ready();
   document.title = 'Grail Hunt';
-  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, get stage() { return stage; }, announce } });
+  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, get stage() { return stage; }, name: (i: Item) => `${brandName(i)} ${DESIGN[i.design].name}`, catalog: Object.keys(DESIGN).length, announce } });
 })().catch((e) => {
   console.error(e);
   ui.broken(String((e as Error).message ?? e));

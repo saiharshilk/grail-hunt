@@ -39,8 +39,11 @@ const serve = require('../dev/serve.cjs');
   // look, read, comps, bag
   await p.keyboard.press('e');
   assert.equal(await mode(), 'look');
+  // the name is there straight away, the resale value only after a price check
+  const name = await state(() => { const l = G.look.item; return G.name(l); });
+  assert.equal(await p.textContent('#card h2'), name);
+  assert(!(await p.isVisible('#card .comps')), 'gave the value away');
   await p.keyboard.press('r');
-  await p.waitForSelector('#card img');
   await p.waitForSelector('#card .comps');
   await p.keyboard.press('f');
   assert.equal(await mode(), 'browse');
@@ -133,6 +136,23 @@ const serve = require('../dev/serve.cjs');
   await p.waitForTimeout(400);
   await p.click('[data-act=uncounter]');
   assert(await p.isVisible('[data-act=accept]'));
+
+  // the guide lists everything, finds things, and shows them in 3D
+  await p.click('[data-act=closephone]');
+  await p.keyboard.press('g');
+  assert.equal(await p.locator('.find').count(), await state(() => G.catalog));
+  await p.fill('#gq', 'arcteryx');
+  assert(await p.locator('.find').count() > 5, 'search found nothing');
+  assert((await p.locator('.find small').allTextContents()).every((t) => t === "Arc'teryx"));
+  await p.locator('.find').first().click();
+  assert.equal(await mode(), 'look');
+  await p.waitForSelector('#card .comps');
+  await p.waitForTimeout(400);
+  await p.click('[data-act=unlook]');
+  assert.equal(await p.inputValue('#gq'), 'arcteryx', 'the guide forgot the search');
+  await p.waitForTimeout(400);
+  await p.click('#guide [data-act=closemodal]');
+  assert.equal(await mode(), 'roam');
 
   // progress survives a reload
   const want = await state(() => [G.game.s.day, G.game.s.cash]);

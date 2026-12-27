@@ -58,18 +58,25 @@ export function rollItem(r: Rng, d: Design, o: { price?: number; known?: boolean
   };
 }
 
-export function rollFor(r: Rng, sections: Section[], o: { price?: number; luck?: number } = {}): Item {
+export function rollFor(r: Rng, sections: Section[], o: { price?: number; luck?: number; crowd?: (d: Design) => number } = {}): Item {
   const luck = o.luck ?? 1;
   const stocked = TIERS.filter((t) => pool(sections, t).length);
   if (!stocked.length) throw new Error(`nothing in the catalogue for ${sections.join(', ')}`);
   const tier = r.weighted(stocked, (t) => ODDS[t] * (t === 'filler' ? 1 : luck));
-  return rollItem(r, r.weighted(pool(sections, tier), (d) => d.weight), { price: o.price });
+  return rollItem(r, r.weighted(pool(sections, tier), (d) => d.weight * (o.crowd?.(d) ?? 1)), { price: o.price });
+}
+/** Keeps one label from taking over the shop: every piece already out makes another from the same brand less likely. */
+export function crowd(stock: Record<string, (Item | null)[]>) {
+  const n = new Map<string, number>(), up = (k: string) => n.set(k, (n.get(k) ?? 0) + 1);
+  const add = (i: Item | null) => { if (i) { up(i.design); up(`@${i.brand}`); } return i; };
+  Object.values(stock).flat().forEach(add);
+  return { add, odds: (d: Design) => (d.tier === 'filler' ? 0.4 ** (n.get(d.id) ?? 0) : 0.08 ** (n.get(d.id) ?? 0) * 0.45 ** (n.get(`@${d.brands[0]}`) ?? 0)) + 1e-6 };
 }
 /** Pieces the manager pulled for the glass case. */
-export function rollCase(r: Rng): Item {
+export function rollCase(r: Rng, odds?: (d: Design) => number): Item {
   const tier: Tier = r.chance(0.4) ? 'grail' : 'hype';
   const list = CATALOG.filter((d) => d.tier === tier && d.value < 2000 && d.value > 60);
-  return rollItem(r, r.weighted(list, (d) => d.weight), { known: true });
+  return rollItem(r, r.weighted(list, (d) => d.weight * (odds?.(d) ?? 1)), { known: true });
 }
 
 export const saleColor = (day: number): TagColor => TAGS[(day * 2) % TAGS.length];

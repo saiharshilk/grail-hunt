@@ -91,6 +91,11 @@ kbd { font: 700 13px/1 var(--sign); border: 1.5px solid currentColor; border-rad
 #card .acts .wide { grid-column: 1 / -1; }
 #card button { height: 48px; }
 #card button.label { height: 116px; }
+#card .check { width: 100%; height: 50px; margin: 4px 0 10px; font-size: 17px; }
+.tints { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 4px; }
+#card .tints button { width: 44px; height: 44px; padding: 5px; border-radius: 50%; }
+.tints i { display: block; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #0003; }
+.tints button.on { box-shadow: 0 0 0 3px var(--ink); }
 #card .pill { font: 700 14px/1 var(--sign); font-style: normal; background: var(--dark); color: #fff; padding: 4px 9px; border-radius: 4px; margin-right: 8px; display: inline-block; }
 #card .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; border: 1px solid #0003; }
 #card.legendary .in, #card.grail .in { background: #fffaf0; box-shadow: 0 0 34px 6px var(--tag); }
@@ -173,6 +178,32 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
 .empty { text-align: center; padding: 50px 14px; }
 .empty b { font: 700 21px/1.2 var(--sign); color: var(--ink); display: block; margin-bottom: 6px; }
 
+/* ---- the guide ---- */
+#guide { position: absolute; inset: 14px 14px 14px auto; width: min(620px, calc(100vw - 28px)); background: #fbf7ee; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 8, 3, .55); display: flex; flex-direction: column; overflow: hidden; animation: up .25s ease-out; }
+#guide header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 20px; }
+#guide h2 { font: 400 30px/1 var(--big); margin: 0; color: var(--brick); }
+#guide header button { width: 44px; padding: 0; }
+#guide .bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 16px; }
+#guide .bar button { background: var(--r); color: var(--d); border-radius: 8px; padding: 9px 4px; min-height: 52px; }
+#guide .bar b { display: block; font: 700 17px/1.1 var(--sign); }
+#guide .bar span { font: 600 13px/1.2 var(--body); }
+#guide .bar button.on { box-shadow: 0 0 0 2px #fbf7ee, 0 0 0 5px var(--ink); }
+#guide #gq { margin: 12px 16px 8px; height: 44px; border: 2px solid #cbbd9e; border-radius: 8px; background: #fff; color: var(--ink); font: 500 16px/1 var(--body); padding: 0 12px; flex: none; -webkit-user-select: text; user-select: text; }
+#guide .kinds { display: flex; gap: 6px; overflow-x: auto; padding: 2px 16px 10px; flex: none; scrollbar-width: none; }
+#guide .kinds button { flex: none; min-height: 40px; padding: 0 13px; font: 700 15px/1 var(--sign); background: #f0e6d0; }
+#guide .kinds button.on { background: var(--teal); color: #f3ead4; }
+#guide main { flex: 1; overflow-y: auto; padding: 0 16px 20px; border-top: 1px solid #e5dbc6; }
+#guide h3 { position: sticky; top: 0; z-index: 1; margin: 0 -16px 10px; padding: 9px 16px; background: var(--r); color: var(--d); font: 700 18px/1.2 var(--sign); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+#guide h3 span { font: 600 13px/1.2 var(--body); }
+#guide .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.find:hover { background: #fff8e6; }
+.find { display: block; text-align: left; min-height: 0; position: relative; background: #fff; border-radius: 10px; border-bottom: 5px solid var(--r); padding: 6px 8px 8px; content-visibility: auto; contain-intrinsic-size: auto 210px; }
+.find img { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; background: #e9dfc8; }
+.find i { position: absolute; top: 10px; right: 12px; background: var(--green); color: #fff; font: 700 13px/1 var(--sign); padding: 4px 7px; border-radius: 4px; }
+.find small { display: block; font-size: 13px; line-height: 1.3; color: var(--soft); margin-top: 6px; }
+.find b { display: block; font: 600 14px/1.25 var(--body); }
+.find span { font: 700 17px/1.4 var(--sign); color: var(--ink); }
+
 /* ---- receipt, day end, title ---- */
 .veil { position: absolute; inset: 0; background: rgba(30, 20, 13, .58); display: grid; place-items: center; padding: 14px; overflow-y: auto; }
 .receipt { width: min(410px, 100%); background: #fffdf6; padding: 24px 24px 30px; font-size: 15px; animation: up .28s ease-out; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); display: flex; flex-direction: column; }
@@ -244,6 +275,12 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
   #hud { gap: 6px; inset: 10px 10px auto 10px; }
   .wallet { padding: 7px 14px 7px 28px; }
   .wallet b { font-size: 19px; }
+  #guide { inset: 0; width: 100%; border-radius: 0; }
+  #guide .bar { gap: 4px; padding: 0 10px; }
+  #guide .bar button { padding: 8px 0; }
+  #guide .bar b { font-size: 14px; }
+  #guide .bar span { font-size: 12px; }
+  .hudbtn[data-act=guide] span { display: none; }
   .sale { height: 36px; padding: 0 9px 0 7px; font-size: 13px; gap: 6px; margin-top: 6px; }
   .sale i { width: 15px; height: 15px; }
   .hudbtn { height: 44px; padding: 0 12px; }
