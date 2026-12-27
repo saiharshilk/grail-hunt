@@ -419,7 +419,7 @@ junk(['lee', 'canyon', 'route66', 'arizona'], 'Dad Jorts', 'jorts', 8, 'denim', 
   p.fill(c.a); p.fade(c.b, 0.6);
   p.back(() => p.rect(8, 0.4, 8.4, 3.4, '#b5834a').text('VERY RELAXED', 12.2, 1.9, { font: 'sansBold', size: 1.2, color: '#4a2c14', max: 7.4 }));
 }, { stitch: '#d9a352', slots: brass, weight: 1.6, note: 'There is a phantom outline where the phone clip lived.' });
-junk(['lularoe'], 'Extremely Printed Maxi Skirt', 'maxiskirt', 8, 'jersey', 'Donuts #57b0b8 #e58fb0 #f2e6d0|Pineapples #e58fa0 #eab038 #3f8a4a|Zigzag #1f2338 #e0503f #f2b63c #3f9a80', (p, c) => {
+junk(['lularoe'], 'Extremely Printed Maxi Skirt', 'maxiskirt', 12, 'jersey', 'Donuts #57b0b8 #e58fb0 #f2e6d0|Pineapples #e58fa0 #eab038 #3f8a4a|Zigzag #1f2338 #e0503f #f2b63c #3f9a80', (p, c) => {
   p.fill(c.a);
   if (c.name === 'Donuts') e.sprinkle(p, 9, (x, y, _r, i) => e.donut(p, x, y, 3.6, ['#e58fb0', '#7a4a2a', '#f2e6d0'][i % 3], c.a));
   else if (c.name === 'Pineapples') e.sprinkle(p, 8.4, (x, y) => e.pineapple(p, x, y, 6));
