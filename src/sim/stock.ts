@@ -54,11 +54,10 @@ export function rollItem(r: Rng, d: Design, o: { price?: number; known?: boolean
 
 export function rollFor(r: Rng, sections: Section[], o: { price?: number; luck?: number } = {}): Item {
   const luck = o.luck ?? 1;
-  for (;;) {
-    const tier = r.weighted(TIERS, (t) => ODDS[t] * (t === 'filler' ? 1 : luck));
-    const list = pool(sections, tier);
-    if (list.length) return rollItem(r, r.weighted(list, (d) => d.weight), { price: o.price });
-  }
+  const stocked = TIERS.filter((t) => pool(sections, t).length);
+  if (!stocked.length) throw new Error(`nothing in the catalogue for ${sections.join(', ')}`);
+  const tier = r.weighted(stocked, (t) => ODDS[t] * (t === 'filler' ? 1 : luck));
+  return rollItem(r, r.weighted(pool(sections, tier), (d) => d.weight), { price: o.price });
 }
 /** Pieces the manager pulled for the glass case. */
 export function rollCase(r: Rng): Item {

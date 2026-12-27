@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
+import { isBottom, isGarment, isRibbed, MODELS } from '../data/shapes';
 import type { Colorway, Design, Model, Slots } from '../data/types';
 import { Rng } from '../sim/rng';
 import { shade } from './color';
@@ -30,8 +31,6 @@ function floats(g: THREE.BufferGeometry) {
   return out;
 }
 const swatchUV = (i: number) => [(i + 0.5) / SLOTS.length, (1 + MAIN) / 2];
-const MODELS: Model[] = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt', 'lowtop', 'hightop', 'runner', 'boot', 'loafer', 'tote', 'duffel', 'flapbag', 'backpack', 'cap', 'beanie', 'bucket'];
-const RIBBED = new Set<Model>(['crewneck', 'hoodie', 'ziphoodie', 'bomber', 'sweats']);
 interface Shape {
   low: THREE.BufferGeometry;
   /** low plus its hanger, still one draw call */
@@ -44,17 +43,17 @@ interface Shape {
   tag: THREE.Vector3;
 }
 
-export const isGarment = (m: Model) => MODELS.indexOf(m) < 21;
 /** Height of the inside of the hook above the garment's own origin. */
 export const hookOf = (m: Model) => (isBottom(m) ? 0.119 : 0.085);
-export const isBottom = (m: Model) => ['jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt'].includes(m);
+
+export { isBottom, isGarment };
 
 export function paintItem(canvas: HTMLCanvasElement, d: Design, c: Colorway, seed: number, flaw?: Item['flaw']) {
   const full = canvas.height;
   canvas.height = Math.round(full * MAIN);
   const p = new Painter(canvas, d.model, new Rng(seed));
   d.art(p, c);
-  const rib = d.ribs !== false && RIBBED.has(d.model);
+  const rib = d.ribs !== false && isRibbed(d.model);
   if (rib && d.model !== 'sweats') {
     const [col, stripes] = d.ribs ? d.ribs(c) : [p.base];
     p.ribs(col, stripes, d.model === 'bomber' ? 6.5 : 6);

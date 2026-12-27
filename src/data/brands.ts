@@ -1,10 +1,10 @@
-import type { FontKey } from '../art/fonts';
-import type { Brand, Tier } from './types';
+import { ASIA, brand } from './brand';
+import { DESIGNER_BRANDS } from './packs/designer-brands';
+import { EVERYDAY_BRANDS } from './packs/everyday-brands';
+import { STREET_BRANDS } from './packs/street-brands';
+import type { Brand } from './types';
 
-const ASIA = ['Bangladesh', 'Vietnam', 'China', 'Cambodia', 'Honduras', 'Pakistan'];
-const b = (id: string, name: string, tier: Tier, bg: string, fg: string, font: FontKey, made: string[] = ASIA, text?: string, sub?: string): Brand =>
-  ({ id, name, tier, label: { bg, fg, font, text, sub }, made });
-
+const b = brand;
 const list: Brand[] = [
   // ---- the stuff that fills every rack ----
   b('george', 'George', 'filler', '#1f3b5c', '#ffffff', 'futuraLight', ASIA, 'George'),
@@ -102,6 +102,7 @@ const list: Brand[] = [
   b('moncler', 'Moncler', 'grail', '#ffffff', '#1c2f5e', 'futura', ['Italy', 'Romania'], 'MONCLER', 'GRENOBLE'),
   b('fendi', 'Fendi', 'grail', '#f3c53a', '#1a1a1a', 'heavy', ['Italy'], 'FENDI', 'ROMA'),
   b('bottega', 'Bottega Veneta', 'grail', '#3b2a1e', '#e6dcc8', 'futuraLight', ['Italy'], 'BOTTEGA VENETA'),
+  ...DESIGNER_BRANDS, ...STREET_BRANDS, ...EVERYDAY_BRANDS,
 ];
 export const BRANDS: Record<string, Brand> = Object.fromEntries(list.map((x) => [x.id, x]));
 export const BRAND_LIST = list;

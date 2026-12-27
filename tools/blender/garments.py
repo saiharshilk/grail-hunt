@@ -851,24 +851,25 @@ def skirt():
 ALL = [tee, babytee, longsleeve, tank, crewneck, hoodie, ziphoodie, buttonup, bowling, polo, trucker, bomber, puffer, coat, dress,
        jeans, baggy, cargos, sweats, shorts, skirt]
 
-if __name__ == "__main__":
+def cli(fns, script):
+    """Run every garment in its own process; they are independent, so use every core.
+    `script --one NAME OUT.json` builds a single one. Results land in garment-meta.json."""
     import subprocess
+    import tempfile
     from concurrent.futures import ThreadPoolExecutor
 
+    script = os.path.abspath(script)
     os.makedirs(OUT, exist_ok=True)
     if len(sys.argv) > 2 and sys.argv[1] == "--one":
         reset()
-        next(f for f in ALL if f.__name__ == sys.argv[2])()
+        next(f for f in fns if f.__name__ == sys.argv[2])()
         json.dump(META, open(sys.argv[3], "w"))
         sys.exit()
-    # one process per garment: they are independent, so use every core
-    import tempfile
-
-    want = [f.__name__ for f in ALL if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]
+    want = [f.__name__ for f in fns if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]
     tmp = tempfile.mkdtemp()
 
     def run(n):
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), "--one", n, f"{tmp}/{n}.json"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, script, "--one", n, f"{tmp}/{n}.json"], capture_output=True, text=True)
         out = [l for l in r.stdout.splitlines() if l.startswith(n + ":") or "not valid" in l]
         print("\n".join(out) if r.returncode == 0 else f"{n} FAILED\n{r.stderr[-1500:]}", flush=True)
 
@@ -880,3 +881,7 @@ if __name__ == "__main__":
         if os.path.exists(f"{tmp}/{n}.json"):
             meta.update(json.load(open(f"{tmp}/{n}.json")))
     json.dump(meta, open(mp, "w"), separators=(",", ":"), sort_keys=True)
+
+
+if __name__ == "__main__":
+    cli(ALL, __file__)

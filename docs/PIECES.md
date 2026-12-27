@@ -1,6 +1,6 @@
 # Every piece in Grail Hunt
 
-220 pieces in 608 color options. Values are the usual resale price in good condition before trends, size and wear.
+224 pieces in 619 color options. Values are the usual resale price in good condition before trends, size and wear.
 
 ## Grail (12)
 
@@ -161,7 +161,7 @@
 | Wrangler | Pearl Snap Western Shirt | $28 | Blue Plaid, Rust Plaid | rack |
 | Wrangler | Cowboy Cut Jeans | $26 | Mid Wash, Dark Rinse, Light Wash, Black | rack |
 
-## Common (81)
+## Common (85)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
@@ -246,3 +246,7 @@
 | No brand | John’s Plumbing Cap | $5 | Stock | shelf |
 | George, Athletic Works, Old Navy | Knit Beanie | $4 | Black, Red, Grey, Mustard | shelf |
 | Croft & Barrow, No brand | Fishing Bucket Hat | $5 | Khaki, Olive | shelf |
+| Croft & Barrow, George, St. John's Bay | Braided Dad Belt | $4 | Brown, Black | shelf |
+| Time and Tru, Old Navy, No brand | Acrylic Plaid Scarf | $5 | Red, Grey, Camel | shelf |
+| No brand, Forever 21 | Drugstore Sunglasses | $3 | Black, Tortoise, Red | shelf |
+| No brand, Charlotte Russe | Chunky Bead Necklace | $3 | Turquoise, Coral, Black | shelf |

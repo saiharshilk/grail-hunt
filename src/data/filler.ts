@@ -113,4 +113,10 @@ HATS.forEach(([t, bg, fg]) => add(['unbranded'], `${t.toLowerCase().replace(/(^|
 add(['george', 'athleticworks', 'oldnavy'], 'Knit Beanie', 'beanie', 4, 'knit', cw('Black #1f2023|Red #a32e35|Grey #85888c|Mustard #c99634'), (p, c) => p.fill(c.a), { slots: (c) => ({ trim: c.a }), weight: 2 });
 add(['croft', 'unbranded'], 'Fishing Bucket Hat', 'bucket', 5, 'canvas', cw('Khaki #bfa77d|Olive #6a6748'), (p, c) => p.fill(c.a), { weight: 1.5 });
 
+// ---- accessories ----
+add(['croft', 'george', 'stjohns'], 'Braided Dad Belt', 'belt', 4, 'leather', cw('Brown #6b4226 #c9b27a|Black #1f1f21 #b9bcc0'), (p, c) => { p.fill(c.a); p.both(() => { for (let x = -20; x < 20; x += 0.8) p.poly([[x, -1], [x + 0.8, 5]], undefined, shade(c.a, -0.35), 0.16, false).poly([[x + 0.8, -1], [x, 5]], undefined, shade(c.a, 0.12), 0.12, false); }); }, { slots: (c) => ({ metal: c.b }), weight: 1.4 });
+add(['timetru', 'oldnavy', 'unbranded'], 'Acrylic Plaid Scarf', 'scarf', 5, 'wool', cw('Red #a32e35 #1b1719 #e9d9a9|Grey #8d8f92 #222 #fff|Camel #b48a5a #3a2418 #f0e6cf'), (p, c) => { p.fill(c.a); m.plaid(p, [[0, 2.4, c.b], [4.4, 0.5, c.c]], 7); }, { weight: 1.4 });
+add(['unbranded', 'forever21'], 'Drugstore Sunglasses', 'shades', 3, 'leather', cw('Black #1f1f21|Tortoise #6b4226|Red #a32e35'), (p, c) => p.fill(c.a), { slots: () => ({ inner: '#2a2320' }), weight: 1.4 });
+add(['unbranded', 'charlotte'], 'Chunky Bead Necklace', 'chain', 3, 'leather', cw('Turquoise #3aa6b0|Coral #dd6f5c|Black #1f1f21'), (p, c) => p.fill(c.a), { slots: (c) => ({ trim: c.a, metal: '#c9b27a' }), weight: 1.2 });
+
 export const FILLER = F.map((d) => def('filler', d));

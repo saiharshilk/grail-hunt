@@ -209,7 +209,7 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor) {
       bg('#fff8e6');
       text(s, 'marker', 110, '#3a2b16', cx, cy);
     } else {
-      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS'].includes(s);
+      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS'].includes(s);
       bg(teal ? '#2f4d59' : '#7c2f24');
       text(s, 'narrow', 80, '#f8ecd0', cx, cy + 4, 480);
     }

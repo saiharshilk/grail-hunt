@@ -4,19 +4,16 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATALOG, SECTION } from '../src/data/catalog';
 import META from '../src/data/garment-meta.json';
-import type { Model } from '../src/data/types';
+import { ACCESSORIES, BAGS, HATS, MODELS, SHOES } from '../src/data/shapes';
 
 const DIR = new URL('../public/models/', import.meta.url).pathname;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
-const MODELS = Object.keys(SECTION) as Model[];
-const SHOES = ['lowtop', 'hightop', 'runner', 'boot', 'loafer'];
-const BAGS = ['tote', 'duffel', 'flapbag', 'backpack'];
-const HATS = ['cap', 'beanie', 'bucket'];
-const hard = [...SHOES, ...BAGS, ...HATS];
+const hard: string[] = [...SHOES, ...BAGS, ...HATS, ...ACCESSORIES];
+const within = (l: readonly string[], m: string) => l.includes(m);
 const KNOWN = new Set(['fabric', 'main', 'metal', 'cord', 'button', 'sole', 'outsole', 'lace', 'inner', 'trim', 'wood']);
 /** metres: [min, max] for width, height */
 const SIZE = (m: string): [[number, number], [number, number]] =>
-  SHOES.includes(m) ? [[0.27, 0.34], [0.06, 0.24]] : BAGS.includes(m) ? [[0.24, 0.5], [0.3, 0.56]] : HATS.includes(m) ? [[0.17, 0.32], [0.1, 0.24]] : [[0.3, 1.05], [0.4, 1.35]];
+  within(SHOES, m) ? [[0.25, 0.36], [0.04, 0.42]] : within(BAGS, m) ? [[0.2, 0.5], [0.13, 0.62]] : within(HATS, m) ? [[0.17, 0.42], [0.06, 0.32]] : within(ACCESSORIES, m) ? [[0.08, 0.36], [0.025, 0.36]] : [[0.3, 1.05], [0.4, 1.4]];
 
 async function read(m: string) {
   const doc = await io.read(`${DIR}${m}.glb`);
@@ -60,7 +57,8 @@ describe('model files', () => {
   it('has one file per shape and nothing left over', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.glb')).map((f) => f.replace('.glb', ''));
     expect(files.sort()).toEqual([...MODELS, 'hangers', 'store'].sort());
-    expect(new Set(CATALOG.map((d) => d.model)).size).toBe(MODELS.length);
+    expect(MODELS.filter((m) => !SECTION[m])).toEqual([]);
+    expect(MODELS.filter((m) => !CATALOG.some((d) => d.model === m)), 'shapes nothing uses').toEqual([]);
   });
   it.each(MODELS)('%s is sound', async (m) => {
     const prims = await read(m);
@@ -78,7 +76,7 @@ describe('model files', () => {
         expect(r.range, `${mat}: indices out of range`).toBe(0);
         if (mat === 'main' || mat === 'fabric') expect(r.uvOut, `${mat}: UVs off the texture`).toBe(0);
         // the texture is front | back, so no triangle may straddle the middle (shoes use one picture)
-        if ((mat === 'main' || mat === 'fabric') && !SHOES.includes(m)) expect(r.smear, `${mat}: triangles smeared across front and back`).toBe(0);
+        if ((mat === 'main' || mat === 'fabric') && !within(SHOES, m)) expect(r.smear, `${mat}: triangles smeared across front and back`).toBe(0);
         expect(r.dark / r.n, `${mat}: mostly black shading`).toBeLessThan(0.05);
         flipped += r.flipped;
         tris += r.tris;
@@ -91,7 +89,7 @@ describe('model files', () => {
       expect(hi[1] - lo[1], 'height').toBeGreaterThan(H[0]);
       expect(hi[1] - lo[1], 'height').toBeLessThan(H[1]);
       // symmetric left to right, so nothing slid off its hanger
-      if (!SHOES.includes(m)) expect(Math.abs(hi[0] + lo[0]), 'off centre').toBeLessThan(0.06);
+      if (!within(SHOES, m)) expect(Math.abs(hi[0] + lo[0]), 'off centre').toBeLessThan(0.06);
     }
   });
   it('has sewing data for every garment', () => {

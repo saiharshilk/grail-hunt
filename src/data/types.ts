@@ -1,13 +1,10 @@
 import type { FontKey } from '../art/fonts';
 import type { Painter } from '../art/painter';
+import type { Model } from './shapes';
 
 export type Tier = 'filler' | 'mid' | 'hype' | 'grail';
-export type Section = 'jackets' | 'hoodies' | 'tees' | 'sweats' | 'shirts' | 'shirts2' | 'denim' | 'womens' | 'pants' | 'shorts' | 'shoes' | 'bags' | 'hats';
-export type Model =
-  | 'tee' | 'babytee' | 'longsleeve' | 'tank' | 'crewneck' | 'hoodie' | 'ziphoodie' | 'buttonup' | 'bowling' | 'polo' | 'trucker' | 'bomber' | 'puffer' | 'coat' | 'dress'
-  | 'jeans' | 'baggy' | 'cargos' | 'sweats' | 'shorts' | 'skirt'
-  | 'lowtop' | 'hightop' | 'runner' | 'boot' | 'loafer'
-  | 'tote' | 'duffel' | 'flapbag' | 'backpack' | 'cap' | 'beanie' | 'bucket';
+export type Section = 'jackets' | 'hoodies' | 'tees' | 'sweats' | 'shirts' | 'shirts2' | 'denim' | 'womens' | 'pants' | 'shorts' | 'shoes' | 'bags' | 'hats' | 'accessories';
+export type { Model } from './shapes';
 export type Fabric = 'jersey' | 'fleece' | 'knit' | 'cable' | 'denim' | 'twill' | 'flannel' | 'nylon' | 'leather' | 'suede' | 'canvas' | 'cord' | 'mesh' | 'satin' | 'wool';
 
 export interface Brand {

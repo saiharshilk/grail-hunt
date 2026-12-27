@@ -1,4 +1,5 @@
 import META from '../data/garment-meta.json';
+import { isShoe, PICTURE } from '../data/shapes';
 import { Rng } from '../sim/rng';
 import { seam, shade } from './color';
 import { F, type FontKey } from './fonts';
@@ -18,11 +19,8 @@ interface Meta {
 const simple = (w: number, h: number): Meta => ({ box: [-w / 2, -h, w / 2, 0], parts: {} });
 const METAS: Record<string, Meta> = {
   ...(META as unknown as Record<string, Meta>),
-  tote: simple(0.36, 0.3), duffel: simple(0.46, 0.25), flapbag: simple(0.26, 0.17), backpack: simple(0.3, 0.42),
-  cap: simple(0.176, 0.125), beanie: simple(0.189, 0.175), bucket: simple(0.3, 0.15),
+  ...Object.fromEntries(Object.entries(PICTURE).map(([k, v]) => [k, simple(...v)])),
 };
-const SHOES = new Set(['lowtop', 'hightop', 'runner', 'boot', 'loafer']);
-export const isShoe = (m: string) => SHOES.has(m);
 
 export interface TextOpt {
   size?: number; font?: FontKey; color?: string; stroke?: string; sw?: number; spacing?: number; rot?: number; arc?: number; sx?: number; skew?: number; align?: CanvasTextAlign; alpha?: number; max?: number;

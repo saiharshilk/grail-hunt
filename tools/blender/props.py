@@ -532,19 +532,26 @@ def hangers():
 
 
 ALL = [lowtop, hightop, runner, boot, loafer, tote, duffel, flapbag, backpack, cap, beanie, bucket, hangers]
-if __name__ == "__main__":
+
+
+def cli(fns, script):
     import subprocess
     from concurrent.futures import ThreadPoolExecutor
 
+    script = os.path.abspath(script)
     if len(sys.argv) > 2 and sys.argv[1] == "--one":
         reset()
-        next(f for f in ALL if f.__name__ == sys.argv[2])()
+        next(f for f in fns if f.__name__ == sys.argv[2])()
         sys.exit()
 
     def run(n):
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), "--one", n], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, script, "--one", n], capture_output=True, text=True)
         print("".join(l + "\n" for l in r.stdout.splitlines() if l.startswith(n)) if r.returncode == 0 else f"{n} FAILED\n{r.stderr[-1500:]}", end="", flush=True)
 
-    want = [f.__name__ for f in ALL if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]
+    want = [f.__name__ for f in fns if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         list(ex.map(run, want))
+
+
+if __name__ == "__main__":
+    cli(ALL, __file__)
