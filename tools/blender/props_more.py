@@ -14,7 +14,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa
-from props import OUT, add, atlas_object, cli, dome, finish, grid_faces, interp, mt, ring, tube  # noqa
+from props import OUT, add, atlas_object, cli, grid_faces, interp, mt, tube  # noqa
 
 PI = math.pi
 sin, cos = np.sin, np.cos
@@ -92,10 +92,10 @@ def put(ps, vf, mat, uv=None, ref=None, mats=None, fm=None):
 
 def split_uv(ps, vf, back, uvf, mat="main", ref=None, inner=None):
     """Painted surface with front and back pictures. back: 0/1 per face, uvf(i, b): UVs in 0..1 of that half.
-    inner: faces for which this is true get the lining colour."""
+    inner: faces for which this is true get the lining colour. ref as in orient(), "keep" trusts the winding."""
     V, F = vf
     V = np.asarray(V, float)
-    F = orient(V, F, ref)
+    F = F if isinstance(ref, str) else orient(V, F, ref)
     N = np.zeros_like(V)
     for f in F:
         p = V[list(f)]
@@ -186,6 +186,47 @@ def ball(ps, c, r, mat, n=10, m=6, squash=1.0):
     put(ps, loft(R), mat)
 
 
+def weld(o):
+    """Merge doubled points (picture seams, collapsed tips) so thinning out cannot open gaps. UVs live on corners and survive."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-6)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_area() < 1e-11], context="FACES_ONLY")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    if "custom_normal" in o.data.attributes:
+        o.data.attributes.remove(o.data.attributes["custom_normal"])
+    return o
+
+
+def wrap_up(ps, name, low, fine=(), rough=(), double=None):
+    """Join, shade and save. The shelf version is thinned out part by part to about `low` triangles, so small parts
+    survive (a part's "keep" makes it lose less). `fine` parts are only in the close-up version, `rough` ones only
+    on the shelf, `double` turns one shoe into two."""
+    for o in ps:
+        weld(o)
+    fine = [*ps, *fine]
+    ps = [*ps, *rough]
+    tris = [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ps]
+    keep = [o.get("keep", 1.0) for o in ps]
+    want = lambda b: [min(t, max(t * min(1, b * k), min(t, 14))) for t, k in zip(tris, keep)]
+    a, b = 0.0, 4.0
+    for _ in range(30):
+        m = (a + b) / 2
+        a, b = (m, b) if sum(want(m)) < low else (a, m)
+    lows = [duplicate_decimated(o, "low", w / t) for o, t, w in zip(ps, tris, want(a))]
+    for o in rough:
+        bpy.data.objects.remove(o)
+    ob, lo = join(fine, name), join(lows, name + "_low")
+    if double:
+        ob, lo = double(ob, name), double(lo, name + "_low")
+    for o in (ob, lo):
+        bake_ao(o, samples=32, dist=.12, floor=.3)
+    export(os.path.join(OUT, f"{name}.glb"), [ob, lo])
+    print(f"{name}: {len(ob.data.vertices)} verts, low {sum(len(p.vertices) - 2 for p in lo.data.polygons)} tris", flush=True)
+
+
 # ---------- shoes ----------
 def plan(n, L, xs, w, heel=(.13, 2.2, .5), toe=(.80, 2.3, .5), bend=.006, waist=0.0):
     """Stations along the foot: t, x, half width and centre line (toes lean to the inside, +y)."""
@@ -248,27 +289,22 @@ def slab(ps, O, levels, under="outsole", over="inner", dish=None, q=7, part=None
     return ob
 
 
-def pair(ps, name, low=1700, gap=.058, turn=.05, lift=0.0):
-    """Join, weld, mirror into a left and a right shoe. Build the shoe with its outer side at -y."""
-    one = join(ps, name + "_one")
-    bm = bmesh.new()
-    bm.from_mesh(one.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-6)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_area() < 1e-11], context="FACES_ONLY")
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-    bm.to_mesh(one.data)
-    bm.free()
-    two = one.copy()
-    two.data = one.data.copy()
-    bpy.context.scene.collection.objects.link(two)
-    two.data.transform(Matrix.Scale(-1, 4, (0, 1, 0)))
-    two.data.flip_normals()
-    for o, sg in ((one, -1), (two, 1)):
-        o.location = (0, sg * gap, lift)
-        o.rotation_euler = (0, 0, sg * turn)
-    ob = join([one, two], name)
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    finish(ob, name, low)
+def pair(ps, name, low=2400, gap=.058, turn=.05):
+    """A left and a right shoe. Build one with its outer side at -y."""
+    def double(one, n):
+        two = one.copy()
+        two.data = one.data.copy()
+        bpy.context.scene.collection.objects.link(two)
+        two.data.transform(Matrix.Scale(-1, 4, (0, 1, 0)))
+        two.data.flip_normals()
+        for o, sg in ((one, -1), (two, 1)):
+            o.location = (0, sg * gap, 0)
+            o.rotation_euler = (0, 0, sg * turn)
+        ob = join([one, two], n)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        return ob
+
+    wrap_up(ps, name, low // 2, double=double)
 
 
 def slide():
@@ -293,7 +329,7 @@ def slide():
         s = np.arctan2(np.maximum(0, v[:, 2] - .018), np.abs(v[:, 1])) / (PI / 2)
         return np.c_[v[:, 0] / L + .5, s]
     put(ps, loft(R), "main", uv)
-    pair(ps, "slide", 1500, gap=.060)
+    pair(ps, "slide", 2500, gap=.060)
 
 
 def clog():
@@ -338,7 +374,8 @@ def clog():
     v, f = tube([tuple(p) for p in G[0]], .0031, 7)
     put(ps, (v, f), "main", lambda v: np.c_[np.clip(v[:, 0] / L + .5, 0, 1), np.full(len(v), .6)])
     # buckled strap over the instep
-    rowat = lambda x, d: np.array([mid + (p - mid) * (1 + d / np.linalg.norm(p - mid)) for p in np.array([[np.interp(x, G[:, j, 0], G[:, j, k]) for k in range(3)] for j in range(m)])])
+    lift = lambda j, d: d * min(1, .1 + min(j, m - 1 - j) * .45)
+    rowat = lambda x, d: np.array([mid + (p - mid) * (1 + lift(j, d) / np.linalg.norm(p - mid)) for j, p in enumerate(np.array([[np.interp(x, G[:, j, 0], G[:, j, k]) for k in range(3)] for j in range(m)]))])
     A, B = rowat(-.028, .0035), rowat(-.001, .0035)
     put(ps, loft(ribbon(A, B, .005, crown=.001, nu=5, out=mid)), "trim")
     j = 6
@@ -353,7 +390,7 @@ def clog():
         c2 = (A[q] + B[q]) / 2
         n2 = unit(c2 - mid)
         ball(ps, c2 + n2 * .003, .0045, "metal", 9, 5)
-    pair(ps, "clog", 1700, gap=.061)
+    pair(ps, "clog", 2500, gap=.061)
 
 
 def pump():
@@ -399,8 +436,10 @@ def pump():
         I[:, :, 1] = C[:q, None] + sg * np.maximum(0, np.abs(P[:q, :, 1] - C[:q, None]) - .0026)
         I[:, :, 0] += (.0028 * np.clip((.1 - T[:q]) / .1, 0, 1))[:, None]
         I[:, :, 2] -= .0022 * np.linspace(0, 1, m) * (np.arange(q) >= kt - 2)[:, None]
-        o = put(ps, (I.reshape(-1, 3), grid_faces(q, m)), "inner", ref=np.repeat((core + np.c_[C * 0, C, C * 0])[:q], m, 0))
-        o.data.flip_normals()
+        put(ps, (I.reshape(-1, 3), grid_faces(q, m)), "inner", ref=np.repeat((core + np.c_[C * 0, C, C * 0])[:q], m, 0)).data.flip_normals()
+    skin = [join(ps[-4::2], "skin"), join(ps[-3::2], "lining")]
+    del ps[-4:]
+    ps += skin
     e = G[:kt + 1, -1]
     loop = np.r_[e, (e * np.array([1, -1, 1]))[::-1][1:-1]]
     loop[:, 1] += np.interp(loop[:, 0], X, C)
@@ -414,11 +453,11 @@ def pump():
         rx, ry = .0078 + .023 * g, .0078 + .0195 * g
         cx = X[0] + .019 + .014 * g - .003 * math.sin(s * PI)
         R.append([(cx + rx * math.cos(b), ry * math.sin(b), z + (.0 if s else .003) - (.010 * max(0, math.cos(b)) * g)) for b in np.linspace(0, 2 * PI, 18, endpoint=False)])
-    put(ps, loft(np.array(R)), "sole")
+    put(ps, loft(np.array(R)), "sole")["keep"] = 1.8
     tip = np.array(R[-1])
     c = tip.mean(0)
     put(ps, loft(np.array([c + (tip - c) * 1.06 + [0, 0, .0015], c + (tip - c) * 1.08 + [0, 0, -.0035], c + (tip - c) * .95 + [0, 0, -.0045]])), "outsole")
-    pair(ps, "pump", 1500, gap=.047, turn=.06)
+    pair(ps, "pump", 2500, gap=.047, turn=.06)
 
 
 def sock(ps, B, F, w, egg, n, m=28, e=.86, top=None, split=None, UL=.33, UZ=.30, x0=0.0, lining=.5):
@@ -469,7 +508,8 @@ def cowboyboot():
     egg = [0, 0, 0, 0, .02, .06, .12, .18, .22, .24, .22, .16, .1, 0]
     rise = lambda k, y: .036 * max(0, 1 - k / .22) ** 1.5 * (np.abs(y) ** 1.6 - .55)
     R, K = sock(ps, B, F, w, egg, 46, top=rise, UL=.335, UZ=.325, x0=-.168, lining=.42)
-    rod(ps, R[0] * np.array([1.0, 1.0, 1]), .0034, "trim", 7, True)
+    rod(ps, R[0], .0034, "trim", 7, True)
+    ps[-1]["keep"] = 1.8
     # side seam piping and pull straps
     m = R.shape[1]
     for j, sg in ((m // 4, -1), (3 * m // 4, 1)):
@@ -505,7 +545,7 @@ def cowboyboot():
         zz = .0405 * (1 - s)
         Rg.append(np.c_[cen + (ringp - cen) * k + [(.004) * s, 0], np.full(len(ringp), zz) if s else [zb((x - .0105) / L + .5) + .001 for x in ringp[:, 0]]])
     put(ps, loft(np.array(Rg)), "outsole")
-    pair(ps, "cowboyboot", 1900, gap=.066, turn=.05)
+    pair(ps, "cowboyboot", 2500, gap=.066, turn=.05)
 
 
 def tabi():
@@ -554,7 +594,8 @@ def tabi():
         return R
 
     R, K = sock(ps, B, F, w, egg, 48, m=32, split=split, UL=.315, UZ=.215, x0=-.150, lining=.3)
-    rod(ps, R[0], .0026, "main", 7, True)
+    rod(ps, R[0], .0028, "main", 7, True)
+    ps[-1]["keep"] = 2.0
     # sole follows the split
     n = 30
     x = np.r_[np.linspace(-.114, -.085, 7), np.linspace(-.075, .060, 12)]
@@ -572,24 +613,23 @@ def tabi():
     N = unit(np.c_[-D[:, 1], D[:, 0]])
     z = np.array([zb(q) for q in P[:, 0]])
     Rg = [np.c_[P + N * d, z + h] for d, h in ((-.002, 0), (.0008, .001), (.0012, .005), (.0008, .0085), (-.003, .0095))]
-    v, f = loft(np.array(Rg), caps=False)
     k = len(P)
-    f = orient(v, f, np.repeat([[0, 0, .03]], len(v), 0))
-    f += [tuple(range(k)), tuple(range(4 * k, 5 * k))[::-1]]
-    ob = mesh_object("sole", v, f, [(.5, .5)] * len(v), mats=[mt("sole"), mt("outsole")], face_mats=[1 if i == len(f) - 2 or i < k * 2 else 0 for i in range(len(f))])
-    bpy.context.view_layer.objects.active = ob
-    ps.append(ob)
+    for q, mat in ((slice(0, 3), "outsole"), (slice(2, 5), "sole")):
+        v, f = loft(np.array(Rg[q]), caps=False)
+        f = orient(v, f, np.repeat([[0, 0, .03]], len(v), 0))
+        f.append(tuple(range(k)) if mat == "outsole" else tuple(range(2 * k, 3 * k))[::-1])
+        ps.append(mesh_object("sole", v, f, [(.5, .5)] * len(v), mt(mat)))
     # cylinder heel
     R2 = [[(-.085 + r * math.cos(b), r * math.sin(b), zz + (.0035 if zz > .05 else 0)) for b in np.linspace(0, 2 * PI, 24, endpoint=False)] for r, zz in ((.0245, 0), (.0262, .0012), (.0262, .0055), (.0262, .0056), (.0262, .035), (.0262, .0605))]
     v, f = loft(np.array(R2))
-    put(ps, (v, f), None, mats=["sole", "outsole"], fm=[1 if i < 48 else 0 for i in range(len(f))])
+    put(ps, (v, f), None, mats=["sole", "outsole"], fm=[1 if i < 48 else 0 for i in range(len(f))])["keep"] = 3.0
     # hook closures up the back
     for q in range(4):
         i = int(np.argmin(np.abs(R[:20, 11, 2] - (.168 - q * .021))))
         g = R[i, 9:13]
         o_ = unit((g[1] + g[2]) / 2 - np.array([(K[i, 0] + K[i, 2]) / 2, 0, g[1][2]]))
         put(ps, loft(strip(curve(g[:3] + o_ * .0012, 6), (0, 0, 1), .0085, .0034)), "metal")
-    pair(ps, "tabi", 1900, gap=.060, turn=.05)
+    pair(ps, "tabi", 2500, gap=.060, turn=.05)
 
 
 # ---------- bags ----------
@@ -641,11 +681,6 @@ class Bag:
         put(ps, (V, F), mat, lambda v: np.c_[np.clip((v[:, 0] / pic[0] + .5), .004, .996) * .5, np.clip(v[:, 2] / pic[1], 0, 1)], ref=np.array([c[0], .2, c[1]]))
 
 
-def shoulder(x, z0, z1, y=0.0, n=40, p=.8, x1=None):
-    """Arc of a shoulder strap from one side over the top to the other."""
-    return np.array([(-x * math.cos(a), y, z0 + (z1 - z0) * math.sin(a) ** p) for a in np.linspace(0, PI, n)])
-
-
 def saddle():
     ps = []
     pic = (.26, .20)
@@ -669,7 +704,7 @@ def saddle():
     P = curve([(-.113, -.004, .198), (-.106, -.002, .25), (-.066, 0, .318), (0, 0, .345), (.068, 0, .325), (.106, -.002, .262), (.111, -.004, .212)], 34)
     N = unit(np.cross(tangents(P), (0, 1, 0)))
     put(ps, loft(strip(P, np.array([0, .80, 0]) + N * .6, .026, .0055, crown=.001)), "trim")
-    finish(join(ps, "saddle"), "saddle", 1300)
+    wrap_up(ps, "saddle", 2100)
 
 
 def messenger():
@@ -683,8 +718,6 @@ def messenger():
     f = even(f, 72, True) + [0, .1865]
     f[:, 1] -= .007 * np.clip((f[:, 1] - .2) / .08, 0, 1) * (1 - (f[:, 0] / .19) ** 2)
     b.flap(ps, f, (0, .175), pic, lift=.005, thick=.004)
-    e = [(x, -b.hf(x, z) - .0085, z) for x, z in f if z < .27]
-    k = next(i for i in range(len(f)) if f[i, 1] >= .27 and f[(i + 1) % len(f), 1] < .27) if False else 0
     e = [(x, -b.hf(x, z) - .0088, z) for x, z in np.roll(f, -next(i for i in range(len(f)) if f[i - 1, 1] >= .262 > f[i, 1]), 0) if z < .262]
     rod(ps, e, .0026, "trim", 6)
     for x in (-.095, .095):
@@ -702,7 +735,7 @@ def messenger():
     N = unit(np.cross(tangents(P), (0, 1, 0)))
     tw = np.interp(np.linspace(0, 1, 46), [0, .18, .82, 1], [0, .85, .85, 0])[:, None]
     put(ps, loft(strip(P, np.array([[0, 1, 0]]) * (1 - tw * .35) + N * tw, .034, .0042)), "trim")
-    finish(join(ps, "messenger"), "messenger", 1500)
+    wrap_up(ps, "messenger", 2300)
 
 
 def beltbag():
@@ -733,7 +766,7 @@ def beltbag():
     plate(ps, ct + [0, -.0125, -.0015], .020, .020, .004, "inner", r=.005, tilt=.2)
     for s in (-1, 1):
         plate(ps, ct + [s * .036, -.004, -.0005], .010, .040, .009, "metal", r=.003, tilt=.2)
-    finish(join(ps, "beltbag"), "beltbag", 1300)
+    wrap_up(ps, "beltbag", 2100)
 
 
 def handbag():
@@ -763,7 +796,16 @@ def handbag():
             f.append(tuple(h if up else h[::-1]))
     cap(rows - 1, True)
     cap(0, False)
-    ps.append(atlas_object("body", v, f, pic[0] / 2, H, mt("main")))
+    v = np.array(v)
+
+    def fold(i, b):
+        x, y, z = v[i]
+        if abs(x) > hw(z) - .012 and abs(y) < hd(z):
+            x = math.copysign(hw(z) - (hd(z) - abs(y)) * .9, x)
+        return (1 + (-x if b else x) / .16) / 2, z / H
+
+    split_uv(ps, (v, f), [int(v[list(q), 1].mean() > 0) for q in f], fold, ref="keep")
+
     def front(x, z, r=.016):
         d = max(0, abs(x) - (hw(z) - r))
         return -(hd(z) - r + math.sqrt(max(0, r * r - d * d)) + .006 * math.sin(PI * min(1, z / H)) * (1 - min(1, abs(x) / hw(z)) ** 2))
@@ -805,7 +847,7 @@ def handbag():
     for sx in (-1, 1):
         for sy in (-1, 1):
             ball(ps, (sx * .125, sy * .045, .0005), .0045, "metal", 8, 5)
-    finish(join(ps, "handbag"), "handbag", 1700)
+    wrap_up(ps, "handbag", 2500)
 
 
 def bucketbag():
@@ -852,7 +894,7 @@ def bucketbag():
     N = unit(np.cross(tangents(P), (0, 1, 0)))
     tw = np.interp(np.linspace(0, 1, 42), [0, .2, .8, 1], [0, .8, .8, 0])[:, None]
     put(ps, loft(strip(P, np.array([[0, 1, 0]]) * (1 - tw * .3) + N * tw, .024, .0046, crown=.0006)), "trim")
-    finish(join(ps, "bucketbag"), "bucketbag", 1700)
+    wrap_up(ps, "bucketbag", 2500)
 
 
 # ---------- hats ----------
@@ -879,7 +921,9 @@ def beret():
     R[:, :, 2] *= .0895 / R[:, :, 2].max()
     v, f = loft(R, caps=False)
     f = orient(v, f, np.repeat([[0, 0, .045]], len(v), 0))
-    ps.append(atlas_object("b", v, f, .135, .09, mt("main")))
+    planar = lambda i, b: ((1 - v[i, 0] / .135) / 2 if b else (1 + v[i, 0] / .135) / 2, v[i, 2] / .09)
+    rim = 1 + int(np.argmax(R[:, 0, 0]))
+    split_uv(ps, (v, f), [int(q[0] // n < rim and v[list(q), 1].mean() > 0) for q in f], planar, ref=np.repeat([[0, 0, .045]], len(v), 0))
     c = R[0].mean(0)
     I = np.array([c + (q - c) * [.955, .955, 1] + [0, 0, .0006] for q in R[:6]])
     vi, fi = loft(I, caps=False)
@@ -889,7 +933,7 @@ def beret():
     t = R[-1].mean(0)
     rod(ps, curve([t + [0, 0, -.004], t + [.001, 0, .006], t + [.004, -.001, .014]], 6), lambda q: .0036 - .0008 * q, "main", 7)
     ps[-1].data.uv_layers[0].data.foreach_set("uv", np.repeat([[.25, .97]], len(ps[-1].data.loops), 0).ravel())
-    finish(join(ps, "beret"), "beret", 1300)
+    wrap_up(ps, "beret", 1500)
 
 
 def cowboyhat():
@@ -944,11 +988,14 @@ def cowboyhat():
     q = np.array(v)[list(f[12 * n + 5])]
     if np.cross(q[1] - q[0], q[2] - q[0])[2] < 0:
         f = [g[::-1] for g in f]
-    ps.append(atlas_object("h", v, f, .19, H, mt("main")))
     s0 = len(under) + len(edge) + 9
-    I = R[s0:] * np.array([.965, .965, 1]) - [0, 0, .003]
+    planar = lambda i, b: ((1 - v[i, 0] / .19) / 2 if b else (1 + v[i, 0] / .19) / 2, v[i, 2] / H)
+    ob = split_uv([], (v, f), [int(min(q) // n >= s0 + 1 and v[list(q), 1].mean() > 0) for q in f], planar, ref="keep")
+    ps.append(ob)
+    I = R[s0:s0 + 9] * np.array([.95, .95, 1]) - [0, 0, .004]
+    I[:, :, 2] = np.minimum(I[:, :, 2], .108)
     vi, fi = loft(I, caps=False)
-    fi = [g[::-1] for g in orient(vi, fi, np.repeat([[0, 0, base + .03]], len(vi), 0))]
+    fi = [g[::-1] for g in orient(vi, fi, np.repeat([[0, 0, base + .03]], len(vi), 0))] + [tuple(range(8 * n, 9 * n))]
     ps.append(mesh_object("in", vi, fi, [(.5, .5)] * len(vi), mt("inner")))
     # hat band
     band = R[s0 + 2]
@@ -960,55 +1007,26 @@ def cowboyhat():
     ex = np.array([-out[j][1], out[j][0], 0])
     rod(ps, [c + ex * x + np.array([0, 0, 1]) * z for x, z in rrect(.022, .026, .005, 3)], .0024, "metal", 6, True)
     rod(ps, [c + ex * .011 * 0 + [0, 0, -.0005] - ex * .011, c + out[j] * .0015, c + ex * .011], .0018, "metal", 6)
-    finish(join(ps, "cowboyhat"), "cowboyhat", 1600)
+    wrap_up(ps, "cowboyhat", 2500)
 
 
-def fluff(P, r, rng, sides=8, closed=False, squash=1.0, amp=.22, cap=True):
-    """Lumpy roll of fur along a path."""
-    P = np.asarray(P, float)
-    T = tangents(P, closed)
-    up = np.array([0, 0, 1.0])
-    A = unit(np.cross(T, up) + 1e-6)
-    B = np.cross(T, A)
-    rr = r if np.ndim(r) else np.full(len(P), r)
-    R = []
-    for i in range(len(P)):
-        k = 1 + amp * rng.uniform(-1, 1, sides)
-        a = np.linspace(0, 2 * PI, sides, endpoint=False) + rng.uniform(-.2, .2)
-        R.append(P[i] + (A[i] * (cos(a) * k)[:, None] + B[i] * (sin(a) * k * squash)[:, None]) * rr[i])
-    return np.array(R)
-
-
-def finish_with(ob, extra, name, low):
-    """Like finish(), with fine detail that only the close-up version gets."""
-    bake_ao(ob, samples=32, dist=.12, floor=.3)
-    lo = duplicate_decimated(ob, name + "_low", min(1, low / max(1, len(ob.data.polygons))))
-    ob.data.color_attributes.remove(ob.data.color_attributes[0])
-    ob = join([ob] + extra, name)
-    bake_ao(ob, samples=32, dist=.12, floor=.3)
-    export(os.path.join(OUT, f"{name}.glb"), [ob, lo])
-    print(f"{name}: {len(ob.data.vertices)} verts, low {len(lo.data.polygons)}", flush=True)
-
-
-def tufts(P, N, D, ln, r, rng, mat="inner"):
-    """Locks of fur: little bent cones at P, leaning from the normal N towards D."""
-    V, F = [], []
-    for p, n, d in zip(P, N, D):
-        a = unit(n + d * rng.uniform(.5, 1.3) + rng.normal(0, .28, 3))
-        u = unit(np.cross(a, d + [.01, .02, .03]))
-        w = np.cross(a, u)
-        k = r * rng.uniform(.8, 1.25)
-        h = ln * rng.uniform(.75, 1.3)
-        o = len(V)
-        mid = p + a * h * .45 + n * h * .06
-        V += [p + (u * math.cos(t) + w * .7 * math.sin(t)) * k for t in (0, PI / 2, PI, 1.5 * PI)]
-        V += [mid + (u * math.cos(t) + w * .7 * math.sin(t)) * k * .72 for t in (0, PI / 2, PI, 1.5 * PI)]
-        V.append(p + a * h + d * h * .25)
-        for i in range(4):
-            j = (i + 1) % 4
-            F += [(o + i, o + j, o + 4 + j, o + 4 + i), (o + 4 + i, o + 4 + j, o + 8)]
-    ob = mesh_object("fur", V, F, [(.5, .5)] * len(V), mt(mat))
-    return ob
+def curls(R, size, amp, rng, wrap=True, closed=False):
+    """Cover a stack of rings with rounded bumps, like sheepskin."""
+    n, m = R.shape[:2]
+    P = R.reshape(-1, 3)
+    v, f = loft(R, wrap=wrap, closed=closed, caps=False)
+    c = R.mean(1, keepdims=True).repeat(m, 1).reshape(-1, 3)
+    N = unit(P - c)
+    order = rng.permutation(len(P))
+    seeds = []
+    for i in order:
+        if all(np.linalg.norm(P[i] - q) > size * .82 for q in seeds):
+            seeds.append(P[i])
+    S = np.array(seeds)
+    d = np.linalg.norm(P[:, None] - S[None], axis=2)
+    k = size * rng.uniform(.85, 1.15, len(S))
+    h = np.sqrt(np.clip(1 - (d / k) ** 2, 0, 1)).max(1)
+    return (P + N * (h[:, None] - .5) * amp).reshape(n, m, 3)
 
 
 def trapper():
@@ -1044,42 +1062,31 @@ def trapper():
     vi, fi = loft(I, caps=False)
     fi = [q[::-1] for q in orient(vi, fi, np.repeat([[0, 0, .08]], len(vi), 0))]
     ps.append(mesh_object("in", vi, fi, [(.5, .5)] * len(vi), mt("inner")))
-    # fur along the whole lower edge, thick on the ear flaps
-    e = even(np.r_[R[0], R[0][:1]], 110)[:-1]
-    ex = np.clip((np.abs(e[:, 0]) - .05) / .04, 0, 1)
-    er = .0105 + .0045 * ex
-    ec = e * [.985, .985, 1] + [0, 0, .003]
-    put(ps, loft(fluff(ec, er, rng, 8, True, amp=.12), closed=True), "inner")
-    fp, fn, fd = [], [], []
-    T = tangents(ec, True)
-    for _ in range(330):
-        i = rng.integers(len(ec))
-        a = rng.uniform(0, 2 * PI)
-        o_ = unit(np.array([ec[i, 0], ec[i, 1], 0]))
-        n_ = o_ * math.cos(a) + np.array([0, 0, 1]) * math.sin(a)
-        n_ = unit(n_ - T[i] * (n_ @ T[i]))
-        fp.append(ec[i] + n_ * er[i] * .80)
-        fn.append(n_)
-        fd.append(np.array([0, 0, -1.0]) * .7 + T[i] * rng.uniform(-.6, .6))
-    # turned-up forehead flap: a tall fur panel
-    m = 27
-    ang = np.linspace(-PI / 2 - .98, -PI / 2 + .98, m)
-    rows = []
-    prof = [(.004, .083), (.018, .080), (.025, .092), (.027, .108), (.025, .124), (.020, .136), (.008, .141), (.000, .132)]
-    for i, a in enumerate(ang):
-        ed = min(1, (1 - abs(i / (m - 1) * 2 - 1)) * 3.2) ** .6
-        for _ in range(9):
-            q = rng.uniform(1.3, 5.6)
-            d, z = (np.interp(q, range(8), [v[c] for v in prof]) for c in (0, 1))
-            slope = np.interp(q, [1.3, 3, 5.6], [-.55, 0, .75])
-            aa = a + rng.uniform(-.5, .5) * (ang[1] - ang[0])
-            fp.append(np.array([(Rx + d * ed * .93) * math.cos(aa), (Ry + d * ed * .93) * math.sin(aa), .108 + (z - .108) * (.55 + .45 * ed)]))
-            fn.append(unit(np.array([math.cos(aa), math.sin(aa), slope])))
-            fd.append(np.array([-math.sin(aa) * rng.uniform(-.5, .5), math.cos(aa) * rng.uniform(-.5, .5), -.8]))
-        rows.append([((Rx + (d * ed + .001) * k) * math.cos(a), (Ry + (d * ed + .001) * k) * math.sin(a), .108 + (z - .108) * (.55 + .45 * ed) + rng.uniform(-.0022, .0022)) for d, z in prof for k in [1 + .06 * rng.uniform(-1, 1)]])
-    put(ps, loft(np.array(rows)), "inner")
+    # fur along the whole lower edge, thick on the ear flaps, and a turned-up panel over the forehead
+    prof = np.array([(.002, .086), (.012, .078), (.023, .084), (.0275, .097), (.028, .110), (.026, .124), (.020, .136), (.009, .141), (.001, .134), (-.004, .110)])
+    fine, rough = [], []
+    for out, ne, me, na, mp in ((fine, 300, 14, 66, 30), (rough, 110, 8, 27, 10)):
+        e = even(np.r_[R[0], R[0][:1]], ne + 1)[:-1]
+        ex = np.clip((np.abs(e[:, 0]) - .05) / .04, 0, 1)
+        T = tangents(e, True)
+        o_ = unit(np.c_[e[:, :2], 0 * ex])
+        o_ = unit(o_ - T * (o_ * T).sum(1, keepdims=True))
+        u_ = np.cross(T, o_)
+        q = np.linspace(0, 2 * PI, me, endpoint=False)
+        r_ = (.0105 + .0050 * ex)[:, None, None]
+        roll = (e * [.985, .985, 1] + [0, 0, .003])[:, None] + (o_[:, None] * cos(q)[None, :, None] + u_[:, None] * sin(q)[None, :, None]) * r_
+        pr = curve(prof, mp, True)
+        rows = []
+        for t in np.linspace(-1, 1, na):
+            a = -PI / 2 + t * 1.02
+            ed = max(.02, 1 - abs(t) ** 7) ** .5
+            rows.append([((Rx + d * ed) * math.cos(a), (Ry + d * ed) * math.sin(a), .109 + (z - .109) * (.35 + .65 * ed)) for d, z in pr])
+        rows = np.array(rows)
+        k = (.0135, .0125) if out is fine else (.022, .0085)
+        put(out, loft(curls(roll, *k, rng, closed=True), closed=True), "inner")
+        put(out, loft(curls(rows, *k, rng)), "inner")
     ball(ps, (0, 0, H - .0005), .009, "trim", 12, 6, squash=.55)
-    finish_with(join(ps, "trapper"), [tufts(fp, fn, fd, .0115, .0042, rng)], "trapper", 1900)
+    wrap_up(ps, "trapper", 2400, fine, rough)
 
 
 # ---------- accessories ----------
@@ -1149,70 +1156,64 @@ def belt():
     P2 = [(c[0] + a, c[1] - .0015 * math.cos(a / .024 * PI / 2), c[2] + b_) for a, b_ in even(rrect(.050, W + .013, .011, 5), 30, True)]
     rod(ps, P2, .0043, "metal", 8, True)
     rod(ps, [(c[0] - .024, c[1] - .001, c[2]), (c[0] - .010, c[1] - .004, c[2]), (c[0] + .010, c[1] - .005, c[2]), (c[0] + .026, c[1] - .003, c[2])], .0030, "metal", 7)
-    ob = join(ps, "belt")
-    zmin = min(q.co.z for q in ob.data.vertices)
-    ob.data.transform(Matrix.Translation((0, 0, -zmin)))
-    finish(ob, "belt", 1900)
+    zmin = min(q.co.z for o in ps for q in o.data.vertices)
+    for o in ps:
+        o.data.transform(Matrix.Translation((0, 0, -zmin)))
+    wrap_up(ps, "belt", 1800)
 
 
 def scarf():
     """Hung over a small stand, both fringed ends down."""
-    ps = []
-    z0, z1 = .048, .348
-    bar = .336
-    nx = 37
-    u = np.linspace(-1, 1, nx)
+    z0, z1, bar, t = .048, .348, .336, .0050
+    ps, fine, rough = [], [], []
 
-    def row(d, side):
-        """d metres below the fold; side -1 front, 1 back."""
-        k = min(1, d / .30)
-        w = .078 + .032 * (1 - (1 - k) ** 2.4)
-        g = np.exp(-d / .16)
-        folds = .0085 * g * cos(u * 9.4 + .4 * side) + .0075 * cos(u * 6.6 + 1.0 + side) * (1 - .8 * g) + .002 * sin(u * 13 + k * 2)
-        y = side * (.0125 + .009 * k) + folds * (1 if side < 0 else -.8) + side * .002
-        return np.c_[u * w + .004 * k * side, y, np.full(nx, z1 - d) + .0015 * cos(u * 6) * (1 - k)]
+    def cloth(out, nx, nd):
+        u = np.linspace(-1, 1, nx)
 
-    ds = np.r_[np.linspace(.30, .02, 18), .012]
-    fr = [row(d, -1) for d in ds]
-    bk = [row(d + .0, 1) for d in ds]
-    w = .078
-    y = lambda a: np.c_[u * w, np.full(nx, -.0125 * math.cos(a)) + .0085 * cos(u * 9.4) * -math.cos(a) * .9, z1 - .012 + .012 * math.sin(a) + 0 * u]
-    G = np.array(fr + [y(a) for a in (.7, PI / 2, PI - .7)] + bk[::-1])
-    h = len(G)
-    t = .0050
-    du = np.gradient(G, axis=1)
-    dv = np.gradient(G, axis=0)
-    N = unit(np.cross(du, dv))
-    N *= np.sign((N * (G - np.array([0, 0, .15]))).sum())
-    if (N[2, :, 1].mean()) > 0:
-        N = -N
-    edge = np.sqrt(np.clip(1 - np.abs(u) ** 24, 0, 1))[None, :, None]
-    A, B = G + N * t * edge, G
-    V = np.vstack([A.reshape(-1, 3), B.reshape(-1, 3)])
-    o = h * nx
-    F = grid_faces(h, nx) + grid_faces(h, nx, flip=True, off=o)
-    F += [(i * nx, (i + 1) * nx, (i + 1) * nx + o, i * nx + o) for i in range(h - 1)] + [(i * nx + nx - 1 + o, (i + 1) * nx + nx - 1 + o, (i + 1) * nx + nx - 1, i * nx + nx - 1) for i in range(h - 1)]
-    F += [(j + 1, j, j + o, j + 1 + o) for j in range(nx - 1)] + [((h - 1) * nx + j, (h - 1) * nx + j + 1, (h - 1) * nx + j + 1 + o, (h - 1) * nx + j + o) for j in range(nx - 1)]
-    mid = h // 2
-    back = [1 if np.mean([(i % o) // nx for i in q]) > mid else 0 for q in F]
-    split_uv(ps, (V, F), back, lambda i, b: ((1 - (i % nx) / (nx - 1)) if b else (i % nx) / (nx - 1), (V[i, 2] - z0) / (z1 - z0)))
-    # fringe
+        def row(d, side):
+            """d metres below the fold; side -1 front, 1 back."""
+            k = min(1, d / .30)
+            w = .078 + .032 * (1 - (1 - k) ** 2.4)
+            g = np.exp(-d / .16)
+            folds = .0085 * g * cos(u * 9.4 + .4 * side) + .0075 * cos(u * 6.6 + 1.0 + side) * (1 - .8 * g) + .002 * sin(u * 13 + k * 2)
+            y = side * (.0125 + .009 * k) + folds * (1 if side < 0 else -.8) + side * .002
+            return np.c_[u * w + .004 * k * side, y, np.full(nx, z1 - d) + .0015 * cos(u * 6) * (1 - k)]
+
+        over = lambda a: np.c_[u * .078, np.full(nx, -.0125 * math.cos(a)) + .0085 * cos(u * 9.4) * -math.cos(a) * .9, z1 - .012 + .012 * math.sin(a) + 0 * u]
+        ds = np.r_[np.linspace(.30, .02, nd), .012]
+        G = np.array([row(d, -1) for d in ds] + [over(a) for a in (.7, PI / 2, PI - .7)] + [row(d, 1) for d in ds[::-1]])
+        h, o = len(G), len(G) * nx
+        N = unit(np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)))
+        if N[2, :, 1].mean() > 0:
+            N = -N
+        A = G + N * t * np.sqrt(np.clip(1 - np.abs(u) ** 24, 0, 1))[None, :, None]
+        V = np.vstack([A.reshape(-1, 3), G.reshape(-1, 3)])
+        F = grid_faces(h, nx) + grid_faces(h, nx, flip=True, off=o)
+        F += [(i * nx, (i + 1) * nx, (i + 1) * nx + o, i * nx + o) for i in range(h - 1)] + [(i * nx + nx - 1 + o, (i + 1) * nx + nx - 1 + o, (i + 1) * nx + nx - 1, i * nx + nx - 1) for i in range(h - 1)]
+        F += [(j + 1, j, j + o, j + 1 + o) for j in range(nx - 1)] + [((h - 1) * nx + j, (h - 1) * nx + j + 1, (h - 1) * nx + j + 1 + o, (h - 1) * nx + j + o) for j in range(nx - 1)]
+        back = [1 if np.mean([(i % o) // nx for i in q]) > h // 2 else 0 for q in F]
+        split_uv(out, (V, F), back, lambda i, b: ((1 - (i % nx) / (nx - 1)) if b else (i % nx) / (nx - 1), (V[i, 2] - z0) / (z1 - z0)))
+        return G, N
+
+    cloth(rough, 21, 7)
+    rough[0]["keep"] = 99.0
+    G, N = cloth(fine, 37, 18)
+    nx = G.shape[1]
     rng = np.random.default_rng(2)
-    for k, side in ((0, -1), (h - 1, 1)):
+    for k in (0, len(G) - 1):
         for i in range(20):
             q = (i + .5) / 20 * (nx - 1)
             j = int(q)
             p = G[k, j] * (1 - q + j) + G[k, j + 1] * (q - j) + N[k, j] * t / 2
-            dx, dy = rng.uniform(-.002, .002), rng.uniform(-.002, .002)
-            ln = rng.uniform(.033, .038)
-            add(ps, tube([(p[0], p[1], p[2] + .003), (p[0], p[1], p[2] - .003), (p[0], p[1], p[2] - .008), (p[0] + dx * .5, p[1] + dy * .5, p[2] - .018), (p[0] + dx, p[1] + dy, p[2] - ln)], lambda s: (.0034, .0044, .0024, .0038, .0040)[round(s * 4)], 5), "trim")
+            dx, dy, ln = rng.uniform(-.002, .002), rng.uniform(-.002, .002), rng.uniform(.033, .038)
+            add(ps, tube([(p[0], p[1], p[2] + .003), (p[0], p[1], p[2] - .005), (p[0] + dx * .3, p[1] + dy * .3, p[2] - .010), (p[0] + dx, p[1] + dy, p[2] - ln)], lambda s: (.0036, .0042, .0026, .0044)[round(s * 3)], 5), "trim")
     # stand
     plate(ps, (0, 0, .005), .19, .12, .010, "inner", r=.02, bev=.003, tilt=PI / 2, n=6)
     rod(ps, [(0, .002, .008), (0, .002, .17), (0, .002, bar - .006)], .0062, "inner", 10)
     rod(ps, [(x, 0, bar - .007) for x in (-.108, -.05, 0, .05, .108)], .0068, "inner", 10)
     for s in (-1, 1):
         ball(ps, (s * .110, 0, bar - .007), .0098, "inner", 12, 7)
-    finish(join(ps, "scarf"), "scarf", 2300)
+    wrap_up(ps, "scarf", 2500, fine, rough)
 
 
 def shades():
@@ -1250,8 +1251,7 @@ def shades():
     # bridge
     P = curve([(-.0125, .0, .0405), (-.006, -.0008, .0425), (0, -.001, .0432), (.006, -.0008, .0425), (.0125, 0, .0405)], 13)
     put(ps, loft(strip(P, (0, 0, 1), .0105, .0072, nu=7, fat=4)), "main", lambda v: np.c_[np.clip(v[:, 0] / .15 + .5, .004, .996) * .5, np.clip(v[:, 2] / H, 0, 1)])
-    ob = join(ps, "shades")
-    finish(ob, "shades", 1700)
+    wrap_up(ps, "shades", 2000)
 
 
 def chain():
@@ -1264,7 +1264,7 @@ def chain():
     sq = lambda v: np.sign(v) * np.abs(v) ** .86
     lean = lambda z: .012 * (z / .2)
     R = np.array([np.c_[w * sq(cos(b)), d * sq(sin(b)) + lean(z), np.full(n, z)] for w, d, z in P])
-    put(ps, loft(R), "inner")
+    put(ps, loft(R), "inner")["keep"] = .35
     wz = lambda z: np.interp(z, P[:, 2], P[:, 0])
     dz = lambda z: np.interp(z, P[:, 2], P[:, 1])
     a = np.linspace(-PI, PI, 400)
@@ -1302,10 +1302,12 @@ def chain():
     o = np.array([(r * math.cos(x), r * math.sin(x)) for x in np.linspace(0, 2 * PI, 32, endpoint=False)])
     plate(ps, (0, yc + .001, zc), 0, 0, .006, "metal", outline=o, tilt=tl, bev=.0015)
     rod(ps, [(x, yc - .0025 + z_ * math.sin(tl), zc + z_ * math.cos(tl)) for x, z_ in o * .96], .0024, "metal", 7, True)
+    ps[-1]["keep"] = 2.0
     f = o * .89
     D = [np.c_[f[:, 0] * q, np.full(32, yc - .0032 - .0010 * (1 - q * q)) + f[:, 1] * q * math.sin(tl), zc + f[:, 1] * q * math.cos(tl)] for q in (1, .66, .33, .02)]
     put(ps, loft(np.array(D)), "main", lambda v: np.c_[(v[:, 0] / .2 + .5) * .5, np.clip(v[:, 2] / .22, 0, 1)], ref=(0, 0, zc))
-    finish(join(ps, "chain"), "chain", 2400)
+    ps[-1]["keep"] = 4.0
+    wrap_up(ps, "chain", 2500)
 
 
 ALL = [slide, clog, pump, cowboyboot, tabi, saddle, messenger, beltbag, handbag, bucketbag, beret, cowboyhat, trapper, belt, scarf, shades, chain]
