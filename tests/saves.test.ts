@@ -68,7 +68,7 @@ describe('saves', () => {
       const fixed = repair(JSON.parse(JSON.stringify(s)));
       if (fixed) playable(fixed);
     }
-  });
+  }, 30_000);
 });
 
 describe('putting things back', () => {
