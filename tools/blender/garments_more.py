@@ -218,7 +218,7 @@ def moto():
         g.button((s * .143, -.044), .005, off=.012)
         # hand pockets and cuff zips
         zippocket(g, (s * .165, -.385), (s * .118, -.490))
-        teeth(g, [(s * .368, -.592), (s * .355, -.500)], .0022, .003)
+        teeth(g, [(s * .366, -.578), (s * .354, -.495)], .0022, .003)
     zippocket(g, (.195, -.262), (.105, -.312))
     # belt with its loops and buckle
     y0, y1 = -.548, -.588
