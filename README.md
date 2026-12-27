@@ -79,4 +79,4 @@ npm test
 
 ## Publishing
 
-Every push to `main` runs the tests and puts the game on GitHub Pages (Settings, Pages, Source: GitHub Actions).
+Import the repo at https://vercel.com/new. `vercel.json` has the settings, and every push to `main` after that goes live by itself.
