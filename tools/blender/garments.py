@@ -358,8 +358,10 @@ class Garment:
         """A collar that stands up all the way round the neck: one closed, padded band.
         prof: (thicknesses outwards, height) from the inside base over the outside and back in."""
         sides = []
+        # the two points where the neck meets the shoulder seams belong to both halves
+        ends = sorted(self.sel(lambda p, l, s: l == "shoulder" and s == 0), key=lambda k: abs(self.flat[k][0]))[:2]
         for sd in (-1, 1):
-            i = [k for k, (l, s_) in enumerate(zip(self.lab, self.side)) if l == "neck" and (s_ == sd or s_ == 0)]
+            i = [k for k, (l, s_) in enumerate(zip(self.lab, self.side)) if l == "neck" and (s_ == sd or s_ == 0)] + ends
             sides.append(sorted(i, key=lambda k: self.flat[k][0]))
         loop = [(k, False) for k in sides[0]] + [(k, True) for k in sides[1][::-1]]
         # drop doubled points where the two halves meet at the shoulder
@@ -383,13 +385,13 @@ class Garment:
             for r in range(len(prof) - 1):
                 for j in range(n):
                     j2 = (j + 1) % n
-                    if (L[j][1] or L[j2][1] and not L[j][1]) != back:
+                    if any(L[q][1] and L[q][0] not in ends for q in (j, j2)) != back:
                         continue
                     a, b, d, e = r * n + j, r * n + j2, (r + 1) * n + j2, (r + 1) * n + j
                     T += [(a, b, d), (a, d, e)]
             T = np.array(T)
             nn = normals(V, T)
-            mid = [j for j in range(n) if L[j][1] == back][n // 6]
+            mid = [j for j in range(n) if L[j][1] == back and L[j][0] not in ends][n // 6]
             if nn[2 * n + mid] @ out[mid] < 0:
                 T = T[:, ::-1]
             keep = np.unique(T)
@@ -549,9 +551,10 @@ def band(cv, w, inner_sign=1):
 
 
 def top(name, nw=.088, nf=.092, nb=.022, sh=(.235, -.05), co=(.42, -.205), ci=(.315, -.325), pit=(.272, -.25), hem=(.268, -.72),
-        hood=False, rib=.017, seed=1, sleeves=True, depth=.05, waist=None, hemcurve=0.0, hang=.205, hemF=None, armhole=None, step=STEP, **sim):
-    """hemF: another hemline for the front (side to centre). armhole: points between sh and pit when there are no sleeves."""
+        hood=False, rib=.017, seed=1, sleeves=True, depth=.05, waist=None, hemcurve=0.0, hang=.205, hemF=None, armhole=None, neck=None, step=STEP, **sim):
+    """hemF: another hemline for the front (side to centre). neck: another front neckline (centre to shoulder). armhole: points between sh and pit when there are no sleeves."""
     neckF = curve((0, -nf), (nw * .62, -nf * .74), (nw * .97, -nf * .2), (nw, 0)) if nf < .2 else [(0, -nf), (nw * .55, -nf * .5), (nw, 0)]
+    neckF = neck or neckF
     neckB = curve((0, -nb), (nw * .6, -nb * .8), (nw, 0))
     side = [pit] + ([waist] if waist else []) + [hem]
     side = curve(*side) if waist else side
