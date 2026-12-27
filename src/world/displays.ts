@@ -109,7 +109,7 @@ export class Displays {
   refill(id: string) {
     const h = this.holders.get(id)!, stock = this.game.s.stock[id];
     h.slots.forEach((s, i) => { s.item = stock[i] ?? null; });
-    this.piles.get(id)!.rebuild(stock, new Set(this.game.s.read), this.game.s.day * 97 + this.game.s.seed + id.charCodeAt(3));
+    this.piles.get(id)!.rebuild(stock, new Set(this.game.s.read), new Set(this.game.s.loose), this.game.s.day * 97 + this.game.s.seed + id.charCodeAt(3));
     this.dirty = true;
   }
 
@@ -209,7 +209,7 @@ export class Displays {
   flip(dir: number) {
     const b = this.browse;
     if (!b) return false;
-    const d = dir * (b.h.c.kind === 'rack' ? b.side : 1);
+    const d = dir * b.side;
     for (let i = b.focus + d; i >= 0 && i < b.h.slots.length; i += d) {
       if (!b.h.slots[i].item) continue;
       this.dropHi();
@@ -221,6 +221,17 @@ export class Displays {
       return true;
     }
     return false;
+  }
+  /** Bins are two rows of four: move to the row nearer the top or bottom of the screen. */
+  row(dir: number) {
+    const b = this.browse, p = this.pile;
+    if (!b || !p) return false;
+    const want = dir * b.side > 0 ? 1 : 0, col = b.focus % 4;
+    if (Math.floor(b.focus / 4) === want) return false;
+    const best = [0, 1, 2, 3].filter((c) => p.spots[want * 4 + c]?.state !== 'gone').sort((x, y) => Math.abs(x - col) - Math.abs(y - col))[0];
+    if (best === undefined) return false;
+    b.focus = p.focus = want * 4 + best;
+    return true;
   }
   /** After a piece leaves, move to its nearest neighbour. False when the rack is empty. */
   refocus() {

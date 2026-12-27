@@ -3,7 +3,7 @@ import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
 import { CONDITION, FLAW_TEXT, RARITY, rarityOf, TAG_HEX, type Item } from '../data/item';
 import { brandName, comps, FEE, payout, type Listing, type MarketEvent, type Offer } from '../sim/market';
-import type { Game } from '../sim/state';
+import type { Game, Owned } from '../sim/state';
 import { saleColor } from '../sim/stock';
 
 export const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -11,6 +11,10 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = docum
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l1.2 12.5H3.8z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg>';
 const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.4h3"/></svg>';
+
+const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants' };
+/** What a piece obviously is before anyone reads the label. */
+const kindOf = (i: Item) => { const m = DESIGN[i.design].model; return KIND[m] ?? cap(m); };
 
 export type Act = (name: string, data: DOMStringMap, el: HTMLElement) => void;
 type Tab = 'closet' | 'listings' | 'market' | 'me';
@@ -22,6 +26,10 @@ export class UI {
   private listing: string | null = null;
   private countering: string | null = null;
   private confirmReset = false;
+  /** half-typed counter, so an offer arriving elsewhere cannot wipe it */
+  private typed: string | null = null;
+  /** which dialog is open, for refreshing it when money comes in */
+  modal: 'checkout' | 'bag' | null = null;
   thumbs = new Map<string, string>();
   thumb: (i: Item) => string = () => '';
   muted = false;
@@ -37,31 +45,47 @@ export class UI {
       <div id="dot" hidden></div><button id="prompt" data-act="use" hidden></button><div id="hint" hidden></div>
       <div id="stick" hidden><i></i></div>
       <div id="marks" hidden></div><div id="seen" hidden></div><div id="flip" hidden></div><div id="slot"></div><div id="toasts" role="status"></div>`;
+    // A tap must start and end on the same button. Without this, the click a browser sends
+    // after a tap on the store lands on whatever dialog just opened under the finger.
+    let down: Element | null = null, last = { t: -1e4, x: 0, y: 0 };
+    addEventListener('pointerdown', (e) => { down = (e.target as Element).closest?.('[data-act]') ?? null; }, true);
     this.root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
-      if (b && !(b as HTMLButtonElement).disabled) act(b.dataset.act!, b.dataset, b);
+      if (!b || (b as HTMLButtonElement).disabled) return;
+      const name = b.dataset.act!, flick = name === 'prev' || name === 'next';
+      if (e.detail > 0) { // 0 means the keyboard pressed it
+        if (b !== down) return;
+        // the second half of a double click belongs to the button that is already gone
+        if (!flick && e.timeStamp - last.t < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) return;
+      }
+      if (!flick) last = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      act(name, b.dataset, b);
     });
     this.root.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement;
       if (t.id === 'ask' || t.id === 'askr') this.syncAsk(+t.value, t.id);
+      if (t.id === 'ctr') this.typed = t.value;
     });
+    // whole dollars only: show what it will really list at
+    this.root.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.id === 'ask') this.syncAsk(+t.value); });
     this.root.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.target as HTMLElement).id === 'ctr') $('[data-act=sendcounter]')?.click();
     });
   }
   bind(g: Game) { this.g = g; this.listing = this.countering = null; }
   private slot(html: string) { $('#slot').outerHTML = `<div id="slot" style="pointer-events:none;position:absolute;inset:0"><div style="pointer-events:auto;display:contents">${html}</div></div>`; }
-  clear() { this.slot(''); }
+  clear() { this.slot(''); this.modal = null; this.confirmReset = false; }
 
-  hud(show: boolean) {
+  hud(show: boolean, quiet = false) {
     const s = this.g.s, h = $('#hud');
     h.hidden = !show;
+    h.classList.toggle('quiet', quiet);
     if (!show) return;
     $('.wallet b', h).textContent = usd(s.cash);
     $('.wallet span', h).textContent = `Day ${s.day}`;
     const c = saleColor(s.day);
     $('.sale i', h).style.background = TAG_HEX[c];
-    $('.sale span', h).textContent = `${cap(c)} tags half off`;
+    $('.sale span', h).textContent = innerWidth > 760 ? `${cap(c)} tags half off` : innerWidth > 420 ? `${cap(c)} ½ off` : '½ off';
     $('[data-act=bag] span', h).textContent = `${s.bag.length}/${s.capacity}`;
     const n = s.listings.reduce((t, l) => t + l.offers.length, 0);
     const b = $('[data-act=phone]', h);
@@ -147,7 +171,7 @@ export class UI {
     const d = DESIGN[it.design], now = this.g.price(it), half = now < it.price;
     const col = d.colors[it.color].name;
     const c = comps(it, this.g.s.trends);
-    const kind = d.model === 'tank' ? 'Tank top' : { babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants' }[d.model as string] ?? cap(d.model);
+    const kind = kindOf(it);
     const lo = Math.min(...c.sold, now), hi = Math.max(...c.sold, now), at = (v: number) => ((v - lo) / (hi - lo || 1)) * 100;
     const rar = rarityOf(d), rv = RARITY[rar], gain = Math.round(payout(c.mid) - (o.own ?? now));
     const body = o.read
@@ -167,15 +191,19 @@ export class UI {
   }
 
   // ---------- phone ----------
+  private scrolled = new Map<string, number>();
   phone() {
     const s = this.g.s, n = s.listings.reduce((t, l) => t + l.offers.length, 0);
     const tabs: [Tab, string, number][] = [['closet', 'Closet', 0], ['listings', 'Selling', n], ['market', 'Trends', 0], ['me', 'Me', 0]];
-    const keep = $('#phone main')?.scrollTop ?? 0, same = $('#phone')?.dataset.v === this.tab + this.listing;
+    const view = this.tab + this.listing, same = $('#phone')?.dataset.v === view;
     this.slot(`<div id="phone" data-v="${this.tab + this.listing}" role="dialog" aria-label="Phone"><div class="screen">
       <header><h1>flipt</h1><span>${usd(s.cash)}</span><button data-act="closephone" aria-label="Close phone">✕</button></header>
       <main>${this.listing ? this.sellForm() : { closet: () => this.closet(), listings: () => this.listings(), market: () => this.market(), me: () => this.me() }[this.tab]()}</main>
       <nav>${tabs.map(([k, l, c]) => `<button data-act="tab" data-tab="${k}" class="${k === this.tab ? 'on' : ''}">${l}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</nav></div></div>`);
-    if (same) { $('#phone main').scrollTop = keep; $('#phone').style.animation = 'none'; }
+    const main = $('#phone main');
+    main.scrollTop = this.scrolled.get(view) ?? 0;
+    main.addEventListener('scroll', () => this.scrolled.set(view, main.scrollTop), { passive: true });
+    if (same) $('#phone').style.animation = 'none';
   }
   private pic(i: Item) {
     let t = this.thumbs.get(i.uid);
@@ -190,25 +218,31 @@ export class UI {
   private ask = 0;
   startListing(uid: string | null) {
     this.listing = uid;
-    const o = this.g.s.closet.find((x) => x.item.uid === uid);
-    if (o) this.ask = comps(o.item, this.g.s.trends).mid;
+    const o = this.priced;
+    if (o) this.ask = 'offers' in o ? o.price : comps(o.item, this.g.s.trends).mid;
     this.phone();
+    this.afterRender();
+  }
+  /** the piece on the price screen: still in the closet, or a live listing being edited */
+  private get priced(): Owned | Listing | undefined {
+    return this.g.s.closet.find((x) => x.item.uid === this.listing) ?? this.g.s.listings.find((x) => x.item.uid === this.listing);
   }
   private sellForm() {
-    const o = this.g.s.closet.find((x) => x.item.uid === this.listing);
-    if (!o) return '';
+    const o = this.priced;
+    if (!o) { this.listing = null; return this.tab === 'listings' ? this.listings() : this.closet(); }
+    const live = 'offers' in o;
     const c = comps(o.item, this.g.s.trends);
     return `<img class="shot" alt="" src="${this.pic(o.item)}"><h2>${brandName(o.item)} ${DESIGN[o.item.design].name}</h2>
       <p>Similar pieces sold for ${usd(c.low)} to ${usd(c.high)}. Price low to sell tonight, high if you can wait.</p>
-      <div class="money">$<input id="ask" inputmode="numeric" type="number" min="1" value="${this.ask}" aria-label="Your price"></div>
+      <div class="money">$<input id="ask" inputmode="numeric" type="number" min="1" max="99999" value="${this.ask}" aria-label="Your price"></div>
       <input id="askr" type="range" min="1" max="${Math.max(5, Math.round(c.mid * 2))}" value="${this.ask}" aria-label="Your price">
       <div class="split"><span>App fee (${FEE * 100}%)</span><b id="fee"></b></div><div class="split"><span>Paid</span><b>${usd(o.paid)}</b></div><div class="split"><span>Profit if it sells</span><b id="prof"></b></div>
-      <div class="acts2" style="margin-top:10px"><button class="go" data-act="post">List it</button><button class="plain" data-act="cancelsell">Cancel</button></div>`;
+      <div class="acts2 dock"><button class="go" data-act="${live ? 'reprice' : 'post'}">${live ? 'Save price' : 'List it'}</button><button class="plain" data-act="cancelsell">${live ? 'Back' : 'Cancel'}</button></div>${live ? `<button class="plain" style="width:100%;margin-top:8px" data-act="unlist" data-id="${o.item.uid}">Take it down</button>` : ''}`;
   }
   afterRender() { if (this.listing) this.syncAsk(this.ask); }
   private syncAsk(v: number, from = '') {
-    this.ask = Math.max(0, Math.round(v || 0));
-    const o = this.g.s.closet.find((x) => x.item.uid === this.listing);
+    this.ask = Math.min(99999, Math.max(0, Math.round(v || 0)));
+    const o = this.priced;
     if (!o || !$('#fee')) return;
     if (from !== 'ask') $<HTMLInputElement>('#ask').value = String(this.ask);
     if (from !== 'askr') $<HTMLInputElement>('#askr').value = String(this.ask);
@@ -225,16 +259,16 @@ export class UI {
     const age = (l: Listing) => { const d = this.g.s.day - l.day; return d ? `${d} day${d > 1 ? 's' : ''}` : 'today'; };
     return `<h2>Your listings</h2>${[...L].sort((a, b) => b.offers.length - a.offers.length).map((l) => `<div class="it"><button class="pic" data-act="own" data-id="${l.item.uid}" aria-label="Look at it"><img alt="" src="${this.pic(l.item)}"></button>
       <div><b>${brandName(l.item)} ${DESIGN[l.item.design].name}</b><small>${l.views} views, ${l.likes} likes. Listed ${age(l)}</small><small>Paid ${usd(l.paid)}</small></div>
-      <div><div class="amt">${usd(l.price)}</div><button class="plain" style="padding:0 10px;font-size:13px;margin-top:4px" data-act="unlist" data-id="${l.item.uid}">Edit</button></div></div>
+      <div><div class="amt">${usd(l.price)}</div><button class="plain" style="padding:0 10px;font-size:13px;margin-top:4px" data-act="edit" data-id="${l.item.uid}">Edit</button></div></div>
       ${l.offers.map((o) => this.offer(l, o)).join('')}`).join('')}`;
   }
   private offer(l: Listing, o: Offer) {
     const ids = `data-id="${l.item.uid}" data-offer="${o.id}"`;
     return `<div class="offer"><strong>@${o.buyer}</strong>${o.msg}${this.countering === o.id
-      ? `<div><label class="money">$<input id="ctr" type="number" inputmode="numeric" value="${Math.round((o.amount + l.price) / 2)}" aria-label="Your counter"></label><button class="go" style="flex:none" data-act="sendcounter" ${ids}>Send</button></div>`
+      ? `<div><label class="money">$<input id="ctr" type="number" inputmode="numeric" value="${this.typed ?? Math.round((o.amount + l.price) / 2)}" aria-label="Your counter"></label><button class="go" style="flex:none" data-act="sendcounter" ${ids}>Send</button><button class="plain" data-act="uncounter" aria-label="Cancel counter">✕</button></div>`
       : `<div><button class="go" data-act="accept" ${ids}>Take ${usd(o.amount)}</button><button class="alt" data-act="counter" ${ids} ${o.final ? 'disabled' : ''}>Counter</button><button class="plain" data-act="decline" ${ids}>No</button></div>`}</div>`;
   }
-  counter(id: string | null) { this.countering = id; this.phone(); $<HTMLInputElement>('#ctr')?.select(); }
+  counter(id: string | null) { this.countering = id; this.typed = null; this.phone(); $<HTMLInputElement>('#ctr')?.select(); }
   get counterValue() { return Math.round(+$<HTMLInputElement>('#ctr').value || 0); }
 
   private market() {
@@ -256,14 +290,15 @@ export class UI {
   setTab(t: Tab) { this.tab = t; this.listing = this.countering = null; this.confirmReset = false; this.phone(); }
 
   // ---------- receipts ----------
-  checkout() {
+  checkout(register = true) {
+    this.modal = register ? 'checkout' : 'bag';
     const s = this.g.s, total = this.g.total, short = total > s.cash, up = this.g.nextBag;
-    const lines = s.bag.map(({ item: i }) => { const n = this.g.price(i); const known = s.read.includes(i.uid); return `<div class="line"><div>${known ? `${brandName(i)} ${DESIGN[i.design].name}` : `${cap(i.tag)} tag, size ${i.size}`}<small>${n < i.price ? `was ${usd(i.price)}` : i.cond}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
+    const lines = s.bag.map(({ item: i }) => { const col = DESIGN[i.design].colors[i.color].name; const n = this.g.price(i); const known = s.read.includes(i.uid); return `<div class="line"><img alt="" src="${this.pic(i)}"><div>${known ? `${brandName(i)} ${DESIGN[i.design].name}` : `${kindOf(i)}${col === 'Stock' ? '' : `, ${col.toLowerCase()}`}`}<small>${n < i.price ? `was ${usd(i.price)}` : `${cap(i.tag)} tag`}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
     this.slot(`<div class="veil"><div class="receipt"><h2>Second Chances</h2><p>${s.bag.length ? 'All sales final. No refunds, no exceptions.' : 'Nothing in your bag yet. Take your time.'}</p>
       ${s.bag.length ? `<div class="lines">${lines}</div><div class="total"><span>Total</span><span class="${short ? 'down' : ''}">${usd(total)}</span></div>` : ''}
       ${short ? `<p class="down">You have ${usd(s.cash)}. Something has to go back.</p>` : ''}
-      <div class="acts2">${s.bag.length ? `<button class="go" data-act="pay" ${short ? 'disabled' : ''}>Pay ${usd(total)}</button>` : ''}<button class="plain" data-act="closemodal">Keep looking</button></div>
-      ${up ? `<div class="offerbag"><span><b>${up.name}</b>Carry ${up.capacity} pieces instead of ${s.capacity}</span><button class="alt" data-act="upgrade" ${s.cash < up.price ? 'disabled' : ''}>${usd(up.price)}</button></div>` : ''}</div></div>`);
+      <div class="acts2">${s.bag.length ? (register ? `<button class="go" data-act="pay" ${short ? 'disabled' : ''}>Pay ${usd(total)}</button>` : '<button class="go" disabled>Pay at the checkout</button>') : ''}<button class="plain" data-act="closemodal">Keep looking</button></div>
+      ${up && register ? `<div class="offerbag"><span><b>${up.name}</b>Carry ${up.capacity} pieces instead of ${s.capacity}</span><button class="alt" data-act="upgrade" ${s.cash < up.price ? 'disabled' : ''}>${usd(up.price)}</button></div>` : ''}</div></div>`);
   }
   leave() {
     const n = this.g.s.bag.length;
@@ -280,9 +315,17 @@ export class UI {
   }
 
   title(day: number | null, touch: boolean) {
-    this.slot(`<div id="title"><h1>Grail<br>Hunt</h1><p>Forty dollars, one thrift store, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
+    this.slot(`<div id="title"><h1>Grail <br>Hunt</h1><p>Forty dollars, one thrift store, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
       <div id="load"><i></i></div><div class="acts2" id="start" hidden><button class="go" data-act="start">${day ? `Continue, day ${day}` : 'Start thrifting'}</button>${day ? '<button class="plain" data-act="fresh">New game</button>' : ''}</div>
       <p class="keys">${touch ? 'Drag on the left to walk and on the right to look. Tap to dig in.' : 'WASD to walk, mouse to look, E to dig in, P for your phone.'}</p></div>`);
+  }
+  /** New game wipes a save, so it takes two presses. */
+  confirmFresh() {
+    const b = $('[data-act=fresh]');
+    if (!b || b.dataset.sure) return true;
+    b.dataset.sure = '1';
+    b.textContent = 'Erase this save and restart?';
+    return false;
   }
   progress(k: number) { const i = $('#load i'); if (i) i.style.width = `${Math.round(k * 100)}%`; }
   ready() { const l = $('#load'); if (l) l.hidden = true; const s = $('#start'); if (s) s.hidden = false; }

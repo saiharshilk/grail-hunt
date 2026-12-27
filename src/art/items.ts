@@ -171,7 +171,9 @@ export class ItemFactory {
     const top = isGarment(m) && !isBottom(m);
     const label = top ? hit(0, m === 'tank' || m === 'dress' ? -0.085 : -0.05, 0, -1) : undefined;
     const tx = isGarment(m) ? (top ? -0.13 : -0.1) : box.min.x + size.x * 0.3, ty = isGarment(m) ? (top ? -0.09 : -0.045) : box.min.y + size.y * 0.62;
+    // the tag hangs in front of the lowest fold behind it, not through it
     const tag = hit(tx, ty, 2, -1) ?? new THREE.Vector3(tx, ty, box.max.z);
+    for (const dx of [-0.026, 0, 0.026]) for (let d = 0; d <= 0.1; d += 0.02) tag.z = Math.max(tag.z, hit(tx + dx, ty - d, 2, -1)?.z ?? -9);
     return { ...s, hung: s.low, box, label, tag };
   }
   static readonly steps = MODELS.length + 1;

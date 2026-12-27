@@ -104,6 +104,14 @@ export class Person {
   }
   private rng = new Rng(Math.floor(Math.random() * 1e9));
 
+  /** The player is going through a rack right here: step out of shot and wander off. */
+  giveWay(cam: THREE.Vector3, busy: boolean) {
+    const p = this.group.position, near = Math.hypot(p.x - cam.x, p.z - cam.z);
+    if (busy && near < 1.9) {
+      if (this.group.visible) { this.browsing = false; this.wait = 0; this.path = []; }
+      this.group.visible = false;
+    } else if (!this.group.visible && near > 2.6) this.group.visible = true;
+  }
   update(dt: number, player: THREE.Vector3, wander: boolean) {
     this.t += dt;
     const g = this.group;

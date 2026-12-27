@@ -110,7 +110,7 @@ export class Pile {
   }
 
   /** Fresh heap for the day. Pieces already checked sit on top. */
-  rebuild(items: (Item | null)[], read: Set<string>, seed: number) {
+  rebuild(items: (Item | null)[], read: Set<string>, loose: Set<string>, seed: number) {
     for (const s of this.spots) if (s.mesh) this.f.dispose(s.mesh);
     this.group.clear();
     this.tweens = [];
@@ -128,6 +128,11 @@ export class Pile {
       const s: Spot = { item: null, mesh: null, pos: new THREE.Vector3(x, 0, z), covers: [], pulls, done: 0, state: 'gone' };
       const it = items[i] ?? null;
       if (it) this.fill(s, it, r, read.has(it.uid));
+      // already pulled out before a reload: leave it lying there with its tag showing
+      if (it && s.state === 'hidden' && loose.has(it.uid)) {
+        s.state = 'up';
+        s.mesh!.position.y = 0.86;
+      }
       if (s.state === 'hidden') for (let k = 0; k < pulls; k++) s.covers.push(this.junk(r, x + r.gauss() * 0.05, 0.615 + k * 0.05 + r.next() * 0.012, z + r.gauss() * 0.04));
       return s;
     });

@@ -1,14 +1,16 @@
 // Plays a full loop in a real browser: rack, label, comps, bag, pay, list, sleep, sell, reload.
-// Needs the dev server on :5173.  node tests/game.e2e.cjs
+// node tests/game.e2e.cjs
 const { chromium } = require('playwright');
 const assert = require('node:assert');
+const serve = require('../dev/serve.cjs');
 (async () => {
+  const site = await serve();
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 640, height: 400 } });
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await p.goto('http://localhost:5173/');
+  await p.goto(site.url + '/');
   const go = async () => {
     await p.waitForSelector('#start:not([hidden]) [data-act=start]', { timeout: 60000 });
     await p.click('[data-act=start]');
@@ -69,7 +71,7 @@ const assert = require('node:assert');
 
   // the bag view cannot take money, the register can
   await p.keyboard.press('b');
-  assert(await p.isDisabled('[data-act=pay]'), 'paid without a register');
+  assert(await p.isDisabled('.receipt .go'), 'paid without a register');
   await p.click('[data-act=unbag]');
   assert.equal(await state(() => G.game.s.bag.length), 1);
   await p.click('[data-act=closemodal]');
@@ -109,6 +111,26 @@ const assert = require('node:assert');
   await p.click('[data-act=sendcounter]');
   assert.equal(await state(() => G.game.s.stats.sold), 2);
 
+  // a double click on Take sells one piece, not that one and whatever slides up under the cursor
+  await p.evaluate(() => {
+    const s = G.game.s;
+    for (let k = 0; k < 3; k++) { const i = s.stock.rack4.findIndex(Boolean), item = s.stock.rack4[i]; s.stock.rack4[i] = null; s.listings.push({ item, paid: 5, price: 50, day: s.day, views: 0, likes: 0, offers: [{ id: 'd' + k, buyer: 'tester', amount: 30, max: 45, msg: 'hi', day: s.day }] }); }
+    G.act('tab', { tab: 'listings' });
+  });
+  await p.waitForTimeout(400);
+  await p.dblclick('[data-act=accept]');
+  assert.equal(await state(() => G.game.s.stats.sold), 3, 'double click sold more than one');
+  await p.waitForTimeout(400);
+  await p.dblclick('[data-act=decline]');
+  assert.equal(await state(() => G.game.s.listings.length), 2, 'double click took a listing down');
+
+  // backing out of a counter leaves the offer alone
+  await p.waitForTimeout(400);
+  await p.click('[data-act=counter]');
+  await p.waitForTimeout(400);
+  await p.click('[data-act=uncounter]');
+  assert(await p.isVisible('[data-act=accept]'));
+
   // progress survives a reload
   const want = await state(() => [G.game.s.day, G.game.s.cash]);
   await p.reload();
@@ -116,5 +138,7 @@ const assert = require('node:assert');
   assert.deepEqual(await state(() => [G.game.s.day, G.game.s.cash]), want);
   assert.deepEqual(errors, []);
   await b.close();
+  await site.close();
   console.log('full loop ok');
+  process.exit(0);
 })().catch((e) => { console.error('FAILED', e.message); process.exit(1); });

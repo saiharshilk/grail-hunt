@@ -13,7 +13,10 @@ export const BLOCKS: Block[] = (() => {
     ...LAYOUT.racks.map((r) => b(r.x, r.z, r.len, 0.5)),
     ...LAYOUT.bins.map((x) => b(x.x, x.z, x.w, x.d)),
     ...LAYOUT.shelves.map(turned),
-    turned(LAYOUT.case),
+    // flush with the wall: the gap behind it is too narrow to stand in
+    b((LAYOUT.case.x - LAYOUT.case.d / 2 + LAYOUT.room.w / 2) / 2, LAYOUT.case.z, LAYOUT.room.w / 2 - LAYOUT.case.x + LAYOUT.case.d / 2, LAYOUT.case.w),
+    // staff side of the counter
+    b(-7.85, 6.4, 4.3, 2.2), b(-9.5, 4.9, 1, 0.9),
     b(LAYOUT.counter.x, LAYOUT.counter.z, LAYOUT.counter.w + 0.1, LAYOUT.counter.d + 0.1),
     b(-9.75, -1.6, 0.5, 2.7), b(-9.75, 1.4, 0.5, 2.7),
     b(-9.1, -5.9, 1.75, 2.8),
@@ -73,9 +76,13 @@ export class Player {
     const e = 1 - Math.exp(-12 * dt);
     this.vel.x += (tx - this.vel.x) * e;
     this.vel.z += (tz - this.vel.z) * e;
-    this.pos.x += this.vel.x * dt;
-    this.pos.z += this.vel.z * dt;
-    collide(this.pos);
+    // small steps, so a slow frame cannot carry you through a wall
+    const n = Math.ceil((Math.hypot(this.vel.x, this.vel.z) * dt) / 0.06) || 1;
+    for (let i = 0; i < n; i++) {
+      this.pos.x += (this.vel.x * dt) / n;
+      this.pos.z += (this.vel.z * dt) / n;
+      collide(this.pos);
+    }
     const v = Math.hypot(this.vel.x, this.vel.z), was = this.stride;
     this.stride += v * dt * 1.35;
     if (Math.floor(was) !== Math.floor(this.stride) && v > 0.6) this.onStep();

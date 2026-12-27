@@ -129,31 +129,40 @@ export class Stage {
   }
   drag(dx: number, dy: number) {
     if (this.scanning) return;
-    this.held = true;
+    const now = performance.now(), gap = Math.max(8, now - this.dragAt) / 1000;
+    this.dragAt = now;
+    this.held = this.dragging = true;
     this.yaw += dx * 0.009;
-    this.vy = dx * 0.5;
+    this.vy = Math.max(-5, Math.min(5, (dx * 0.009) / gap));
     this.pitch = Math.max(-0.7, Math.min(0.9, this.pitch + dy * 0.005));
   }
+  /** Let go: a flick keeps turning a little, a slow drag stops where you left it. */
+  release() {
+    this.dragging = false;
+    if (performance.now() - this.dragAt > 70) this.vy = 0;
+  }
+  private dragging = false;
+  private dragAt = 0;
   turn() {
     this.held = false;
     this.home += Math.PI;
   }
   wheel(d: number) { this.zoomTo = Math.max(0.75, Math.min(3.2, this.zoomTo * Math.exp(-d * 0.0012))); }
 
-  render(dt: number, r: THREE.WebGLRenderer, w: number, h: number, panel: number) {
+  /** `side` and `below` are the pixels the info card covers, `top` those under the HUD. */
+  render(dt: number, r: THREE.WebGLRenderer, w: number, h: number, side: number, below: number, top: number) {
     this.t += dt;
     this.step(dt);
     if (this.held) {
-      this.vy *= Math.exp(-3 * dt);
-      this.yaw += this.vy * dt * 0.6;
+      if (!this.dragging) this.yaw += this.vy * dt;
+      this.vy *= Math.exp(-6 * dt);
     } else this.yaw += (this.home - this.yaw) * (1 - Math.exp(-6 * dt));
     this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-9 * dt));
     this.pivot.rotation.set(this.pitch, this.yaw + Math.sin(this.t * 0.9) * 0.02, Math.sin(this.t * 1.3) * 0.006);
     // keep the piece centred in whatever the info card leaves free
-    const tall = w < h;
-    const fw = tall ? w : w - panel, fh = tall ? h - panel : h;
+    const fw = w - side, fh = h - below - top;
     this.cam.aspect = w / h;
-    this.cam.setViewOffset(w, h, tall ? 0 : panel / 2, tall ? panel / 2 : 0, w, h);
+    this.cam.setViewOffset(w, h, side / 2, (below - top) / 2, w, h);
     const need = Math.max(this.size / (fh / h), (this.size * 1.12) / ((fw / h))) * 1.12;
     this.cam.position.set(0, 0, need / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / this.zoom);
     this.cam.updateProjectionMatrix();

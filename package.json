@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "node tests/game.e2e.cjs",
+    "test:e2e": "node tests/game.e2e.cjs && node tests/touch.e2e.cjs",
     "models": "python tools/blender/garments.py && python tools/blender/props.py && python tools/blender/store.py --size 2048 --samples 64 && node tools/pack.mjs"
   },
   "dependencies": {

@@ -55,7 +55,6 @@ let target: Target | null = null;
 /** where the piece being looked at came from */
 let look: { item: Item; from: 'browse' | 'shelf' | 'phone'; id?: string; slot?: number; scanning?: boolean } | null = null;
 let ready = false;
-let atCounter = false;
 
 const ui = new UI(game, act);
 ui.title(saved ? game.s.day : null, touch);
@@ -65,7 +64,7 @@ const save = () => game.save();
 // ---------- modes ----------
 function setMode(m: Mode) {
   mode = m;
-  ui.hud(m !== 'title');
+  ui.hud(m !== 'title', m === 'look');
   ui.dot(m === 'roam' && !touch);
   if (m !== 'roam') {
     target = null;
@@ -77,12 +76,19 @@ function setMode(m: Mode) {
   }
   if (m !== 'browse') ui.flip(null, '', null, false);
   if (m === 'roam') ui.clear();
+  hint();
 }
 function roam(lock = true) {
   setMode('roam');
   if (lock) grabMouse();
 }
 let lockFails = 0;
+/** first-run advice, shown until something has been opened */
+let tip: string | null = null;
+function hint() {
+  const lost = !touch && !player.locked && lockFails <= 2;
+  ui.hint(mode !== 'roam' ? null : lost ? 'Click to look around' : tip);
+}
 function grabMouse(asked = false) {
   if (touch || document.pointerLockElement || (lockFails > 2 && !asked)) return;
   try {
@@ -93,7 +99,7 @@ function grabMouse(asked = false) {
 document.addEventListener('pointerlockchange', () => {
   player.locked = document.pointerLockElement === canvas;
   if (player.locked) lockFails = 0;
-  ui.hint(!player.locked && mode === 'roam' ? 'Click to look around' : null);
+  hint();
 });
 
 const signOf = (id: string) => LAYOUT.racks.find((r) => r.id === id)?.sign ?? LAYOUT.bins.find((b) => b.id === id)?.sign ?? '';
@@ -122,7 +128,9 @@ function dig(i = shelves.browse!.focus) {
   b.focus = pile.focus = i;
   const st = pile.spots[i].state;
   if (st === 'hidden') {
-    sfx.play(pile.pull(i, b.side) ? 'tag' : 'grab');
+    const out = pile.pull(i, b.side), it = b.h.slots[i].item;
+    sfx.play(out ? 'tag' : 'grab');
+    if (out && it) { game.s.loose.push(it.uid); save(); }
     drawFlip();
   } else if (shelves.focused) openLook(shelves.focused, 'browse', b.h.c.id, i);
 }
@@ -233,8 +241,9 @@ function announce(events: MarketEvent[]) {
   }
   if (events.length) {
     save();
-    if (mode !== 'title') ui.hud(true);
+    if (mode !== 'title') ui.hud(true, mode === 'look');
     if (mode === 'phone' && !(document.activeElement instanceof HTMLInputElement)) { ui.phone(); ui.afterRender(); }
+    if (mode === 'modal' && ui.modal) ui.checkout(ui.modal === 'checkout');
   }
 }
 function restock() {
@@ -251,6 +260,7 @@ function use() {
   const t = target;
   if (t.kind === 'rack' || t.kind === 'bin') {
     if (!shelves.open(t.id, player.pos)) return void sfx.play('no');
+    tip = null;
     sfx.play('open');
     setMode('browse');
     drawFlip();
@@ -259,7 +269,6 @@ function use() {
     if (it) openLook(it, 'shelf', t.id, t.slot);
   } else if (t.kind === 'counter') {
     setMode('modal');
-    atCounter = true;
     ui.checkout();
     sfx.play('tap');
   } else {
@@ -275,14 +284,14 @@ function act(name: string, d: DOMStringMap) {
   switch (name) {
     case 'start':
     case 'fresh':
-      if (!ready) return;
+      if (!ready || (name === 'fresh' && !ui.confirmFresh())) return;
       sfx.start();
       sfx.play('door');
       if (name === 'fresh') newGame();
       player.reset();
       roam();
-      ui.hint(touch ? null : 'Walk up to a rack and press E');
-      setTimeout(() => mode === 'roam' && ui.hint(null), 6000);
+      if (!game.s.read.length && !game.s.stats.bought) tip = touch ? 'Walk up to a blue bin or a rack and tap it' : 'Walk up to a blue bin or a rack and press E';
+      hint();
       break;
     case 'use': use(); break;
     case 'prev': flip(-1); break;
@@ -296,7 +305,7 @@ function act(name: string, d: DOMStringMap) {
     case 'phone': if (mode === 'phone') roam(); else if (mode === 'roam' || mode === 'browse') { sfx.play('tap'); openPhone(); } break;
     case 'closephone': roam(); break;
     case 'tab': sfx.play('tap'); ui.setTab(d.tab as never); break;
-    case 'sellform': sfx.play('tap'); ui.startListing(d.id!); ui.afterRender(); break;
+    case 'sellform': sfx.play('tap'); ui.startListing(d.id!); break;
     case 'cancelsell': ui.startListing(null); break;
     case 'post': {
       const p = ui.posting;
@@ -307,14 +316,25 @@ function act(name: string, d: DOMStringMap) {
       save();
       break;
     }
-    case 'unlist': game.unlist(d.id!); ui.setTab('closet'); ui.startListing(d.id!); ui.afterRender(); save(); break;
+    case 'edit': sfx.play('tap'); ui.startListing(d.id!); break;
+    case 'reprice': {
+      const p = ui.posting;
+      if (p.price < 1) { sfx.play('no'); ui.toast('Set a price of at least $1.', 'bad'); break; }
+      game.reprice(p.uid, p.price);
+      sfx.play('tag');
+      ui.setTab('listings');
+      save();
+      break;
+    }
+    case 'unlist': game.unlist(d.id!); sfx.play('back'); ui.setTab('closet'); save(); break;
     case 'own': { const it = [...game.s.closet, ...game.s.listings].find((o) => o.item.uid === d.id)?.item; if (it) openLook(it, 'phone'); break; }
     case 'accept': { const l = L(), o = O(); if (l && o) { const got = game.accept(l, o); sfx.play('cash'); ui.toast(`Sold for ${usd(o.amount)}. ${usd(got)} after fees.`, 'good'); done(); } break; }
     case 'decline': { const l = L(), o = O(); if (l && o) { game.decline(l, o); sfx.play('tap'); done(); } break; }
     case 'counter': ui.counter(d.offer!); break;
+    case 'uncounter': ui.counter(null); break;
     case 'sendcounter': {
       const l = L(), o = O();
-      if (!l || !o) break;
+      if (!l || !o) { ui.toast('Too late, that one is gone.', 'bad'); ui.counter(null); break; }
       const ask = ui.counterValue;
       if (ask <= o.amount) { sfx.play('no'); ui.toast('That is not more than they offered.', 'bad'); break; }
       const res = game.counter(l, o, ask);
@@ -326,7 +346,7 @@ function act(name: string, d: DOMStringMap) {
     }
     case 'mute': ui.muted = !ui.muted; sfx.mute(ui.muted); ui.phone(); break;
     case 'reset': if (ui.askReset()) { newGame(); player.reset(); roam(); } break;
-    case 'unbag': putBack(d.id!); if (atCounter) ui.checkout(); else bagView(); break;
+    case 'unbag': putBack(d.id!); ui.checkout(ui.modal === 'checkout'); break;
     case 'pay': {
       const n = game.s.bag.length, total = game.total;
       if (!game.checkout()) { sfx.play('no'); break; }
@@ -353,12 +373,8 @@ function act(name: string, d: DOMStringMap) {
   function done() { save(); ui.hud(true); ui.phone(); }
 }
 function bagView() {
-  atCounter = false;
-  ui.checkout();
   // you can look through the bag anywhere, but only the register takes money
-  const pay = document.querySelector<HTMLButtonElement>('[data-act=pay]');
-  if (pay) { pay.disabled = true; pay.textContent = 'Pay at the checkout'; }
-  document.querySelector('.offerbag')?.remove();
+  ui.checkout(false);
 }
 function putBack(uid: string) {
   const b = game.putBack(uid);
@@ -396,15 +412,17 @@ addEventListener('keydown', (e) => {
     else if (k === 'KeyD' || k === 'ArrowRight') flip(1);
     else if (k === 'KeyE' || k === 'Enter' || k === 'Space') act('look', {});
     else if (k === 'KeyF') grabItem();
+    else if (shelves.pile && ['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown'].includes(k)) { if (shelves.row(k === 'KeyS' || k === 'ArrowDown' ? 1 : -1)) { sfx.play('slide'); drawFlip(); } }
     else if (quit || k === 'KeyS' || k === 'ArrowDown') closeBrowse();
+    else if (k === 'KeyB') act('bag', {});
     else if (k === 'KeyP' || k === 'Tab') act('phone', {});
   } else if (mode === 'look') {
     if (quit) act('unlook', {});
     else if (k === 'KeyR' || (k === 'KeyE' && look?.from !== 'phone')) readLabel();
     else if (k === 'KeyF' && look?.from !== 'phone') grabItem();
     else if (k === 'Space') stage.turn();
-    else if (k === 'ArrowLeft' || k === 'KeyA') stage.drag(-26, 0);
-    else if (k === 'ArrowRight' || k === 'KeyD') stage.drag(26, 0);
+    else if (k === 'ArrowLeft' || k === 'KeyA') { stage.drag(-26, 0); stage.release(); }
+    else if (k === 'ArrowRight' || k === 'KeyD') { stage.drag(26, 0); stage.release(); }
   } else if (mode === 'phone' && (quit || k === 'KeyP' || k === 'Tab')) roam();
   else if (mode === 'modal' && quit && document.querySelector('[data-act=closemodal]')) roam();
 });
@@ -422,7 +440,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (mode === 'phone') return roam();
   try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ }
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), stick: isTouch && mode === 'roam' && e.clientX < innerWidth * 0.42 && ![...fingers.values()].some((f) => f.stick), moved: 0 });
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, stick: isTouch && mode === 'roam' && e.clientX < innerWidth * 0.42 && ![...fingers.values()].some((f) => f.stick), moved: 0 });
 });
 canvas.addEventListener('pointermove', (e) => {
   if (player.locked && mode === 'roam') return player.look(e.movementX, e.movementY);
@@ -443,7 +461,8 @@ const lift = (e: PointerEvent) => {
   if (!f) return;
   fingers.delete(e.pointerId);
   if (f.stick) player.stick = { x: 0, y: 0 };
-  const tap = f.moved < 12 && performance.now() - f.t < 350;
+  if (mode === 'look') stage.release();
+  const tap = f.moved < 12 && e.timeStamp - f.t < 350;
   if (mode === 'browse' && shelves.pile) {
     const i = f.moved < 24 ? nearestMark(f.x, f.y) : -1;
     if (i >= 0) dig(i);
@@ -454,6 +473,8 @@ const lift = (e: PointerEvent) => {
   } else if (mode === 'roam' && tap && (e.pointerType !== 'mouse' || lockFails > 2)) use();
 };
 canvas.addEventListener('pointerup', lift);
+// the store handles touches itself; no follow-up click should reach the interface
+canvas.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
 canvas.addEventListener('pointercancel', lift);
 let wheelAt = 0;
 addEventListener('wheel', (e) => {
@@ -535,7 +556,10 @@ function frame(now: number) {
   // while a piece is in your hands the rack must not grab the model back
   if (mode !== 'look') shelves.update(dt);
   people.cashier.update(dt, player.pos, false);
-  for (const p of people.shoppers) p.update(dt, player.pos, true);
+  for (const p of people.shoppers) {
+    p.update(dt, player.pos, true);
+    p.giveWay(camera.position, mode === 'browse');
+  }
 
   if (mode === 'title') {
     const a = clock * 0.05;
@@ -572,7 +596,8 @@ function frame(now: number) {
   if (mode === 'look' && look) {
     const card = document.querySelector<HTMLElement>('#card');
     const r = card?.getBoundingClientRect();
-    stage.render(dt, renderer, W, H, r ? (W < H ? H - r.top : r.width > W * 0.8 ? 0 : W - r.left) : 0);
+    const sheet = !!r && r.width > W * 0.8;
+    stage.render(dt, renderer, W, H, r && !sheet ? W - r.left : 0, r && sheet ? H - r.top : 0, W < 760 ? 58 : 0);
   } else renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
@@ -597,7 +622,7 @@ requestAnimationFrame(frame);
   ui.progress(1);
   ui.ready();
   document.title = 'Grail Hunt';
-  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; } } });
+  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, announce } });
 })().catch((e) => {
   console.error(e);
   ui.toast(`The store failed to open: ${String((e as Error).message ?? e)}`, 'bad');

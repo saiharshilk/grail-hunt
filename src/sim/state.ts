@@ -1,6 +1,7 @@
 import LAYOUT from '../data/layout.json';
+import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
-import type { Item } from '../data/item';
+import { CONDITION, FLAW_TEXT, TAG_HEX, type Item } from '../data/item';
 import type { Section } from '../data/types';
 import { counterOffer, newTrends, payout, stepTrends, tickListing, type Listing, type MarketEvent, type Offer, type Trends } from './market';
 import { Rng } from './rng';
@@ -22,6 +23,8 @@ export interface Save {
   news?: { brand: string; up: boolean };
   /** uids whose label has been read */
   read: string[];
+  /** uids pulled out of a bin but not looked at yet */
+  loose: string[];
   stats: { spent: number; earned: number; sold: number; bought: number; grails: number; best?: { name: string; profit: number } };
 }
 export const BAGS = [
@@ -39,6 +42,54 @@ export const CONTAINERS: Container[] = [
   { id: LAYOUT.case.id, kind: 'case', slots: LAYOUT.case.slots, sections: [], fill: 1 },
 ];
 
+const num = (v: unknown, or: number, lo = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, v) : or);
+const list = <T>(v: unknown): T[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []) as T[];
+const words = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+/** An item from a save, or null when it cannot be drawn or sold any more. */
+function piece(i: Item | null | undefined): Item | null {
+  const d = i && typeof i === 'object' ? DESIGN[i.design] : undefined;
+  if (!i || !d || typeof i.uid !== 'string' || !BRANDS[i.brand] || !CONDITION[i.cond]) return null;
+  return {
+    ...i, color: Math.floor(num(i.color, 0)) % d.colors.length, seed: Math.floor(num(i.seed, 1)), price: num(i.price, 4.99, 0.01), tag: TAG_HEX[i.tag] ? i.tag : 'white',
+    size: String(i.size ?? 'M'), made: String(i.made ?? ''), flaw: i.flaw && FLAW_TEXT[i.flaw] ? i.flaw : undefined,
+  };
+}
+/**
+ * Saves outlive versions of the game, so nothing in one is trusted: broken parts are
+ * replaced and good parts kept. Only something that is not a save at all is refused.
+ */
+export function repair(x: unknown): Save | undefined {
+  const o = x as Partial<Save> | null;
+  if (!o || typeof o !== 'object' || o.v !== 1) return;
+  const seed = Math.floor(num(o.seed, 1)), day = Math.max(1, Math.floor(num(o.day, 1))), r = new Rng(seed + day);
+  const seen = new Set<string>();
+  /** the same piece must never exist twice */
+  const once = (i: Item | null) => (i && !seen.has(i.uid) ? (seen.add(i.uid), i) : null);
+  const closet = list<Owned>(o.closet).flatMap((c) => { const item = once(piece(c.item)); return item ? [{ item, paid: num(c.paid, 0), day: num(c.day, day) }] : []; });
+  const listings = list<Listing>(o.listings).flatMap((l) => {
+    const item = once(piece(l.item));
+    if (!item) return [];
+    const offers = list<Offer>(l.offers).filter((f) => num(f.amount, 0) > 0 && num(f.max, 0) > 0 && typeof f.id === 'string' && typeof f.buyer === 'string' && typeof f.msg === 'string');
+    return [{ item, paid: num(l.paid, 0), price: num(l.price, 10, 1), day: num(l.day, day), views: num(l.views, 0), likes: num(l.likes, 0), offers }];
+  });
+  const old = (o.stock && typeof o.stock === 'object' ? o.stock : {}) as Record<string, unknown>;
+  const stock: Save['stock'] = {};
+  for (const c of CONTAINERS) {
+    const a = old[c.id];
+    stock[c.id] = Array.isArray(a) && a.length === c.slots ? a.map((i) => once(piece(i))) : Array.from({ length: c.slots }, () => (r.chance(c.fill) ? Game.roll(c, r) : null));
+  }
+  // bag pieces go back to an empty slot on checkout regret, so they need one that exists
+  const bag = list<Save['bag'][number]>(o.bag).flatMap((b) => { const item = stock[b.from] && b.slot >= 0 && b.slot < stock[b.from].length && !stock[b.from][b.slot] ? once(piece(b.item)) : null; return item ? [{ item, from: b.from, slot: b.slot }] : []; });
+  const fresh = newTrends(r), t = (o.trends && typeof o.trends === 'object' ? o.trends : {}) as Trends;
+  for (const k of Object.keys(fresh)) fresh[k] = Math.min(1.6, num(t[k], fresh[k], 0.65));
+  const st = (o.stats && typeof o.stats === 'object' ? o.stats : {}) as Partial<Save['stats']>;
+  return {
+    v: 1, seed, day, cash: r2(num(o.cash, 40)), capacity: [6, ...BAGS.map((b) => b.capacity)].includes(o.capacity as number) ? o.capacity! : 6, stock, bag, closet, listings, trends: fresh,
+    news: o.news && BRANDS[o.news.brand] ? { brand: o.news.brand, up: !!o.news.up } : undefined, read: words(o.read), loose: words(o.loose),
+    stats: { spent: num(st.spent, 0), earned: num(st.earned, 0), sold: num(st.sold, 0), bought: num(st.bought, 0), grails: num(st.grails, 0), best: st.best && typeof st.best.name === 'string' ? { name: st.best.name, profit: typeof st.best.profit === 'number' ? st.best.profit : 0 } : undefined },
+  };
+}
+
 export class Game {
   s: Save;
   rng: Rng;
@@ -48,7 +99,7 @@ export class Game {
   }
   static fresh(seed = Math.floor(Math.random() * 1e9)): Save {
     const r = new Rng(seed);
-    const s: Save = { v: 1, seed, day: 1, cash: 40, capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
+    const s: Save = { v: 1, seed, day: 1, cash: 40, capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], loose: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
     for (const c of CONTAINERS) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? Game.roll(c, r) : null));
     return s;
   }
@@ -57,18 +108,7 @@ export class Game {
   }
   static load(): Save | undefined {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Save | null;
-      if (s?.v !== 1 || !CONTAINERS.every((c) => Array.isArray(s.stock?.[c.id]))) return;
-      // a design that no longer exists would break the shop, so drop those pieces
-      const ok = (i: Item | null) => (i && DESIGN[i.design] ? i : null);
-      for (const k of Object.keys(s.stock)) s.stock[k] = s.stock[k].map(ok);
-      // a container that changed size since the save gets fresh stock
-      const r = new Rng(s.seed + s.day);
-      for (const c of CONTAINERS) if (s.stock[c.id].length !== c.slots) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? Game.roll(c, r) : null));
-      s.bag = s.bag.filter((b) => ok(b.item) && b.slot < (s.stock[b.from]?.length ?? 0));
-      s.closet = s.closet.filter((b) => ok(b.item));
-      s.listings = s.listings.filter((b) => ok(b.item));
-      return s;
+      return repair(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
     } catch {
       return;
     }
@@ -91,7 +131,9 @@ export class Game {
     const k = this.s.bag.findIndex((b) => b.item.uid === uid);
     if (k < 0) return null;
     const [b] = this.s.bag.splice(k, 1);
-    this.s.stock[b.from][b.slot] = b.item;
+    const shelf = this.s.stock[b.from];
+    if (shelf[b.slot]) b.slot = shelf.indexOf(null); // someone else's spot now: use any free one
+    if (b.slot >= 0) shelf[b.slot] = b.item;
     return b;
   }
   get total() { return r2(this.s.bag.reduce((t, b) => t + this.price(b.item), 0)); }
@@ -184,7 +226,9 @@ export class Game {
       const stays = i && this.rng.chance(c.kind === 'case' ? 0.7 : 0.42);
       return stays ? i : this.rng.chance(c.fill) ? Game.roll(c, this.rng) : null;
     });
-    s.read = s.read.filter((u) => Object.values(s.stock).some((a) => a.some((i) => i?.uid === u)));
+    const here = new Set(Object.values(s.stock).flatMap((a) => a.map((i) => i?.uid)));
+    s.read = s.read.filter((u) => here.has(u));
+    s.loose = s.loose.filter((u) => here.has(u));
     // never let anyone get completely stuck
     const broke = s.cash < 5 && !s.closet.length && !s.listings.length;
     if (broke) s.cash = r2(s.cash + 15);
