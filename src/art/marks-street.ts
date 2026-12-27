@@ -196,17 +196,15 @@ export const vloneV = (p: P, x: number, y: number, w: number, col: string) =>
   p.path('M0 0H34L52 62L68 0H100L68 104H34Z', x, y, w, [100, 104], col);
 export const hellstar = (p: P, x: number, y: number, r: number, col: string, ink: string) => {
   star(p, x, y, r, col, ink, 5, 0.52, r * 0.07);
-  for (const s of [-1, 1]) {
-    oval(p, x + s * r * 0.2, y - r * 0.1, r * 0.1, r * 0.15, ink, s * 0.25);
-    p.circle(x + s * r * 0.17, y - r * 0.13, r * 0.032, col);
-  }
+  for (const s of [-1, 1]) p.poly([[x + s * r * 0.07, y - r * 0.02], [x + s * r * 0.36, y - r * 0.26], [x + s * r * 0.34, y + r * 0.02], [x + s * r * 0.18, y + r * 0.08]], ink);
+  p.poly([[x, y], [x + r * 0.05, y + r * 0.13], [x - r * 0.05, y + r * 0.13]], ink);
   p.path('M0 4C24 34 76 34 100 4C92 60 70 74 50 74C30 74 8 60 0 4Z', x, y + r * 0.26, r * 0.62, [100, 74], ink);
   for (let i = 0; i < 5; i++) p.rect(x - r * 0.18 + i * r * 0.078, y + r * 0.21, r * 0.05, r * 0.07, col);
 };
 /** The bent wordmark: letters swell and sink across each line. */
 export const antiSocial = (p: P, x: number, y: number, w: number, col: string, stroke?: string) => {
   ['ANTI SOCIAL', 'SOCIAL CLUB'].forEach((row, j) => {
-    const n = row.length, s = w / (n * 0.76);
+    const n = row.length, s = w / (n * 0.66);
     [...row].forEach((ch, i) => {
       const t = i / (n - 1) - 0.5;
       const k = 1 + 0.42 * Math.cos(t * 6.283 + j * 3.1416);
@@ -368,6 +366,13 @@ export const nbaPatches = (p: P, s = 7.6) => p.both(() => p.tile(s, s * 0.8, (x,
 // ---------- shoes ----------
 /** One leather piece, given in the 100 x 42 shoe picture. */
 export const panel = (p: P, d: string, col?: string, ln = '#00000088', lw = 0.5) => p.path(d, 50, 21, 100, [100, 42], col, ln, lw);
+/** Draw inside one piece only. */
+export const inPanel = (p: P, d: string, fn: () => void) => {
+  p.ctx.save();
+  p.ctx.clip(new Path2D(d));
+  fn();
+  p.ctx.restore();
+};
 /** Dotted stitch line along the same path. */
 export const stitches = (p: P, d: string, col: string, lw = 0.35) => {
   p.ctx.setLineDash([1.1, 0.7]);
@@ -387,6 +392,24 @@ export const elephant = (p: P, x: number, y: number, w: number, h: number, a: st
     c.lineWidth = R.range(0.25, 0.6);
     c.stroke();
   }
+};
+/** Big broken leopard rosettes on a tan ground. */
+export const rosettes = (p: P, bg: string, ink: string, mid: string, s = 4.4) => {
+  p.fill(bg);
+  const R = p.rng, c = p.ctx;
+  p.both(() => p.tile(s, s * 0.86, (x, y) => {
+    const cx = x + s / 2 + R.gauss() * s * 0.1, cy = y + s * 0.43 + R.gauss() * s * 0.1, r = s * R.range(0.25, 0.34), a = R.next() * 6.283;
+    oval(p, cx, cy, r * 1.05, r * 0.86, mid, a);
+    c.strokeStyle = ink;
+    c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      c.beginPath();
+      c.lineWidth = s * R.range(0.12, 0.18);
+      c.ellipse(cx, cy, r * 1.1, r * 0.92, a, k * 2.094 + 0.35, k * 2.094 + R.range(1.3, 1.75));
+      c.stroke();
+    }
+    p.circle(cx + s * 0.5, cy + s * 0.36, s * R.range(0.05, 0.1), ink);
+  }, true));
 };
 /** Friesian patches. */
 export const cowSpots = (p: P, x: number, y: number, w: number, h: number, n: number, r: number, col = '#1b1b1d') => {
