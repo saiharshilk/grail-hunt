@@ -263,7 +263,7 @@ export const leopard = (p: P, bg = '#c99a5b') => {
   p.fill(bg);
   p.both(() => {
     for (let i = 0; i < (p.w * p.h) / 9; i++) {
-      const x = -p.w / 2 + p.rng.next() * p.w, y = p.top + p.rng.next() * p.h, r = p.rng.range(0.7, 1.2);
+      const x = (p.shoe ? 0 : -p.w / 2) + p.rng.next() * p.w, y = p.top + p.rng.next() * p.h, r = p.rng.range(0.7, 1.2);
       blob(p, x, y, r, '#241812');
       blob(p, x + r * 0.2, y, r * 0.55, '#8f5a2c');
     }

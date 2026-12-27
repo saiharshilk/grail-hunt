@@ -1,103 +1,231 @@
 # Every piece in Grail Hunt
 
-224 pieces in 619 color options. Values are the usual resale price in good condition before trends, size and wear.
+452 pieces in 1262 color options. Values are the usual resale price in good condition before trends, size and wear.
 
-## Grail (12)
+## Grail (39)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
+| Balenciaga | City Bag | $1,050 | Noir, Rouge Vif, Bleu | shelf, case |
 | Bottega Veneta | Intrecciato Tote | $940 | Bottega Green, Espresso, Black | shelf, case |
+| Cactus Jack | Air Jordan 1 Low | $950 | Reverse Mocha, Black Phantom, Fragment Blue | shelf, case |
 | Celine | Triomphe Shoulder Bag | $1,700 | Triomphe Canvas | shelf, case |
+| Chanel | Classic Flap | $7,200 | Black Caviar, Beige Claire, Red Lambskin | shelf |
+| Chanel | Boucle Tweed Jacket | $3,600 | Pink/Cream, Black/Gold, Navy/White | rack |
+| Chrome Hearts | Cross Patch Leather Biker | $6,800 | Black | rack |
 | Chrome Hearts | Cross Patch Denim | $2,900 | Washed Blue, Black | rack |
+| Chrome Hearts | Cross Roller Belt | $1,450 | Black, Brown | shelf, case |
 | Chrome Hearts | Floral Cross Sweatpants | $1,350 | Black, Grey | rack, case |
+| Chrome Hearts | Cross Pendant Necklace | $1,200 | Sterling | shelf, case |
 | Chrome Hearts | Cemetery Cross Zip Hoodie | $1,150 | Black | rack, bin, case |
+| Dior | Newspaper Dress | $14,000 | Newsprint | rack, bin |
 | Dior | Glitter Wash Jeans | $2,400 | Silver Grey | rack |
 | Dior | Oblique Flap Bag | $1,450 | Blue Oblique | shelf, case |
+| Dior | Saddle Bag | $1,400 | Blue Oblique, Black Calf, Rasta | shelf, case |
 | Dior | Oblique Zip Jacket | $1,250 | Navy Oblique, Beige Oblique | rack, case |
+| Gucci | Feather and Bead Jeans | $4,600 | Washed Indigo | rack |
+| Gucci | Velvet Tuxedo Jacket | $2,200 | Red Velvet, Midnight Velvet | rack |
+| Helmut Lang | Bulletproof Vest | $1,250 | Black, Silver | rack, case |
+| Hermès | Birkin 35 | $13,500 | Gold Togo, Noir, Rouge | shelf |
+| Jean Paul Gaultier | Cone Bust Corset | $1,800 | Black Velvet, Champagne, Emerald | rack, bin, case |
+| Jean Paul Gaultier | Tattoo Mesh Top | $1,300 | Flash Sheet | rack, bin, case |
+| Loewe | Puzzle Bag | $1,500 | Tan, Black, Multi | shelf, case |
+| Louis Vuitton | Monogram Bumbag | $1,900 | Monogram | shelf, case |
+| Louis Vuitton | Graffiti Speedy 30 | $1,650 | Silver Graffiti, Khaki Graffiti, Neon Pink | shelf, case |
 | Louis Vuitton | Multicolore Shoulder Bag | $1,100 | White Multicolore | shelf, case |
 | Louis Vuitton | Keepall 50 | $980 | Monogram | shelf, case |
+| Maison Margiela | Five-Zip Leather Biker | $1,250 | Black, Dark Brown | rack, case |
+| Nike | Air Yeezy 2 “Red October” | $6,200 | Red October | shelf |
+| Number (N)ine | Heart Patchwork Coat | $5,800 | Black | rack |
+| Off-White | Air Jordan 1 “The Ten” | $2,400 | Chicago, UNC, White | shelf |
 | Raf Simons | Riot Riot Riot Bomber | $9,500 | Olive | rack |
+| Raf Simons | Power Corruption Parka | $9,000 | Olive, Black | rack |
 | Saint Laurent | Teddy Varsity Jacket | $920 | Black/White, Red/White | rack, case |
+| Supreme | Vanson Bones Leather Jacket | $1,900 | Black, Red | rack, case |
+| Supreme | North Face Leopard Nuptse | $1,600 | Yellow Leopard, Red Leopard | rack, case |
+| Undercover | 85 Denim | $3,400 | Destroyed Blue, Destroyed Black | rack |
+| Vivienne Westwood | Boucher Portrait Corset | $5,600 | Daphnis & Chloe | rack, bin |
 
-## Legendary (33)
+## Legendary (68)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
+| Acne Studios | Velocite Shearling Jacket | $880 | Black/Cream, Brown/Cream, Black/Black | rack, case |
+| Ann Demeulemeester | Backlace Boots | $600 | Black, Oxblood | shelf, case |
 | Balenciaga | Campaign Logo Hoodie | $560 | Black, Navy | rack, bin, case |
 | Balenciaga | Triple S | $440 | Grey/Red/Blue, Triple Black | shelf, case |
+| Bottega Veneta | Lido Slides | $560 | Parakeet, Black, Caramel, Bubblegum | shelf, case |
 | Burberry | Kensington Trench Coat | $620 | Honey, Black | rack, case |
 | Burberry | Haymarket Check Cap | $170 | Nova Check | shelf, case |
 | Burberry | Nova Check Shirt | $160 | Nova Check | rack, case |
+| Celine | Mini Luggage Tote | $780 | Tan/Cream/Black, Black, Coquelicot | shelf, case |
 | Celine | Loose Logo Hoodie | $520 | Black, Grey | rack, bin, case |
 | Celine | Triomphe Cap | $310 | Black, Brown | shelf, case |
 | Celine | Paris Logo Tee | $290 | White, Black | rack, bin, case |
+| Chanel | Two-Tone Slingbacks | $680 | Beige/Black, White/Black, Navy/Black | shelf, case |
 | Chrome Hearts | Cross Trucker Hat | $480 | Black | shelf, case |
 | Chrome Hearts | Horseshoe Long Sleeve | $380 | Black, White | rack, bin, case |
 | Dior | B23 High-Top | $540 | Oblique | shelf, case |
+| Dior | Leather Beret | $420 | Black, Bordeaux | shelf, case |
 | Dior | Atelier Tee | $320 | White, Black | rack, bin, case |
+| Dolce & Gabbana | Leopard Corset Top | $330 | Leopard, Snow | rack, bin, case |
 | Fendi | Zucca Baguette | $790 | Tobacco | shelf, case |
+| Fendi | Pequin Stripe Bucket | $340 | Tobacco, Burgundy | shelf, case |
 | Gucci | Web Track Jacket | $850 | Navy, Black | rack, bin, case |
 | Gucci | GG Supreme Tote | $720 | Ebony | shelf, case |
 | Gucci | Vintage Logo Tee | $300 | White, Black | rack, bin, case |
 | Gucci | Ace Sneaker | $290 | White | shelf, case |
+| Helmut Lang | Painter Jeans | $480 | Splattered Blue, Splattered White | rack, case |
+| Hermès | H Buckle Belt | $480 | Black/Gold, Gold/Palladium, Etoupe/Gold, Orange/Palladium | shelf, case |
+| Hermès | Oran Sandals | $420 | Gold, Black, White, Orange | shelf, case |
+| Hermès | Brides de Gala Scarf | $240 | Red/Gold, Navy/Gold, Black/Orange | shelf, case |
+| Human Made | Heart Varsity Jacket | $480 | Navy/Cream, Black/White, Forest/Cream | rack, case |
+| Issey Miyake | Black Mock Turtleneck | $340 | Black, Navy, Charcoal | rack, bin, case |
+| Jacquemus | Le Chiquito | $260 | Pink, White, Black, Lime | shelf, case |
+| Jean Paul Gaultier | 56-6106 Sunglasses | $480 | Gunmetal, Antique Gold, Silver | shelf, case |
+| Junya Watanabe | Poem Jeans | $780 | Raw Indigo, Washed | rack, case |
+| Kapital | Bone Denim | $450 | Indigo, Ecru, Black | rack, case |
 | Louis Vuitton | Neverfull Damier Tote | $890 | Damier Ebene | shelf, case |
+| Louis Vuitton | 1.1 Millionaires Sunglasses | $820 | Black, White Marble, Red | shelf, case |
 | Louis Vuitton | LV Skate Sneaker | $780 | Grey/White, Black/White | shelf, case |
+| Maison Margiela | Tabi Ankle Boots | $520 | Black, Painted White, Red | shelf, case |
 | Maison Margiela | Four Stitch Knit | $360 | Navy, Black, Camel | rack, bin, case |
 | Maison Margiela | Replica GAT Sneaker | $280 | White/Grey, Black | shelf, case |
+| Miu Miu | Crystal Cashmere Cardigan | $620 | Baby Blue, Pink, Grey | rack, bin, case |
+| Miu Miu | Pleated Micro Skirt | $480 | Khaki, Grey Flannel, Navy | rack, bin, case |
 | Moncler | Maya Down Jacket | $680 | Gloss Black, Navy, Red | rack, case |
+| Moncler | Tib Down Vest | $360 | Black, Red, Cobalt, Forest | rack, case |
+| Nike | SB Dunk Low Chunky Dunky | $850 | Ben & Jerry’s | shelf, case |
+| Nike | Air Max 1/97 Wotherspoon | $780 | Multi | shelf, case |
 | Number (N)ine | Skull Cardigan Hoodie | $720 | Grey, Black | rack, bin, case |
 | Number (N)ine | Skull Crest Tee | $340 | White, Black | rack, bin, case |
 | Prada | Re-Nylon Backpack | $780 | Black | shelf, case |
 | Prada | Linea Rossa Bomber | $650 | Black, Slate | rack, case |
+| Prada | Flame Pumps | $560 | Red Flame, Blue Flame | shelf, case |
 | Prada | Triangle Bucket Hat | $390 | Black | shelf, case |
 | Raf Simons | Oversized Patch Sweater | $430 | Charcoal, Burgundy | rack, bin, case |
 | Rick Owens | Geobasket | $620 | Black/Milk | shelf, case |
+| Rick Owens | Bolan Banana Flares | $480 | Black Wax, Dust, Bruise | rack, case |
 | Rick Owens | DRKSHDW Pentagram Hoodie | $420 | Black, Dust | rack, bin, case |
+| Saint Laurent | Opyum Pumps | $620 | Black Patent, Red Patent, Nude | shelf, case |
+| Stone Island | Ice Jacket | $650 | Sky/Navy, Moss/Yellow, Pink/Plum | rack, case |
+| Thom Browne | Grosgrain Uniform Blazer | $420 | Medium Grey, Navy | rack, case |
+| Thom Browne | 4-Bar Cardigan | $380 | Light Grey, Navy, White | rack, bin, case |
 | Undercover | Chaos Balance Tee | $260 | White, Black | rack, bin, case |
+| Versace | Barocco Silk Shirt | $460 | Black/Gold, White/Gold, Red/Gold | rack, case |
+| Vivienne Westwood | Pirate Boots | $540 | Black, Tan, Red | shelf, case |
+| Vivienne Westwood | Three Row Pearl Choker | $390 | Pearl/Gold, Pearl/Platinum | shelf, case |
 | Vivienne Westwood | Tartan Mini Skirt | $340 | MacAndreas | rack, bin, case |
 | Vivienne Westwood | Orb Knit Sweater | $280 | Burgundy, Black, Cream | rack, bin, case |
+| Yohji Yamamoto | Gabardine Long Coat | $640 | Black, Ink | rack, case |
 
-## Epic (35)
+## Epic (101)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
+| A Bathing Ape | 1st Camo Down Vest | $290 | Green, Yellow, Blue | rack, case |
 | A Bathing Ape | Shark Full Zip Hoodie | $260 | ABC Green, Blue, Pink, City Grey | rack, bin, case |
 | A Bathing Ape | Bape Sta | $210 | Blue/White, Pink, Green/Yellow | shelf, case |
 | A Bathing Ape | Camo Shorts | $110 | ABC Green, Purple | rack, bin, case |
 | A Bathing Ape | ABC Camo Ape Head Tee | $95 | White/Green, Black/Blue | rack, bin, case |
 | A Bathing Ape | College Tee | $80 | Navy, Grey | rack, bin, case |
+| A Bathing Ape | Baby Milo Tee | $70 | White, Pink, Sky | rack, bin, case |
+| Acne Studios | Mohair Check Scarf | $135 | Pink/Orange, Blue/Lilac, Green/Brown | shelf, case |
+| Affliction | Winged Skull Thermal | $52 | Black, Charcoal Wash, Brown | rack, bin |
+| Aimé Leon Dore | Unisphere Quarter Zip | $160 | Forest, Oatmeal, Navy | rack, bin, case |
+| Aimé Leon Dore | New Balance 550 | $125 | White/Green, White/Navy, Natural/Red | shelf, case |
 | Air Jordan | 1 Retro High OG | $230 | Chicago, Bred, Royal, Shadow | shelf, case |
 | Air Jordan | 4 Retro | $220 | Bred, Military Blue, Black Cat | shelf, case |
+| Air Jordan | 11 Retro | $210 | Concord, Bred, Cool Grey, Space Jam | shelf, case |
+| Air Jordan | 3 Retro | $200 | Black Cement, White Cement, True Blue | shelf, case |
 | Air Jordan | Wings Bomber | $90 | Black/Red, Red | rack, case |
+| Alexander McQueen | Skull Chiffon Scarf | $145 | Black/Ivory, Ivory/Black, Red/Ivory | shelf, case |
+| Amiri | MX1 Bandana Jeans | $390 | Clay Indigo, Aged Black, Crafted White | rack, case |
+| Anti Social Social Club | Mind Games Hoodie | $70 | Black/Pink, Pink/White, Grey/Black | rack, bin, case |
 | Arc'teryx | Beta LT Shell | $280 | Black, Blue, Olive | rack, bin, case |
 | Arc'teryx | Bird Head Toque | $48 | Black, Orange | shelf |
+| Arc'teryx | Mantis 2 Waist Pack | $48 | Black, Forage, Canvas | shelf |
+| Billionaire Boys Club | Diamonds & Dollars Zip Hoodie | $180 | White/Blue, Black/Gold, Yellow | rack, bin, case |
+| Billionaire Boys Club | Astronaut Hoodie | $95 | Black, Navy, Heather | rack, bin, case |
+| Birkenstock | Boston Clog | $95 | Taupe, Black, Mink, Mocha | shelf, case |
+| Burberry | Haymarket Check Scarf | $190 | Camel, Candy Pink, Slate Blue | shelf, case |
+| Cactus Jack | Astroworld Long Sleeve | $95 | White, Black, Brown | rack, bin, case |
+| Cactus Plant Flea Market | Smiley Puff Hoodie | $210 | Green, Lilac, Black, Orange | rack, bin, case |
+| Carhartt WIP | Essentials Messenger | $50 | Hamilton Brown, Black, Cypress | shelf |
+| Comme des Garçons PLAY | Red Heart Cardigan | $165 | Navy, Grey, Black | rack, bin, case |
 | Comme des Garçons PLAY | Heart Stripe Long Sleeve | $85 | Navy/White, Red/White | rack, bin, case |
 | Comme des Garçons PLAY | Converse Chuck 70 Play | $85 | Black, Milk | shelf, case |
 | Comme des Garçons PLAY | Play Heart Tee | $58 | White, Black | rack, bin |
+| Corteiz | Air Max 95 | $290 | Gutta Green, Pink Beam, Aegean Storm | shelf, case |
+| Corteiz | Guerillaz Cargos | $160 | Black, Khaki, Woodland | rack, case |
+| Crocs | Lightning McQueen Clog | $65 | Rust-eze Red | shelf, case |
+| Denim Tears | Cotton Wreath Jeans | $230 | Light Wash, Indigo, Black, Ecru | rack, case |
+| Denim Tears | Cotton Wreath Hoodie | $220 | Black, Grey, Royal, Red | rack, bin, case |
+| Drew House | Mascot Crewneck | $75 | Mustard, Lavender, Chalk, Black | rack, bin, case |
+| Ed Hardy | Koi Pond Zip Hoodie | $75 | Black, White, Red | rack, bin, case |
 | Ed Hardy | Tiger Rhinestone Tee | $48 | Black, White, Brown | rack, bin |
 | Ed Hardy | Love Kills Trucker Hat | $45 | Black, White | shelf |
+| Evisu | Daicock Denim Jacket | $260 | Raw Indigo, Washed, Black | rack, case |
 | Evisu | Painted Gull Denim | $240 | Raw Indigo | rack, case |
 | Fear of God Essentials | Logo Hoodie | $72 | Oatmeal, Black, Taupe | rack, bin, case |
+| Gallery Dept. | Painted La Flare | $390 | Light Wash, Indigo, Faded Black | rack, case |
+| Gallery Dept. | French Souvenir Tee | $120 | Vintage White, Faded Black, Heather | rack, bin, case |
+| Givenchy | Rottweiler Tee | $210 | Black, White | rack, bin, case |
+| Gucci | GG Marmont Belt | $260 | Black/Gold, Brown/Gold, White/Gold | shelf, case |
+| Hellstar | Records Flame Tee | $85 | Black, White, Washed Grey | rack, bin, case |
+| Human Made | Duck Graphic Tee | $75 | White, Black | rack, bin, case |
+| Issey Miyake | Bao Bao Lucent Tote | $320 | Silver, Black, Cobalt, Hot Pink | shelf, case |
 | Kapital | Bandana Patchwork Shirt | $310 | Indigo | rack, bin, case |
+| Kapital | Village Gabbeh Scarf | $220 | Red, Turquoise, Black | shelf, case |
+| Kapital | Smilie Elbow Crewneck | $210 | Heather, Navy, Ecru | rack, bin, case |
+| Kith | Treats Cereal Tee | $50 | White, Navy, Mint | rack, bin |
+| Loewe | Anagram Tank | $190 | White, Black, Bright Yellow | rack, bin, case |
+| Maison Mihara Yasuhiro | Peterson Melted Low | $175 | Black/White, White, Green | shelf, case |
+| Marni | Striped Mohair Vest | $310 | Pink/Green/Brown, Blue/Yellow/Red | rack, bin, case |
+| Missoni | Zigzag Maxi Skirt | $230 | Sunset, Lagoon, Berry | rack, bin, case |
+| Neighborhood | Savage Denim | $210 | Black, Indigo | rack, case |
+| New Balance | 2002R Protection Pack | $120 | Rain Cloud, Phantom, Sea Salt | shelf, case |
+| Off-White | Diag Arrows Hoodie | $185 | Black, White, Royal | rack, bin, case |
+| Off-White | Paperclip Necklace | $170 | Silver, Gold, Black | shelf, case |
+| Off-White | Industrial Belt | $85 | Yellow, Black, Red | shelf, case |
+| Palace | Juventus Fourth Jersey | $240 | White/Neon | rack, bin, case |
 | Palace | Tri-Ferg Hoodie | $135 | Grey, Navy | rack, bin, case |
 | Palace | Tri-Ferg Tee | $62 | White, Black | rack, bin, case |
+| Rhude | Bandana Shorts | $150 | Red, Navy, Black | rack, bin, case |
+| Salomon | XT-6 | $110 | Black/Phantom, Vanilla/Almond, Lunar Rock | shelf, case |
 | Sp5der | Web Hoodie | $135 | Pink, Sky, Black | rack, bin, case |
+| Sp5der | Web Sweatpants | $115 | Pink, Black, Red | rack, case |
 | Stone Island | Nylon Metal Overshirt | $290 | Petrol, Black, Orange | rack, case |
+| Stone Island | Compass Badge Cargos | $170 | Olive, Black, Sand, Navy | rack, case |
 | Stone Island | Badge Crewneck | $150 | Black, Olive, Navy, Dust Grey | rack, bin, case |
+| Stüssy | 8 Ball Sherpa Jacket | $260 | Black, Natural, Brown | rack, case |
+| Stüssy | Tribe Varsity Jacket | $190 | Black/Cream, Forest/Cream, Burgundy/Black | rack, case |
 | Stüssy | 8 Ball Hoodie | $120 | Black, Ash | rack, bin, case |
 | Stüssy | Cable Knit Logo Sweater | $95 | Bone, Green | rack, bin, case |
 | Stüssy | World Tour Tee | $60 | White, Navy | rack, bin |
 | Stüssy | Stock Logo Tee | $48 | Black, White, Sage | rack, bin |
 | Stüssy | Stock Bucket Hat | $45 | Black, Khaki | shelf |
 | Supreme | Box Logo Hoodie | $420 | Heather Grey, Black, Red | rack, bin, case |
+| Supreme | NBA Teams Jersey | $220 | White, Black, Denim | rack, bin, case |
+| Supreme | Lacoste Track Jacket | $180 | Red, Black, Royal | rack, case |
 | Supreme | Box Logo Tee | $165 | White, Black | rack, bin, case |
+| Supreme | Royce Sunglasses | $150 | Zebra, Black, Tortoise | shelf, case |
+| Supreme | Shearling Trooper | $130 | Natural, Light Blue, Black | shelf, case |
 | Supreme | Photo Tee | $70 | White, Black | rack, bin, case |
+| Supreme | Waist Bag | $65 | Red, Black, Woodland | shelf, case |
 | Supreme | Camp Cap | $48 | Red, Black, Leopard | shelf |
 | True Religion | Super T Joey Jeans | $95 | Mid Wash, Dark | rack, case |
 | True Religion | Horseshoe Hoodie | $70 | Black, Red | rack, bin, case |
+| True Religion | Super T Jorts | $60 | Mid Wash, Dark, Black | rack, bin |
+| UGG | Tazz Slipper | $75 | Chestnut, Black, Sand | shelf, case |
+| Visvim | FBT Moccasins | $280 | Sand, Navy, Black | shelf, case |
+| Vlone | Friends Tee | $110 | Black/Orange, White/Purple, Black/Red | rack, bin, case |
+| WTAPS | Jungle Shirt | $170 | Olive Drab, Black, Woodland | rack, case |
+| Yeezy | 700 Wave Runner | $230 | Solid Grey, Mauve, Salt | shelf, case |
 | Yeezy | Boost 350 V2 | $175 | Zebra, Cream, Beluga | shelf, case |
+| Yeezy | Slide | $75 | Bone, Onyx, Pure, Glow Green | shelf, case |
 
-## Rare (59)
+## Rare (106)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
@@ -105,11 +233,16 @@
 | adidas | Superstar | $42 | White/Black, White/Navy | shelf |
 | adidas | Firebird Track Jacket | $38 | Navy, Red, Black, Green | rack, bin |
 | adidas | Snap Track Pants | $32 | Black, Navy | rack |
+| adidas | Adilette Slides | $22 | Navy/White, Black/White, White/Red | shelf |
 | adidas | Trefoil Tee | $18 | Black, White, Blue | rack, bin |
+| Ariat | Fatbaby Boots | $40 | Brown/Pink, Tan/Turquoise | shelf |
+| bebe | Rhinestone Logo Cami | $22 | Black, White, Red | rack, bin |
 | Carhartt | Detroit Jacket | $145 | Brown Duck, Black, Moss | rack |
+| Carhartt | Duck Bib Overalls | $80 | Brown Duck, Black, Moss | rack |
 | Carhartt | Double Knee Work Pants | $70 | Brown Duck, Black | rack |
 | Carhartt | Pocket Tee | $20 | Orange, Navy, Grey, Olive | rack, bin |
 | Carhartt | Watch Hat Beanie | $15 | Brown, Black, Orange | shelf |
+| CCM | Anaheim Hockey Jersey | $115 | White/Jade, Eggplant/Jade | rack, bin |
 | Champion | Reverse Weave College Hoodie | $58 | Grey/Blue, Navy/Gold, Maroon/White | rack, bin |
 | Champion | Reverse Weave Crewneck | $48 | Oxford Grey, Navy, Burgundy, Forest | rack, bin |
 | Coach | Leather Turnlock Bag | $68 | British Tan, Black, Red | shelf |
@@ -117,19 +250,41 @@
 | Columbia | Bugaboo Ski Jacket | $40 | Teal/Purple, Navy/Yellow | rack |
 | Converse | Chuck 70 Hi | $38 | Black, Parchment, Red | shelf |
 | Coogi | 3D Knit Sweater | $160 | Biggie | rack, bin |
+| Dale of Norway | Setesdal Clasp Cardigan | $72 | Black/White, Navy/Cream, Red/Cream | rack, bin |
+| Dansko | Professional Clogs | $34 | Black Cabrio, Cordovan, Night Shift Floral | shelf |
+| DC Shoes | Court Graffik | $42 | Black/Red, White/Navy, Brown/Sky | shelf |
 | Dickies | Eisenhower Jacket | $35 | Khaki, Black, Charcoal | rack |
 | Dickies | 874 Work Pants | $26 | Khaki, Black, Navy | rack |
+| Dooney & Bourke | All-Weather Bucket Bag | $64 | Taupe/Tan, Navy/Tan, Forest/Tan, Red/Tan | shelf |
 | Dr. Martens | 1460 Boots | $72 | Black, Cherry Red | shelf |
+| Ecko Unltd. | Rhino Full-Zip Hoodie | $38 | Red/White, Black/Grey, Olive/Cream | rack, bin |
+| Eddie Bauer | Ridge Line Down Parka | $78 | Navy/Tan, Forest/Tan, Burgundy/Navy | rack |
+| Eddie Bauer | Goose Down Liner Vest | $38 | Hunter, Navy, Tan | rack |
+| Fila | Settanta Track Jacket | $46 | White/Navy, Navy/White, Red/White | rack |
+| Free People | Festival Maxi Skirt | $34 | Rust, Midnight, Cream | rack, bin |
+| Frye | Campus Boots | $72 | Banana, Walnut, Oxblood | shelf |
+| FUBU | 05 Football Jersey | $46 | Navy/Gold, Red/White, Black/Red | rack, bin |
+| Hard Rock Cafe | City Souvenir Tee | $18 | White, Black, Grey | rack, bin |
 | Harley-Davidson | Leather Riding Jacket | $140 | Black | rack |
 | Harley-Davidson | Dealer Eagle Tee | $55 | Black, Faded Black | rack, bin |
 | JanSport | SuperBreak Backpack | $18 | Navy, Red, Forest | shelf |
 | JNCO Jeans | Twin Cannon Wide Jeans | $125 | Mid Wash, Dark | rack |
+| Juicy Couture | Velour Track Jacket | $48 | Hot Pink, Black, Chocolate, Aqua | rack |
+| Kate Spade | Nylon Sam Bag | $38 | Black, Lime, Navy | shelf |
+| L.L.Bean | Norwegian Birdseye Sweater | $78 | Navy/Natural, Red/Natural, Grey/Navy | rack, bin |
+| L.L.Bean | Boat and Tote | $30 | Natural/Navy, Natural/Red, Natural/Green | shelf |
 | Lacoste | Piqué Polo | $26 | White, Green, Navy, Pink | rack, bin |
 | Levi's | Type III Trucker Jacket | $55 | Mid Wash, Dark Rinse, Light Wash, Black | rack |
 | Levi's | 501 Original Jeans | $42 | Mid Wash, Dark Rinse, Light Wash, Black | rack |
 | Levi's | Batwing Logo Tee | $15 | White, Grey, Navy | rack, bin |
+| Longchamp | Le Pliage Tote | $48 | Navy, Black, Bilberry, Paprika | shelf |
+| Majestic | Teal Alternate Baseball Jersey | $52 | Seattle Teal, Seattle Grey | rack, bin |
 | Marc Jacobs | The Tote Bag | $75 | Beige, Black | shelf |
+| Michael Kors | Signature Belt Bag | $45 | Brown, Vanilla | shelf |
+| Miss Me | Rhinestone Cross Bootcuts | $36 | Mid Wash, Dark Rinse | rack |
+| Mitchell & Ness | Skyline Throwback Jersey | $80 | White, Navy | rack, bin |
 | Nautica | Sailing Jacket | $60 | Yellow/Navy, Red/Navy | rack |
+| Nautica | Competition Quarter-Zip Fleece | $36 | Navy/Yellow, Red/Navy, Forest/Navy | rack, bin |
 | New Balance | 990v3 | $85 | Grey, Navy | shelf |
 | New Balance | 574 | $38 | Burgundy, Green | shelf |
 | Nike | Dunk Low | $80 | Panda, Kentucky, Syracuse, Pine | shelf |
@@ -139,29 +294,49 @@
 | Nike | Tech Fleece Joggers | $40 | Grey, Black | rack |
 | Nike | Just Do It Tee | $22 | Black, White, Red | rack, bin |
 | Nike | Swoosh Dad Cap | $18 | Black, White | shelf |
+| Oakley | Frogskins | $88 | Acid Tortoise, Clear, Seafoam, Neon Pink | shelf |
+| OshKosh B'gosh | Hickory Stripe Overalls | $48 | Hickory, Reverse Hickory | rack |
 | Patagonia | Synchilla Snap-T | $62 | Oatmeal/Navy, Forest/Red, Navy/Teal | rack, bin |
 | Patagonia | P-6 Logo Tee | $20 | White, Navy, Grey | rack, bin |
+| Pendleton | Shadow Plaid Board Shirt | $75 | Red/Navy, Blue/Grey, Green/Gold, Brown/Teal | rack |
+| Pendleton | 49er Wool Jacket | $62 | Turquoise, Rust, Grey/Red | rack |
+| Phat Farm | Argyle Sweater Vest | $28 | Navy/Pink, Brown/Sky, Grey/Red | rack, bin |
 | Polo Ralph Lauren | Polo Bear Sweater | $165 | Navy, Cream | rack, bin |
 | Polo Ralph Lauren | Polo Sport Flag Fleece | $60 | Navy, Grey | rack, bin |
 | Polo Ralph Lauren | Corduroy Pony Cap | $25 | Tan, Navy | shelf |
 | Polo Ralph Lauren | Pony Oxford Shirt | $24 | White, Blue, Pink | rack |
 | Polo Ralph Lauren | Classic Pony Polo | $20 | Navy, Red, Forest, Yellow | rack, bin |
+| Puma | Suede Classic | $36 | Black/White, Red/White, Royal/White, Green/Gold | shelf |
+| Ray-Ban | Wayfarer | $95 | Ebony, Tortoise, Red | shelf |
+| Red Wing | 875 Moc Toe Boots | $110 | Oro Legacy, Black Prairie | shelf |
+| Reebok | The Pump Court Highs | $82 | White/Navy, Black/Volt | shelf |
+| Rocawear | Embroidered Jorts | $28 | Dark Rinse, Light Wash, Black | rack, bin |
+| Schott | Perfecto Riding Jacket | $190 | Black, Oxblood | rack |
 | Starter | Satin Team Jacket | $85 | Raiders, Bulls, Hornets | rack |
+| Stetson | 4X Beaver Felt Hat | $90 | Silverbelly, Black, Chocolate | shelf |
 | The North Face | Nuptse 700 Puffer | $150 | Black, Yellow, Blue, Red | rack |
 | The North Face | Denali Fleece | $48 | Black, Purple, Grey | rack, bin |
 | Timberland | 6-Inch Premium Boot | $75 | Wheat, Black | shelf |
+| Timbuk2 | Classic Messenger | $36 | Black/Red, Navy/Sky, Olive/Orange | shelf |
 | Tommy Hilfiger | Colour Block Windbreaker | $65 | Flag | rack |
 | Tommy Hilfiger | Big Flag Tee | $24 | White, Navy, Red | rack, bin |
+| Tony Lama | Stitched Western Boots | $62 | Chestnut, Black, Bone | shelf |
+| Umbro | Checkered Soccer Shorts | $34 | Royal, Purple/Teal, Black, Kelly | rack, bin |
 | Vans | Old Skool | $32 | Black/White, Navy, Red | shelf |
+| Vera Bradley | Quilted Weekender | $26 | Raspberry Paisley, Blue Bandana, Java Floral | shelf |
 | Vintage (tag faded) | Nirvana Smiley Tee | $190 | Faded Black | rack, bin |
 | Vintage (tag faded) | Metal Tour Tee | $110 | Faded Black | rack, bin |
 | Vintage (tag faded) | Grateful Dead Tie-Dye Tee | $95 | Dye | rack, bin |
 | Vintage (tag faded) | NASCAR All-Over Tee | $60 | Black | rack, bin |
+| Volcom | Pyramid Stud Belt | $20 | Black/Silver, White/Black, Red/Silver | shelf |
 | Von Dutch | Trucker Hat | $45 | Black/White, Pink, Blue | shelf |
+| Wilsons Leather | Colour Block Moto Jacket | $58 | Black/Red, Black/Teal, White/Black | rack |
+| Woolrich | Buffalo Check Vest | $42 | Red/Black, Green/Black | rack |
+| Woolrich | Mountain Trapper Hat | $28 | Red/Black, Charcoal Plaid | shelf |
 | Wrangler | Pearl Snap Western Shirt | $28 | Blue Plaid, Rust Plaid | rack |
 | Wrangler | Cowboy Cut Jeans | $26 | Mid Wash, Dark Rinse, Light Wash, Black | rack |
 
-## Common (85)
+## Common (138)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
@@ -250,3 +425,56 @@
 | Time and Tru, Old Navy, No brand | Acrylic Plaid Scarf | $5 | Red, Grey, Camel | shelf |
 | No brand, Forever 21 | Drugstore Sunglasses | $3 | Black, Tortoise, Red | shelf |
 | No brand, Charlotte Russe | Chunky Bead Necklace | $3 | Turquoise, Coral, Black | shelf |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Gary's Gallbladder 5K Tee | $5 | White, Safety Yellow, Ash | rack, bin |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Y2K Readiness Team Tee | $9 | Royal, Heather Grey, Black | rack, bin |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Boardwalk Airbrush Tee | $9 | White, Black | rack, bin |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Casual Friday Necktie Tee | $5 | Heather Grey, White, Mustard | rack, bin |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Chili Cook-Off Judge Tee | $5 | Red, Black, Sand | rack, bin |
+| Jerzees, Hanes, Gildan, Fruit of the Loom | Glacier Cruise Crewneck | $9 | Teal, Ash, Navy | rack, bin |
+| Jerzees, Izod, George | Video Barn Staff Polo | $10 | Royal, Red, Black | rack, bin |
+| Basic Editions, Apt. 9, George | Backyard Flame Shirt | $14 | Black, Navy | rack, bin |
+| Apt. 9, Worthington, H&M, George | Going-Out Shirt | $8 | Burgundy, Electric Blue, Plum | rack |
+| Quacker Factory | Pumpkin Patch Cardigan | $15 | Midnight, Oatmeal, Moss | rack, bin |
+| Chaps, Izod, Croft & Barrow, St. John's Bay | Grandpa Elbow Patch Cardigan | $13 | Camel, Heather Grey, Forest | rack, bin |
+| White Stag, Jaclyn Smith, Basic Editions, Croft & Barrow | Tiny Print Turtleneck | $5 | Candy Canes, Little Apples, Mallards | rack, bin |
+| Worthington, Apt. 9, H&M, Merona | Keynote Turtleneck | $8 | Black, Charcoal, Camel, Cream | rack, bin |
+| Izod, Chaps, Dockers | Member-Guest Golf Quarter-Zip | $11 | Navy, Light Blue, Stone, Coral | rack, bin |
+| Jaclyn Smith, White Stag, Croft & Barrow | First Grade Teacher Sweater Vest | $10 | Navy, Red, Oatmeal | rack, bin |
+| Basic Editions, St. John's Bay, Croft & Barrow, George | Office Party Reindeer Vest | $12 | Forest, Red | rack, bin |
+| No Boundaries, Old Navy, Forever 21, Mossimo Supply Co. | Lace Layering Cami | $4 | Hot Pink, White, Black, Aqua | rack, bin |
+| Athletic Works, White Stag, Danskin Now, Basic Editions | Mall Walkers Track Jacket | $9 | Teal/Purple, Navy/Coral, Plum/Jade | rack |
+| No brand, Izod, George, White Stag | Regional Bank Fleece Vest | $9 | Charcoal, Navy, Heather Grey | rack |
+| White Stag, Basic Editions, St. John's Bay, Athletic Works | Lift Ticket Ski Parka | $17 | Pink/Teal, Purple/Yellow, Red/Royal | rack |
+| Charlotte Russe, No Boundaries, Candie's | Studded Pleather Moto Jacket | $14 | Cherry, Bubblegum, White | rack |
+| Worthington, Jaclyn Smith, White Stag | Shoulder Pad Power Blazer | $13 | Fuchsia, Houndstooth, Teal, Lipstick Red | rack |
+| No brand, Worthington | Gold Realtor Blazer | $14 | Gold, Burgundy, Kelly | rack |
+| Canyon River Blues, Route 66, Arizona Jean Co., Faded Glory | Art Room Overalls | $15 | Light Wash, Mid Wash, White | rack |
+| No Boundaries, Arizona Jean Co., Mossimo Supply Co., American Eagle | Embroidered Daisy Flares | $12 | Mid Wash, Dark Rinse, Light Wash | rack |
+| Lee, Canyon River Blues, Route 66, Arizona Jean Co. | Dad Jorts | $8 | Mid Wash, Light Wash, Black | rack, bin |
+| LuLaRoe | Extremely Printed Maxi Skirt | $12 | Donuts, Pineapples, Zigzag | rack, bin |
+| White Stag, Cherokee, St. John's Bay, Jaclyn Smith | Tiered Prairie Skirt | $10 | Turquoise, Brick, Denim Blue | rack, bin |
+| Athletic Works, Danskin Now | Rec League Bricklayers Jersey | $6 | Red/White, Royal/Gold, Forest/White | rack, bin |
+| Athletic Works, No brand | Fantasy League Last Place Jersey | $8 | Pink, Highlighter, Brown | rack, bin |
+| Payless, Athletic Works, Basic Editions, Old Navy | Dorm Shower Slides | $4 | Navy, Black, Royal | shelf |
+| No brand, Payless, Basic Editions, Faded Glory | Foam Garden Clogs | $5 | Lime, Orange, Purple, Navy | shelf |
+| Candie's | Wooden Platform Mules | $18 | Red, White, Black | shelf |
+| Payless | Dyed-to-Match Bridesmaid Pumps | $5 | Seafoam, Periwinkle, Peach, Teal | shelf |
+| Nine West, Worthington, Apt. 9 | Third Interview Pumps | $13 | Black, Nude, Cordovan, Leopard | shelf |
+| Payless, Candie's, Charlotte Russe | Line Dancing Boots | $15 | White/Pink, Red/White, Turquoise | shelf |
+| Bass | Weejuns Penny Loafers | $19 | Burgundy, Black, Tan | shelf |
+| No brand | Partner Summit Laptop Bag | $6 | Black, Navy | shelf |
+| No brand, Athletic Works | Theme Park Fanny Pack | $7 | Neon Pink, Purple, Teal | shelf |
+| Jaclyn Smith, Worthington, No brand | Sunday Best Handbag | $8 | White, Navy, Bone, Burgundy | shelf |
+| Cherokee, Candie's, No brand | Crochet Beach Bucket Bag | $7 | Natural/Coral, Natural/Navy, Rainbow | shelf |
+| No brand | French Club Beret | $5 | Black, Red, Navy | shelf |
+| No brand | Nana’s Crocheted Beret | $6 | Harvest, Berry | shelf |
+| No brand, Charlotte Russe | Bride Squad Cowboy Hat | $6 | Hot Pink, White, Holographic Lilac | shelf |
+| No brand, Route 66 | County Fair Straw Hat | $8 | Natural Straw, Bleached Straw | shelf |
+| No brand, Basic Editions, George | Ice Fishing Derby Trapper Hat | $9 | Blaze Orange, Loden | shelf |
+| Route 66, Lee, Canyon River Blues | Tooled Rodeo Buckle Belt | $13 | Saddle, Black | shelf |
+| Izod, Dockers, Chaps, Gap | Striped Web Belt | $4 | Navy/Green, Khaki/Red, Pink/Green | shelf |
+| No brand | Piano Key Scarf | $6 | Ivory/Ebony, Ebony/Red | shelf |
+| No brand | Every Leftover Yarn Scarf | $5 | All of Them, Mostly Browns | shelf |
+| No brand | Credit Union Giveaway Shades | $3 | Neon Green, Neon Orange, Hot Pink, Sky | shelf |
+| No brand | Mardi Gras Bead Strands | $3 | Purple, Green, Gold | shelf |
+| No brand, Forever 21, No Boundaries | Best Friends Half-Heart Necklace | $4 | Silver Tone, Gold Tone | shelf |

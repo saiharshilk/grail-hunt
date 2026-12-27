@@ -9,8 +9,8 @@ const ODDS: Record<Tier, number> = { grail: 0.006, hype: 0.032, mid: 0.2, filler
 /** How often staff recognise a piece, and the share of its resale value they then ask. */
 const SPOTTED: Record<Tier, { chance: number; from: number; to: number }> = {
   filler: { chance: 0, from: 0, to: 0 },
-  mid: { chance: 0.8, from: 0.42, to: 0.85 },
-  hype: { chance: 0.82, from: 0.4, to: 0.75 },
+  mid: { chance: 0.87, from: 0.42, to: 0.85 },
+  hype: { chance: 0.86, from: 0.4, to: 0.75 },
   grail: { chance: 0.72, from: 0.3, to: 0.6 },
 };
 const TIERS = Object.keys(ODDS) as Tier[];

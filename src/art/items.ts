@@ -87,7 +87,10 @@ function insideOut(mat: THREE.MeshStandardMaterial, color: string) {
     s.uniforms.scan = scan;
     s.vertexShader = 'varying float vRise;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRise = position.y;');
     // below the scan line a piece is only a brown shape
-    s.fragmentShader = 'uniform vec3 insideColor;\nuniform float scan;\nvarying float vRise;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'uniform vec3 insideColor;\nuniform float scan;\nvarying float vRise;\n' + s.fragmentShader
+      // flat swatches (soles, lenses, fur) have no cloth to bump
+      .replace('#include <normal_fragment_maps>', `if (vMapUv.y < ${MAIN}) {\n#include <normal_fragment_maps>\n}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
       if (!gl_FrontFacing) diffuseColor.rgb = insideColor * 0.5;
       if (vRise < scan) diffuseColor.rgb = vec3(0.2, 0.135, 0.09) * vColor.r;`);
   };
