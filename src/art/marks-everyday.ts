@@ -5,7 +5,6 @@ import type { Painter } from './painter';
 
 type P = Painter;
 type Pt = [number, number];
-type Box = [number, number];
 
 // ---------- ways of making a mark ----------
 /** One glued-on stone, light catching the top left. */
@@ -53,7 +52,7 @@ export const quilt = (p: P, s: number, col: string, lw = 0.16) =>
 /** Scatter a drawing evenly over the whole piece. */
 export const sprinkle = (p: P, s: number, fn: (x: number, y: number, r: number, i: number) => void) =>
   p.both(() => { let n = 0; p.tile(s, s, (x, y) => fn(x + p.rng.range(-0.12, 0.12) * s, y + p.rng.range(-0.12, 0.12) * s, p.rng.range(-0.5, 0.5), n++), true); });
-const oval = (p: P, x: number, y: number, rx: number, ry: number, col: string, rot = 0, stroke?: string, lw = 0.2) => {
+export const oval = (p: P, x: number, y: number, rx: number, ry: number, col: string, rot = 0, stroke?: string, lw = 0.2) => {
   const c = p.ctx;
   c.beginPath();
   c.ellipse(x, y, rx, ry, rot, 0, 7);
@@ -61,7 +60,6 @@ const oval = (p: P, x: number, y: number, rx: number, ry: number, col: string, r
   c.fill();
   if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
 };
-export { oval };
 export const heart = (p: P, x: number, y: number, w: number, col: string, stroke?: string, lw = 3) =>
   p.path('M50 92C20 70 2 48 6 26C10 6 36 4 50 26C64 4 90 6 94 26C98 48 80 70 50 92Z', x, y, w, 100, col, stroke, lw);
 
@@ -181,8 +179,6 @@ export const wingtip = (p: P, col: string, line: string) => {
   p.path('M100 6C90 5 82 8 76 12C80 16 74 20 64 24C74 26 72 32 60 42H100Z', 50, 21, 100, [100, 42], col, line, 0.4);
   for (const k of [0, 1.3]) p.path('M70 14C76 18 70 20 62 23C70 26 70 31 58 38', 50 - k, 21, 100, [100, 42], undefined, line, 0.35);
 };
-export const batwingBib = (p: P, x: number, y: number, w: number, h: number, fill: string, line: string) =>
-  p.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h * 0.36], [x, y + h / 2], [x - w / 2, y + h * 0.36]], fill, line, 0.25);
 
 // ---------- things people embroidered, ironed on or paid extra for ----------
 export const pumpkin = (p: P, x: number, y: number, w: number, face = false) => {
@@ -289,4 +285,3 @@ export const FLAKE = ['...w...w...', '...ww.ww...', '....w.w....', 'ww..www..ww'
 export const TREE = ['...g...', '..ggg..', '..ggg..', '.ggggg.', '..ggg..', '.ggggg.', 'ggggggg', '...t...'];
 /** Eight-petal rose from a Setesdal yoke. */
 export const ROSE = ['.....w.....', 'ww..www..ww', 'www.www.www', '.www.w.www.', '..ww...ww..', 'www..w..www', '..ww...ww..', '.www.w.www.', 'www.www.www', 'ww..www..ww', '.....w.....'];
-export type { Box };

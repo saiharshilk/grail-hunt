@@ -195,11 +195,11 @@ mid('umbro', 'Checkered Soccer Shorts', 'shorts', 34, 'nylon', 'Royal #2450a8 #1
   p.both(() => p.tile(5, 5, (x, y, i, j) => { if ((i + j) % 2) p.rect(x, y, 5, 5, c.b); }));
   p.front(() => { e.umbro(p, 17, 38, 9, '#f4f2ec'); p.text('UMBRO', 17, 43.6, { font: 'futura', size: 2.6, color: '#f4f2ec' }); });
 }, { era: '1993', slots: () => ({ cord: '#f4f2ec' }) });
-mid('nautica', 'Competition Quarter-Zip Fleece', 'quarterzip', 36, 'fleece', 'Navy/Yellow #1b2a52 #e8c22e #f1efe9|Red/Navy #b0202c #1b2a52 #f1efe9|Forest/Cream #2c4d3a #e6dcc2 #1b2a52', (p, c) => {
+mid('nautica', 'Competition Quarter-Zip Fleece', 'quarterzip', 36, 'fleece', 'Navy/Yellow #1b2a52 #e8c22e #f1efe9|Red/Navy #b0202c #1b2a52 #f1efe9|Forest/Navy #2c4d3a #1b2a52 #e6dcc2', (p, c) => {
   p.fill(c.a);
   p.both(() => p.rect(-70, -10, 140, 27, c.b).rect(-70, 17, 140, 5, c.c));
   p.sleeves(c.a, 0.28, 1);
-  p.front(() => p.text('NAUTICA', 0, 32, { font: 'sansBold', size: 6, color: c.c, spacing: 0.04 }).text('COMPETITION', 0, 37.6, { font: 'sansBold', size: 2.5, color: c.b, spacing: 0.24 }))
+  p.front(() => p.text('NAUTICA', 0, 32, { font: 'sansBold', size: 6, color: c.c, spacing: 0.04 }).text('COMPETITION', 0, 37.6, { font: 'sansBold', size: 2.5, color: c.name.startsWith('Navy') ? c.b : c.c, spacing: 0.24 }))
     .back(() => p.text('NAUTICA', 0, 32, { font: 'sansBold', size: 6, color: c.c, spacing: 0.04 }));
 }, { era: '90s', slots: (c) => ({ metal: STEEL, trim: c.a }), ribs: (c) => [c.a] });
 mid('fubu', '05 Football Jersey', 'jersey', 46, 'mesh', 'Navy/Gold #18284e #e8b92e #f1efe9|Red/White #b0202c #f1efe9 #1b1b1d|Black/Red #1b1b1d #b0202c #f1efe9', (p, c) => {
@@ -341,7 +341,7 @@ junk(['quacker'], 'Pumpkin Patch Cardigan', 'cardigan', 15, 'knit', 'Midnight #1
 }, { era: 'October only', slots: () => ({ button: '#e07a22' }), ribs: (c) => [c.a, ['#e07a22']], note: 'She has one of these for every holiday, including Arbor Day.' });
 junk(['chaps', 'izod', 'croft', 'stjohns'], 'Grandpa Elbow Patch Cardigan', 'cardigan', 13, 'cable', 'Camel #b48a5a #5b3823|Heather Grey #8f9194 #3a3b40|Forest #3a5240 #6b4226', (p, c) => {
   p.fill(c.a);
-  p.onSleeves((_, L) => { e.oval(p, 0, L * 0.52, 4.6, 6.4, c.b); p.circle(0, 0, 0); });
+  p.onSleeves((_, L) => e.oval(p, 0, L * 0.52, 4.6, 6.4, c.b));
   p.front(() => { for (const s of [-1, 1]) p.poly([[s * 7, 44], [s * 19, 44], [s * 19, 57], [s * 7, 57]], shade(c.a, -0.06), shade(c.a, -0.45), 0.25).rect(s > 0 ? 7 : -19, 44, 12, 1.6, c.b); });
 }, { slots: (c) => ({ button: c.b }), note: 'Butterscotch in the left pocket. It is not negotiable.' });
 junk(['whitestag', 'jaclyn', 'basiced', 'croft'], 'Tiny Print Turtleneck', 'turtleneck', 5, 'jersey', 'Candy Canes #f3f0e8 #c4262e|Little Apples #22304f #c4262e|Mallards #2f4b38 #b08850', (p, c) => {
@@ -453,7 +453,7 @@ junk(['athleticworks', 'unbranded'], 'Fantasy League Last Place Jersey', 'jersey
 // =====================================================================  FILLER: shoes
 junk(['payless', 'athleticworks', 'basiced', 'oldnavy'], 'Dorm Shower Slides', 'slide', 4, 'leather', 'Navy #22304f #f1ede2|Black #1c1c1f #c9ccd0|Royal #2b4c9b #f2d13b', (p, c) => {
   p.fill(c.a);
-  p.front(() => { p.rect(46, 0, 34, 42, shade(c.a, 0.08)); for (let i = 0; i < 4; i++) p.rect(48 + i * 8.6, 0, 3.6, 42, shade(c.a, i % 2 ? 0.2 : 0.14)); p.rect(54, 14, 18, 12, c.b).text('SPORT', 63, 20.4, { font: 'futuraIt', size: 5.4, color: c.a }); });
+  p.front(() => { p.rect(46, 0, 34, 42, shade(c.a, 0.08)); for (let i = 0; i < 4; i++) p.rect(48 + i * 8.6, 0, 3.6, 42, shade(c.a, i % 2 ? 0.2 : 0.14)); p.rect(54, 14, 18, 12, c.b).text('SPORT', 63, 20.4, { font: 'futuraIt', size: 5, color: c.a, max: 15 }); });
 }, { slots: (c) => ({ sole: c.a, outsole: shade(c.a, -0.2), inner: shade(c.a, -0.15), trim: c.a }), weight: 1.5, note: 'Four years of communal tile, professionally ignored.' });
 junk(['unbranded', 'payless', 'basiced', 'fadedglory'], 'Foam Garden Clogs', 'clog', 5, 'leather', 'Lime #a3c83a|Orange #e8782a|Purple #6a4a9a|Navy #26324f', (p, c) => {
   p.fill(c.a);
@@ -496,7 +496,7 @@ junk(['unbranded'], 'Partner Summit Laptop Bag', 'messenger', 6, 'nylon', 'Black
 junk(['unbranded', 'athleticworks'], 'Theme Park Fanny Pack', 'beltbag', 7, 'nylon', 'Neon Pink #f0508c #1fb0b0 #f2e34a|Purple #6a3fa0 #f2a02e #4ad0b8|Teal #1f9a9a #f0508c #f2e34a', (p, c) => {
   p.fill(c.a);
   p.both(() => { p.poly([[-20, 9], [20, 5], [20, 16], [-20, 16]], c.b).poly([[-20, 8.2], [20, 4.2], [20, 5], [-20, 9]], '#1b1b1d'); for (let i = 0; i < 26; i++) { const x = p.rng.range(-15, 15), y = p.rng.range(0, 14), a = p.rng.next() * 6; i % 3 ? p.poly([[x, y], [x + Math.cos(a) * 1.6, y + Math.sin(a) * 1.6]], undefined, c.c, 0.35, false) : p.poly([[x, y], [x + 1.1, y + 0.3], [x + 0.4, y + 1.2]], '#1b1b1d'); } });
-  p.front(() => { p.rect(-7.4, 4.6, 14.8, 5.6, '#fbf8ee').text('WONDER GULCH', 0, 6.4, { font: 'western', size: 1.7, color: '#6a3fa0' }).text('I rode the Twister ’92', 0, 8.8, { font: 'script', size: 1.9, color: '#d8447c' }); });
+  p.front(() => { p.rect(-7.4, 4.6, 14.8, 5.6, '#fbf8ee').text('WONDER GULCH', 0, 6.4, { font: 'western', size: 1.7, color: '#6a3fa0', max: 13.4 }).text('I rode the Twister ’92', 0, 8.8, { font: 'script', size: 1.9, color: '#d8447c', max: 13 }); });
 }, { era: '1992', slots: (c) => ({ trim: '#1b1b1d', metal: '#2a2a2e', cord: c.b }), weight: 1.2, note: 'Sunscreen in the front pocket, expired during a previous administration.' });
 junk(['jaclyn', 'worthington', 'unbranded'], 'Sunday Best Handbag', 'handbag', 8, 'leather', 'White #ece8de|Navy #22304f|Bone #d3c3a4|Burgundy #6b2430', (p, c) => {
   p.fill(c.a);
