@@ -111,8 +111,6 @@ export const hardRock = (p: P, x: number, y: number, w: number, city: string, in
   p.text('Hard Rock', x, y - w * 0.11, { font: 'script', size: w * 0.29, color: '#5a3013', max: w * 1.02 }).text('CAFE', x, y + w * 0.075, { font: 'futura', size: w * 0.15, color: '#5a3013', spacing: 0.12 });
   p.text(city, x, y + w * 0.64, { font: 'futura', size: w * 0.14, color: ink, spacing: 0.06, max: w * 1.2 });
 };
-export const spade = (p: P, x: number, y: number, w: number, col: string) =>
-  p.path('M50 2C58 26 94 40 92 64C90 82 66 84 55 70C55 82 58 92 66 98H34C42 92 45 82 45 70C34 84 10 82 8 64C6 40 42 26 50 2Z', x, y, w, 100, col);
 /** Letters locked in a ring, repeated in staggered rows. */
 export const ringMono = (p: P, letters: string, bg: string, fg: string, s: number) => {
   p.fill(bg);
