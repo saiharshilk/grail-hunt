@@ -149,16 +149,18 @@ export class UI {
     f.innerHTML = `<div class="digbar"><div><b>${sign.toLowerCase()}. Bag ${this.g.s.bag.length}/${this.g.s.capacity}, ${usd(this.g.total)}</b><span>${tip}</span></div><button class="alt" data-act="back"><kbd>Q</kbd>Done</button></div>`;
   }
   /** Markers floating over the heap: pull rings, and a tag on anything you have freed. */
-  marks(list: { x: number; y: number; text: string; up: boolean; on: boolean }[] | null) {
+  marks(list: { x: number; y: number; text: string; kind: 'pull' | 'up' | 'old'; on: boolean; color?: string }[] | null) {
     const m = $('#marks');
     m.hidden = !list;
     if (!list) { $('#seen').hidden = true; return; }
     while (m.children.length < list.length) m.append(document.createElement('div'));
     while (m.children.length > list.length) m.lastElementChild!.remove();
     list.forEach((k, i) => {
-      const e = m.children[i] as HTMLElement, c = `${k.up ? 'up' : ''}${k.on ? ' on' : ''}`;
+      const e = m.children[i] as HTMLElement, c = `${k.kind}${k.on ? ' on' : ''}`;
       if (e.className !== c) e.className = c;
       if (e.textContent !== k.text) e.textContent = k.text;
+      const r = k.color ?? '';
+      if (e.dataset.r !== r) { e.dataset.r = r; e.style.setProperty('--r', r); }
       e.style.transform = `translate(${k.x}px,${k.y}px) translate(-50%,-50%)`;
     });
   }

@@ -117,7 +117,7 @@ export class Displays {
     const h = this.holders.get(id)!, s = h.slots[i];
     if (h.c.kind === 'bin') {
       s.item = item;
-      item ? this.piles.get(id)!.put(i, item) : this.piles.get(id)!.take(i);
+      item ? this.piles.get(id)!.put(i, item, this.browse?.side) : this.piles.get(id)!.take(i);
       this.dirty = true;
       return;
     }
@@ -216,6 +216,7 @@ export class Displays {
       this.dropHi();
       b.focus = i;
       b.t = 0;
+      this.heading = d;
       if (this.pile) { this.pile.focus = i; return true; }
       b.h.slots[i].swayV += dir * 2.6;
       for (const q of [i - d, i - 2 * d]) if (b.h.slots[q]) b.h.slots[q].swayV -= dir * 1.4;
@@ -247,6 +248,14 @@ export class Displays {
     }
     return false;
   }
+  /** On to the next piece nobody has looked at. */
+  advance() {
+    const b = this.browse, p = this.pile;
+    if (!b || !p) return;
+    const rank = (i: number) => ({ up: 0, hidden: 10, aside: 99, gone: 999 })[p.spots[i].state] + Math.abs((i % 4) - (b.focus % 4)) + (Math.floor(i / 4) === Math.floor(b.focus / 4) ? 0 : 0.5);
+    const best = p.spots.map((_, i) => i).sort((x, y) => rank(x) - rank(y))[0];
+    if (rank(best) < 99) b.focus = p.focus = best;
+  }
   dropHi() {
     if (!this.focusHi) return;
     this.focusHi.hi.removeFromParent();
@@ -276,7 +285,6 @@ export class Displays {
     const b = this.browse;
     const h = b?.h ?? this.settling?.h;
     if (!h || h.c.kind === 'bin') return;
-    this.dirty = true;
     if (b) b.t += dt;
     else if (this.settling && (this.settling.t -= dt) <= 0) {
       for (const s of h.slots) if (s.obj && s.item) this.home(h, s, s.obj, DESIGN[s.item.design].model);
@@ -285,6 +293,7 @@ export class Displays {
     }
     const n = h.slots.length;
     const fx = b ? this.focusX(h, b.focus) : 0;
+    let stir = 0;
     const L = h.x - h.w / 2 + 0.07, Rr = h.x + h.w / 2 - 0.07, gap = 0.34;
     h.slots.forEach((s, i) => {
       if (!s.obj) return;
@@ -297,22 +306,62 @@ export class Displays {
         } else if (i < b.focus) tx = Math.min(s.pos.x, L + (i / Math.max(1, b.focus - 1 || 1)) * (fx - gap - L));
         else tx = Math.max(s.pos.x, fx + gap + ((i - b.focus - 1) / Math.max(1, n - 2 - b.focus)) * (Rr - fx - gap));
       }
+      const x0 = s.x, o0 = s.out, y0 = s.yaw;
       s.x = damp(s.x, tx, 11, dt);
       s.out = damp(s.out, out, 9, dt);
       const dy = Math.atan2(Math.sin(yaw - s.yaw), Math.cos(yaw - s.yaw));
       s.yaw += dy * (1 - Math.exp(-9 * dt));
       s.swayV += (-s.sway * 70 - s.swayV * 5) * dt;
       s.sway += s.swayV * dt;
+      stir = Math.max(stir, Math.abs(s.x - x0), Math.abs(s.out - o0), Math.abs(s.yaw - y0), Math.abs(s.swayV) * 0.004);
       const o = this.focusHi?.slot === s ? this.focusHi.hi : s.obj;
       o.position.set(s.x, s.pos.y - hookOf(DESIGN[s.item!.design].model), s.pos.z + s.out);
       o.rotation.set(0, s.yaw, s.sway * 0.16);
     });
+    this.still = stir < 0.0008;
+    if (!this.still) this.dirty = true;
     if (b) this.sharpen(b, h.slots[b.focus]);
+  }
+  /** nothing on the open rack is swinging */
+  still = true;
+  /** what the player is likely to look at next, nearest first */
+  private upcoming(): Item[] {
+    const b = this.browse;
+    if (!b) return [];
+    const p = this.pile, at = (i: number) => b.h.slots[i]?.item;
+    if (p) return p.spots.map((s, i) => (s.state === 'up' ? i : -1)).filter((i) => i >= 0).sort((x, y) => Math.abs(x - b.focus) - Math.abs(y - b.focus)).slice(0, 2).map((i) => at(i)!).filter(Boolean);
+    const out: Item[] = [];
+    for (const d of [this.heading, -this.heading]) for (let i = b.focus + d; i >= 0 && i < b.h.slots.length; i += d) if (at(i)) { out.push(at(i)!); break; }
+    return out;
+  }
+  private heading = 1;
+  /** Paint the next piece while nothing is moving, so opening it later never stutters. */
+  prepare(paint: (it: Item, price: { now: number; was: number }) => void) {
+    const b = this.browse;
+    if (!b || b.t < 0.35 || (this.pile ? this.pile.busy : !this.still)) return;
+    const it = this.upcoming().find((i) => !this.f.has(i));
+    if (it) paint(it, { now: this.game.price(it), was: it.price });
+  }
+  /** Take the piece itself out of the shop while it is in your hands. */
+  hold(id: string, i: number, held: boolean) {
+    const p = this.piles.get(id), o = this.holders.get(id)?.slots[i]?.obj;
+    if (p) p.hold(i, held);
+    else if (o) o.visible = !held;
+    this.dirty = true;
+  }
+  /** Middle and height of a piece in the shop, to start the close-up from the same place. */
+  outline(id: string, i: number, mid: THREE.Vector3) {
+    const p = this.piles.get(id);
+    if (p) { p.marker(i, mid, 0); return 0.36; }
+    const s = this.holders.get(id)!.slots[i], model = DESIGN[s.item!.design].model, b = this.f.shape(model).box, o = s.obj!;
+    b.getCenter(mid).applyQuaternion(o.quaternion).add(o.position);
+    return b.max.y - b.min.y;
   }
   /** Swap the piece in front of you for the detailed version once you stop on it. */
   private sharpen(b: NonNullable<Displays['browse']>, s: Slot) {
     if (this.focusHi?.slot === s) return true;
-    if (b.t < 0.13 || !s.item || !s.obj) return false;
+    // painting it takes a moment, so wait until the rack has stopped unless it is ready
+    if (!s.item || !s.obj || (!this.f.has(s.item) && (b.t < 0.3 || !this.still))) return false;
     this.dropHi();
     const it = s.item;
     const hi = this.f.high(it, { now: this.game.price(it), was: it.price });

@@ -13,7 +13,7 @@ import { UI, usd } from './ui/ui';
 import { Displays, type Target } from './world/displays';
 import { makePeople } from './world/people';
 import { EYE, Player } from './world/player';
-import { Stage } from './world/stage';
+import { Stage, type From } from './world/stage';
 import { Store } from './world/store';
 
 type Mode = 'title' | 'roam' | 'browse' | 'look' | 'phone' | 'modal';
@@ -67,6 +67,7 @@ const save = () => game.save();
 // ---------- modes ----------
 function setMode(m: Mode) {
   mode = m;
+  canvas.style.cursor = '';
   ui.hud(m !== 'title', m === 'look');
   ui.dot(m === 'roam' && !touch);
   if (m !== 'roam') {
@@ -128,7 +129,7 @@ function flip(dir: number) {
 /** Work on one spot in the bin: tug at the heap, or pick up what came loose. */
 function dig(i = shelves.browse!.focus) {
   const b = shelves.browse, pile = shelves.pile;
-  if (!b || !pile || !pile.spots[i] || pile.spots[i].state === 'gone') return;
+  if (mode !== 'browse' || !b || !pile || !pile.spots[i] || pile.spots[i].state === 'gone') return;
   b.focus = pile.focus = i;
   const st = pile.spots[i].state;
   if (st === 'hidden') {
@@ -136,7 +137,7 @@ function dig(i = shelves.browse!.focus) {
     sfx.play(out ? 'tag' : 'grab');
     if (out && it) { game.s.loose.push(it.uid); save(); }
     drawFlip();
-  } else if (shelves.focused) openLook(shelves.focused, 'browse', b.h.c.id, i);
+  } else if (shelves.focused && !pile.rising(i)) openLook(shelves.focused, 'browse', b.h.c.id, i);
 }
 const at3 = new THREE.Vector3();
 function markers() {
@@ -144,8 +145,9 @@ function markers() {
   if (!pile) return ui.marks(null);
   ui.marks(pile.spots.flatMap((s, i) => {
     if (s.state === 'gone') return [];
-    pile.marker(i, at3).project(camera);
-    return [{ i, x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, up: s.state !== 'hidden', on: i === shelves.browse!.focus, text: s.state === 'hidden' ? `${s.done}/${s.pulls}` : s.state === 'up' ? 'Inspect' : 'Seen' }];
+    pile.marker(i, at3, shelves.browse!.side).project(camera);
+    const it = s.item;
+    return [{ i, x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, kind: s.state === 'hidden' ? 'pull' : s.state === 'up' ? 'up' : 'old', on: i === shelves.browse!.focus, color: it && s.state === 'aside' ? RARITY[rarityOf(DESIGN[it.design])].color : undefined, text: s.state === 'hidden' ? '●'.repeat(s.done) + '○'.repeat(s.pulls - s.done) : s.state === 'up' ? 'Inspect' : it ? brandName(it) : '' }];
   }));
 }
 function nearestMark(x: number, y: number) {
@@ -153,7 +155,7 @@ function nearestMark(x: number, y: number) {
   let best = -1, bd = Math.max(70, Math.min(W, H) * 0.16);
   pile?.spots.forEach((s, i) => {
     if (s.state === 'gone') return;
-    pile.marker(i, at3).project(camera);
+    pile.marker(i, at3, shelves.browse!.side).project(camera);
     const d = Math.hypot(((at3.x + 1) / 2) * W - x, ((1 - at3.y) / 2) * H - y) - (s.state === 'up' ? 25 : 0);
     if (d < bd) { bd = d; best = i; }
   });
@@ -167,9 +169,18 @@ function closeBrowse() {
 
 function openLook(item: Item, from: NonNullable<typeof look>['from'], id?: string, slot?: number) {
   look = { item, from, id, slot };
+  // it flies up from its place on the rack, shelf or heap, and leaves a gap behind
+  let start: From | undefined;
+  if (id !== undefined && slot !== undefined) {
+    const side = shelves.browse?.side ?? 1, tall = shelves.outline(id, slot, at3), d = camera.position.distanceTo(at3), pile = shelves.piles.has(id);
+    at3.project(camera);
+    start = { x: ((at3.x + 1) / 2) * W, y: ((1 - at3.y) / 2) * H, h: ((tall / d) * H) / (2 * Math.tan((camera.fov * Math.PI) / 360)), flat: pile, yaw: from === 'browse' ? 0 : 0.5 * side };
+    if (reduced) start = undefined;
+  }
   shelves.dropHi();
+  if (id !== undefined && slot !== undefined) shelves.hold(id, slot, true);
   setMode('look');
-  stage.open(item, from === 'phone' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera);
+  stage.open(item, from === 'phone' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera, start);
   sfx.play('open');
   // a piece out of the bins goes straight under the scanner
   if (from === 'browse' && shelves.pile && !game.s.read.includes(item.uid)) readLabel();
@@ -184,12 +195,14 @@ function drawCard(fresh = false) {
 function closeLook() {
   const l = look;
   look = null;
+  if (l?.id !== undefined && l.slot !== undefined) shelves.hold(l.id, l.slot, false);
   if (l?.from === 'browse' && l.slot !== undefined) shelves.pile?.aside(l.slot);
   stage.close();
   ui.calm();
   ui.clear();
   if (l?.from === 'phone') openPhone();
   else if (l?.from === 'browse' && shelves.refocus()) {
+    shelves.advance();
     setMode('browse');
     drawFlip();
   } else if (l?.from === 'browse') closeBrowse();
@@ -197,7 +210,8 @@ function closeLook() {
 }
 
 function readLabel() {
-  if (!look || look.scanning || game.s.read.includes(look.item.uid)) return;
+  if (look?.scanning) return stage.hurry();
+  if (!look || game.s.read.includes(look.item.uid)) return;
   const l = look, r = rarityOf(DESIGN[l.item.design]);
   l.scanning = true;
   ui.scan(l.item);
@@ -446,11 +460,24 @@ canvas.addEventListener('pointerdown', (e) => {
     grabMouse(true);
   }
   if (mode === 'phone') return roam();
+  // with a mouse the pull happens on the press, not when the button comes back up
+  if (mode === 'browse' && shelves.pile && !isTouch) {
+    const i = nearestMark(e.clientX, e.clientY);
+    if (i >= 0) dig(i);
+    return;
+  }
+  if (mode === 'look' && look?.scanning) stage.hurry();
   try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ }
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, stick: isTouch && mode === 'roam' && e.clientX < innerWidth * 0.42 && ![...fingers.values()].some((f) => f.stick), moved: 0 });
 });
 canvas.addEventListener('pointermove', (e) => {
   if (player.locked && mode === 'roam') return player.look(e.movementX, e.movementY);
+  if (mode === 'browse' && shelves.pile && e.pointerType === 'mouse') {
+    const i = nearestMark(e.clientX, e.clientY);
+    canvas.style.cursor = i >= 0 ? 'pointer' : '';
+    if (i >= 0 && i !== shelves.browse!.focus) { shelves.browse!.focus = shelves.pile.focus = i; drawFlip(); }
+    return;
+  }
   const f = fingers.get(e.pointerId);
   if (!f) return;
   const dx = e.clientX - f.x, dy = e.clientY - f.y;
@@ -613,6 +640,7 @@ function frame(now: number) {
     aim();
   }
   camera.updateMatrixWorld();
+  if (mode === 'browse') shelves.prepare((it, price) => stage.paint(it, price, renderer));
   markers();
   ui.pump();
   if (shelves.dirty) {
@@ -642,13 +670,16 @@ requestAnimationFrame(frame);
   ui.thumb = (i) => stage.thumb(i, renderer);
   scene.add(shelves.group, ...people.all.map((p) => p.group));
   await shelves.build((d, t) => ui.progress(0.6 + (d / t) * 0.4));
+  // draw one of everything now so the first close-up does not stutter
+  const sample = Object.values(game.s.stock).flat().find(Boolean);
+  if (sample) stage.prime(sample, renderer);
   camera.position.set(0, EYE, 5);
   ready = true;
   last = performance.now();
   ui.progress(1);
   ui.ready();
   document.title = 'Grail Hunt';
-  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, announce } });
+  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, get stage() { return stage; }, announce } });
 })().catch((e) => {
   console.error(e);
   ui.broken(String((e as Error).message ?? e));

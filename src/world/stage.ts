@@ -3,6 +3,9 @@ import { isGarment, type ItemFactory } from '../art/items';
 import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
 
+/** Where a piece was on screen when you picked it up: pixels, and whether it was lying down. */
+export interface From { x: number; y: number; h: number; flat: boolean; yaw: number }
+
 /** Holding one piece up to the light: the shop goes soft behind it and you can turn it over. */
 export class Stage {
   readonly scene = new THREE.Scene();
@@ -44,7 +47,7 @@ export class Stage {
     this.scene.add(this.bg);
   }
 
-  open(it: Item, price: { now: number; was: number } | undefined, renderer: THREE.WebGLRenderer, world: THREE.Scene, cam: THREE.PerspectiveCamera) {
+  open(it: Item, price: { now: number; was: number } | undefined, renderer: THREE.WebGLRenderer, world: THREE.Scene, cam: THREE.PerspectiveCamera, from?: From) {
     renderer.setRenderTarget(this.rt);
     renderer.render(world, cam);
     renderer.setRenderTarget(null);
@@ -64,21 +67,35 @@ export class Stage {
     this.pivot.clear();
     this.pivot.add(g);
     this.mask(-99, true);
-    this.yaw = isGarment(model) ? 0.9 : 1.4;
+    this.tall = isGarment(model) ? s.y + 0.1 : s.y;
+    this.from = from ?? null;
+    this.intro = from ? 0 : 1;
+    this.yaw = from ? (from.flat ? 0.25 : isGarment(model) ? from.yaw : 0) : isGarment(model) ? 0.9 : 1.4;
     this.vy = 0;
     this.pitch = isGarment(model) ? 0 : 0.16;
     this.home = isGarment(model) ? 0 : -0.42;
-    this.zoom = 0.8;
+    this.zoom = from ? 1 : 0.8;
     this.zoomTo = 1;
     this.t = 0;
     this.held = false;
     this.after = this.bg.material.uniforms.dim.value = 1;
   }
+  private from: From | null = null;
+  private intro = 1;
+  private tall = 1;
+  /** Impatient clicks speed an ordinary scan up. The big ones take their time. */
+  hurry() {
+    const s = this.scanning;
+    if (!s || s.dim < 0.3) return;
+    const now = performance.now(), k = (now - s.from) / 1000 / s.len;
+    s.len *= 0.35;
+    s.from = now - k * s.len * 1000;
+    s.dim = 0.29;
+  }
   private home = 0;
   private held = false;
   private scanning: { from: number; len: number; dim: number; lo: number; hi: number; done: () => void } | null = null;
-  private line = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.014), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4.6), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthTest: false }));
-  /** Hide the piece as a silhouette, then uncover it from the top down. */
+  /** Dim the piece, then light it up from the top down. */
   scan(len: number, dim: number, done: () => void) {
     if (!this.hi || !this.item) return done();
     const b = this.f.shape(DESIGN[this.item.design].model).box;
@@ -86,14 +103,11 @@ export class Stage {
     this.home = Math.round(this.home / (Math.PI * 2)) * Math.PI * 2;
     this.held = false;
     this.zoomTo = 1;
-    this.line.scale.x = (b.max.x - b.min.x) * 1.25;
-    this.line.position.set(0, 0, b.max.z + 0.03);
-    this.hi.add(this.line);
     this.mask(this.scanning.hi, false);
   }
   private mask(y: number, extras: boolean) {
     this.hi?.traverse((o) => {
-      if (!(o instanceof THREE.Mesh) || o === this.line) return;
+      if (!(o instanceof THREE.Mesh)) return;
       const u = (o.material as THREE.Material).userData.scan as { value: number } | undefined;
       if (u) u.value = y;
       else if (o.name !== 'hanger') o.visible = extras;
@@ -109,7 +123,6 @@ export class Stage {
     this.after = 0.55 + 0.45 * s.dim;
     // hold on the shape first, sweep, and slow down near the end
     const e = Math.max(0, (k - 0.25) / 0.75), y = s.hi + (s.lo - s.hi) * (e < 0.7 ? e * 1.15 : 0.805 + (e - 0.7) * 0.65);
-    this.line.position.y = y;
     this.mask(y, false);
     if (k < 1) return;
     this.endScan();
@@ -118,7 +131,6 @@ export class Stage {
   private after = 1;
   private endScan() {
     this.scanning = null;
-    this.line.removeFromParent();
     this.mask(-99, true);
   }
   close() {
@@ -158,17 +170,42 @@ export class Stage {
       this.vy *= Math.exp(-6 * dt);
     } else this.yaw += (this.home - this.yaw) * (1 - Math.exp(-6 * dt));
     this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-9 * dt));
-    this.pivot.rotation.set(this.pitch, this.yaw + Math.sin(this.t * 0.9) * 0.02, Math.sin(this.t * 1.3) * 0.006);
+    this.intro = Math.min(1, this.intro + dt / 0.42);
+    const far = (1 - this.intro) ** 3, f = this.from;
+    this.pivot.rotation.set(this.pitch - (f?.flat ? far * 0.95 : 0), this.yaw + Math.sin(this.t * 0.9) * 0.02, Math.sin(this.t * 1.3) * 0.006);
     // keep the piece centred in whatever the info card leaves free
     const fw = w - side, fh = h - below - top;
     this.cam.aspect = w / h;
-    this.cam.setViewOffset(w, h, side / 2, (below - top) / 2, w, h);
     const need = Math.max(this.size / (fh / h), (this.size * 1.12) / ((fw / h))) * 1.12;
-    this.cam.position.set(0, 0, need / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / this.zoom);
+    // it comes to you from wherever it was lying or hanging
+    const near = (a: number, b: number) => a + (b - a) * far;
+    const ox = side / 2, oy = (below - top) / 2, grow = f ? near(1, Math.min(1, ((f.h / h) * need) / this.tall)) : 1;
+    this.cam.setViewOffset(w, h, f ? near(ox, w / 2 - f.x) : ox, f ? near(oy, h / 2 - f.y) : oy, w, h);
+    this.cam.position.set(0, 0, need / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / this.zoom / grow);
     this.cam.updateProjectionMatrix();
     this.bg.material.uniforms.k.value = Math.min(1, this.t * 5);
     this.bg.material.uniforms.a.value = w / h;
     r.render(this.scene, this.cam);
+  }
+
+  /** Paint and upload a piece ahead of time. */
+  paint(it: Item, price: { now: number; was: number }, r: THREE.WebGLRenderer) {
+    this.f.high(it, price).traverse((o) => {
+      const m = o instanceof THREE.Mesh ? (o.material as THREE.MeshStandardMaterial) : null;
+      for (const t of [m?.map, m?.normalMap]) if (t) r.initTexture(t);
+    });
+  }
+  /** Build every shader the close-up needs while the loading bar is still up. */
+  prime(it: Item, r: THREE.WebGLRenderer) {
+    const g = this.f.high(it, { now: 1, was: 1 }), rt = new THREE.WebGLRenderTarget(16, 16);
+    this.pivot.add(g);
+    r.compile(this.scene, this.cam);
+    r.setRenderTarget(rt);
+    r.render(this.scene, this.cam);
+    r.setRenderTarget(null);
+    g.removeFromParent();
+    this.f.forgetHigh();
+    rt.dispose();
   }
 
   /** Little product shot for the phone. */

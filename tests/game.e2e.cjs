@@ -59,11 +59,14 @@ const serve = require('../dev/serve.cjs');
   assert.equal(await state(() => G.game.s.bag.length), 2, 'bagged something still buried');
   for (let i = 0; i < 4 && !(await state(() => G.shelves.focused)); i++) await p.keyboard.press('e');
   assert(await state(() => G.shelves.focused), 'nothing came loose');
+  await p.waitForTimeout(260); // a hasty extra press is ignored on purpose
   await p.keyboard.press('e');
   assert.equal(await mode(), 'look');
   await p.waitForSelector('#card img', { timeout: 8000 });
   await p.click('[data-act=unlook]');
-  assert.equal(await state(() => G.shelves.pile.spots[G.shelves.browse.focus].state), 'aside');
+  assert(await state(() => G.shelves.pile.spots.some((q) => q.state === 'aside')), 'the piece did not go back in the bin');
+  assert.notEqual(await state(() => G.shelves.pile.spots[G.shelves.browse.focus].state), 'aside', 'should move on to a piece nobody has seen');
+  await p.evaluate(() => { G.shelves.browse.focus = G.shelves.pile.spots.findIndex((q) => q.state === 'aside'); });
   await p.keyboard.press('f');
   assert.equal(await state(() => G.game.s.bag.length), 3);
   await p.keyboard.press('q');

@@ -30,6 +30,28 @@ function floats(g: THREE.BufferGeometry) {
   }
   return out;
 }
+/** Baked shading sits on the corners of fairly large triangles and shows as teeth along the
+ * side seams. Averaging it with its neighbours a few times leaves the soft folds only. */
+function softShade(g: THREE.BufferGeometry) {
+  const P = g.getAttribute('position'), C = g.getAttribute('color'), I = g.index!.array, n = P.count, at = new Map<string, number>(), same = new Uint32Array(n);
+  let m = 0;
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(P.getX(i) * 2e4)},${Math.round(P.getY(i) * 2e4)},${Math.round(P.getZ(i) * 2e4)}`;
+    if (!at.has(k)) at.set(k, m++);
+    same[i] = at.get(k)!;
+  }
+  let v = new Float32Array(m);
+  for (let i = 0; i < n; i++) v[same[i]] = Math.max(v[same[i]], C.getX(i));
+  for (let pass = 0; pass < 4; pass++) {
+    const sum = new Float32Array(m), w = new Float32Array(m);
+    for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) {
+      const a = same[I[t + k]], b = same[I[t + ((k + 1) % 3)]];
+      sum[a] += v[b]; sum[b] += v[a]; w[a]++; w[b]++;
+    }
+    v = v.map((x, i) => (w[i] ? 0.4 * x + (0.6 * sum[i]) / w[i] : x));
+  }
+  for (let i = 0; i < n; i++) C.setXYZ(i, v[same[i]], v[same[i]], v[same[i]]);
+}
 const swatchUV = (i: number) => [(i + 0.5) / SLOTS.length, (1 + MAIN) / 2];
 interface Shape {
   low: THREE.BufferGeometry;
@@ -86,13 +108,15 @@ function insideOut(mat: THREE.MeshStandardMaterial, color: string) {
     s.uniforms.insideColor = u;
     s.uniforms.scan = scan;
     s.vertexShader = 'varying float vRise;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRise = position.y;');
-    // below the scan line a piece is only a brown shape
+    // below the scan line a piece is grey and dim, with a bright band where the light is
     s.fragmentShader = 'uniform vec3 insideColor;\nuniform float scan;\nvarying float vRise;\n' + s.fragmentShader
       // flat swatches (soles, lenses, fur) have no cloth to bump
       .replace('#include <normal_fragment_maps>', `if (vMapUv.y < ${MAIN}) {\n#include <normal_fragment_maps>\n}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (!gl_FrontFacing) diffuseColor.rgb = insideColor * 0.5;
-      if (vRise < scan) diffuseColor.rgb = vec3(0.2, 0.135, 0.09) * vColor.r;`);
+      if (vRise < scan) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .12) * vec3(.3, .32, .38);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (scan > -50.) totalEmissiveRadiance += vec3(1., .93, .78) * (exp(-pow((vRise - scan) / .012, 2.)) * 1.6 + smoothstep(.16, 0., vRise - scan) * step(scan, vRise) * .22);`);
   };
   mat.customProgramCacheKey = () => 'cloth';
 }
@@ -107,7 +131,7 @@ export class ItemFactory {
   private labelGeo = new THREE.PlaneGeometry(0.056, 0.028);
   private tagGeo = new THREE.PlaneGeometry(0.052, 0.104).translate(0, -0.045, 0);
 
-  constructor(private lowSize = 512, private hiSize = 2048, private aniso = 8, private keep = 6) {}
+  constructor(private lowSize = 512, private hiSize = 2048, private aniso = 8, private keep = 8) {}
 
   async load(base: string, tick: () => void) {
     const L = new GLTFLoader();
@@ -130,6 +154,7 @@ export class ItemFactory {
         const i = SLOTS.indexOf(slot as (typeof SLOTS)[number]);
         for (let k = 0; k < n; k++) i < 0 ? flat.set([uv.getX(k), uv.getY(k) * MAIN], k * 2) : flat.set(swatchUV(i), k * 2);
         geo.setAttribute('uv', new THREE.BufferAttribute(flat, 2));
+        if (isGarment(m) && !low && i < 0) softShade(geo);
         parts[low ? 'low' : slot === 'metal' ? 'metal' : 'main'].push(geo);
       });
       const join = (a: THREE.BufferGeometry[]) => (a.length ? mergeGeometries(a) : undefined);
@@ -201,9 +226,9 @@ export class ItemFactory {
   }
 
   /** Cheap version for the racks: one mesh, one draw call. */
-  low(it: Item, hung = false) {
+  low(it: Item, hung = false, size = this.lowSize) {
     const sh = this.shape(DESIGN[it.design].model);
-    const m = new THREE.Mesh(hung ? sh.hung : sh.low, this.material(it, this.lowSize).mat);
+    const m = new THREE.Mesh(hung ? sh.hung : sh.low, this.material(it, size).mat);
     m.castShadow = m.receiveShadow = true;
     return m;
   }
@@ -213,6 +238,8 @@ export class ItemFactory {
     mat.normalMap?.dispose();
     mat.dispose();
   }
+
+  has(it: Item) { return this.hi.has(it.uid); }
 
   /** Prices change overnight, so the printed tags have to go. */
   forgetHigh() {

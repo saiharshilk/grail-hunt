@@ -4,64 +4,30 @@ import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
 import type { Model } from '../data/types';
 import { Rng } from '../sim/rng';
+import { crumple, Heights, shadeCloth, type Folded } from './cloth';
 
-/** Smooth value noise, 0-1. */
-const hash = (x: number, y: number, s: number) => {
-  const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-};
-const noise = (x: number, y: number, s: number) => {
-  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
-  return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b;
-};
-
-/**
- * Turns a garment that hangs into one that was thrown: bottom folded under, sleeves
- * flopped wherever, creases all over, lying face up.
- */
-export function toss(src: THREE.BufferGeometry, seed: number): THREE.BufferGeometry {
-  const g = src.clone(), r = new Rng(seed * 7 + 3);
-  g.computeBoundingBox();
-  const b = g.boundingBox!, H = b.max.y - b.min.y, cx = (b.min.x + b.max.x) / 2;
-  const top = b.max.y, keep = Math.min(H * 0.6, 0.46), fold = top - keep, cy = top - keep / 2;
-  const arms = [r.next(), r.next()], tilt = r.range(-0.25, 0.25), s = seed % 97;
-  const wide = 0.235, p = g.getAttribute('position') as THREE.BufferAttribute, c = g.getAttribute('color') as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i) - cx, y = p.getY(i), z = p.getZ(i) * 0.55;
-    if (y < fold) {
-      const d = fold - y;
-      y = fold + Math.min(d * 0.82, keep * 0.92);
-      z = -0.03 - z * 0.7 - 0.022 * Math.min(1, d / 0.05);
-    }
-    const a = Math.abs(x) - wide, sg = Math.sign(x);
-    if (a > 0) {
-      const way = arms[sg > 0 ? 0 : 1];
-      if (way < 0.45) { x = sg * (wide - a * 0.8); z -= 0.03 * Math.min(1, a / 0.04) + 0.01; }
-      else if (way < 0.65) { x = sg * (wide - a * 0.9); z += 0.036 * Math.min(1, a / 0.04); y -= a * 0.5; }
-      else { x = sg * (wide + a * 0.5); y += a * (way - 0.6) * 1.6; }
-    }
-    y -= cy;
-    const u = x * 7 + 9, v = y * 7 + 5;
-    const ridge = 1 - Math.abs(noise(u + v * 0.6, v - u * 0.4, s) * 2 - 1), fine = 1 - Math.abs(noise(u * 2.3, v * 2.1, s + 3) * 2 - 1);
-    x += (noise(u * 0.8, v * 0.8, s + 5) - 0.5) * 0.09;
-    y += (noise(u * 0.8, v * 0.8, s + 9) - 0.5) * 0.09 + x * tilt;
-    z += ridge * ridge * 0.042 + fine * 0.01 - (x * x + y * y) * 0.42;
-    p.setXYZ(i, x * 0.74, z * 0.9, -y * 0.74);
-    const k = c.getX(i) * (0.62 + 0.38 * Math.min(1, ridge * 0.9 + fine * 0.3));
-    c.setXYZ(i, k, k, k);
-  }
-  g.computeVertexNormals();
-  g.computeBoundingBox();
-  return g;
+/** One piece of cloth lying in the heap. Its vertices are in bin space. */
+interface Piece {
+  f: Folded;
+  mesh: THREE.Mesh;
+  rest: Float32Array;
+  /** its own height on the bin's grid, so settling the heap does not redraw every triangle */
+  stamp: Float32Array | null;
+  x: number;
+  z: number;
+  yaw: number;
+  /** how far it reaches from its middle */
+  reach: number;
+  anim: { from: Float32Array; phase: Float32Array | null; t: number; len: number; arc: number; gone?: boolean } | null;
 }
-
-interface Tween { o: THREE.Object3D; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Quaternion; q1: THREE.Quaternion; t: number; len: number; arc: number }
-export interface Spot { item: Item | null; mesh: THREE.Mesh | null; pos: THREE.Vector3; covers: THREE.Mesh[]; pulls: number; done: number; state: 'hidden' | 'up' | 'aside' | 'gone' }
+export interface Spot { item: Item | null; mesh: THREE.Mesh | null; piece: Piece | null; pos: THREE.Vector3; covers: Piece[]; pulls: number; done: number; state: 'hidden' | 'up' | 'aside' | 'gone' }
 export interface BinBox { x: number; z: number; w: number; d: number }
+
+const PUFFY: Partial<Record<Model, number>> = { puffer: 2, parka: 1.7, vest: 1.8, coat: 1.3, moto: 1.2 };
 
 /** Clothes nobody wants, reused across every bin as the stuff you dig through. */
 export class PileKit {
-  private geo = new Map<string, THREE.BufferGeometry>();
+  private geo = new Map<string, Folded>();
   readonly junk: { model: Model; mat: THREE.Material }[] = [];
   constructor(private f: ItemFactory, private detailed: boolean) {
     const pick: [string, number][] = [['x-blank-tee', 6], ['x-plain-pullover-hoodie', 4], ['x-regular-fit-jeans', 0], ['x-flannel-shirt', 0], ['x-cable-knit-sweater', 0], ['x-pleated-khakis', 0], ['x-sweatpants', 1], ['x-basic-zip-hoodie', 3], ['x-members-bomber', 1], ['x-long-sleeve-tee', 5], ['x-denim-jacket', 2], ['x-striped-tee', 0], ['x-cargo-pants', 1], ['x-striped-knit-sweater', 2]];
@@ -69,167 +35,336 @@ export class PileKit {
       const d = DESIGN[id];
       if (!d) return;
       const it: Item = { uid: `junk${i}`, design: id, brand: d.brands[0], color: color % d.colors.length, size: 'M', cond: 'Worn', made: '', seed: i * 31 + 7, price: 1, tag: 'white' };
-      this.junk.push({ model: d.model, mat: this.f.low(it).material as THREE.Material });
+      this.junk.push({ model: d.model, mat: this.f.low(it, false, detailed ? 1024 : 512).material as THREE.Material });
     });
   }
-  shape(m: Model, seed: number) {
-    const v = seed % 3, k = `${m}${v}`;
+  shape(m: Model, seed: number, neat: boolean) {
+    const v = seed % 3, k = `${m}${v}${neat}`;
     let g = this.geo.get(k);
     if (!g) {
       const s = this.f.shape(m);
-      this.geo.set(k, (g = toss(this.detailed ? s.main : s.low, v * 13 + m.length)));
+      this.geo.set(k, (g = crumple(s.main, v * 13 + m.length, { neat, puff: PUFFY[m] ?? 1 })));
     }
     return g;
   }
+  /** Sharp enough to read a print from the edge of the bin. */
+  item(it: Item) { return this.f.low(it, false, this.detailed ? 1024 : 512); }
 }
 
-/** One blue bin: a heap of junk with a few real pieces buried in it. */
+/**
+ * One blue bin: a heap of junk with a few real pieces buried in it. Every piece is draped
+ * over whatever was already there, so nothing in the heap cuts through anything else.
+ */
 export class Pile {
   readonly group = new THREE.Group();
   spots: Spot[] = [];
   focus = 0;
-  private tweens: Tween[] = [];
-  private top = 0.74;
+  /** bottom to top */
+  private stack: Piece[] = [];
+  /** covers thrown off one spot and lying about on another */
+  private strays: Piece[] = [];
+  private hx: number;
+  private hz: number;
+  private sphere: THREE.Sphere;
 
-  constructor(private f: ItemFactory, private kit: PileKit, private b: BinBox, private n: number) {}
+  constructor(private f: ItemFactory, private kit: PileKit, b: BinBox, private n: number) {
+    this.group.position.set(b.x, 0, b.z);
+    // the tub narrows downwards; this is how wide it is where the clothes lie
+    this.hx = b.w / 2 - 0.065;
+    this.hz = b.d / 2 - 0.055;
+    this.sphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.3);
+  }
 
-  private junk(r: Rng, x: number, y: number, z: number) {
+  private make(mesh: THREE.Mesh, f: Folded, x: number, z: number, yaw: number): Piece {
+    const g = new THREE.BufferGeometry(), rest = new Float32Array(f.n * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(f.n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(f.n * 3), 3));
+    g.setAttribute('uv', f.uv);
+    g.setAttribute('color', f.color);
+    g.setIndex(f.index);
+    g.boundingSphere = this.sphere;
+    mesh.geometry = g;
+    mesh.castShadow = mesh.receiveShadow = true;
+    this.group.add(mesh);
+    const p: Piece = { f, mesh, rest, stamp: null, x, z, yaw, reach: 0, anim: null };
+    this.within(p);
+    return p;
+  }
+  private drop(p: Piece) {
+    const g = p.mesh.geometry;
+    // uv, colour and index are shared with every piece of the same shape
+    g.deleteAttribute('uv');
+    g.deleteAttribute('color');
+    g.setIndex(null);
+    g.dispose();
+    p.mesh.removeFromParent();
+    p.anim = null;
+    this.stack = this.stack.filter((q) => q !== p);
+    this.strays = this.strays.filter((q) => q !== p);
+    this.flying = this.flying.filter((q) => q !== p);
+  }
+  private junk(r: Rng, x: number, z: number) {
     const j = r.pick(this.kit.junk);
-    const m = new THREE.Mesh(this.kit.shape(j.model, r.int(0, 99)), j.mat);
-    this.lay(m, r, x, y, z);
-    return m;
+    return this.make(new THREE.Mesh(undefined, j.mat), this.kit.shape(j.model, r.int(0, 99), false), x, z, r.next() * 6.283);
   }
-  private lay(m: THREE.Object3D, r: Rng, x: number, y: number, z: number) {
-    m.rotation.set(r.gauss() * 0.1, r.next() * 6.283, r.gauss() * 0.1);
-    m.position.copy(this.fit(m as THREE.Mesh, new THREE.Vector3(this.b.x + x, y, this.b.z + z), m.quaternion));
-    m.castShadow = m.receiveShadow = true;
-    this.group.add(m);
+  /** Slide a piece inwards until it is clear of the walls. */
+  private within(p: Piece) {
+    const cs = Math.cos(p.yaw), sn = Math.sin(p.yaw), P = p.f.pos;
+    let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i] * cs + P[i + 2] * sn, z = -P[i] * sn + P[i + 2] * cs;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    }
+    const fit = (c: number, lo: number, hi: number, wall: number) => (hi - lo > wall * 2 ? -(lo + hi) / 2 : Math.max(-wall - lo, Math.min(wall - hi, c)));
+    p.x = fit(p.x, x0, x1, this.hx);
+    p.z = fit(p.z, z0, z1, this.hz);
+    p.reach = Math.max(x1, -x0, z1, -z0);
   }
 
-  /** Nudge a resting place until no part of the piece goes through the walls. The tub narrows
-   * towards the bottom, so what counts as a wall depends on the height of each bit of cloth. */
-  private fit(m: THREE.Mesh, at: THREE.Vector3, q: THREE.Quaternion) {
-    const P = m.geometry.getAttribute('position'), v = new THREE.Vector3(), step = Math.max(1, Math.floor(P.count / 500)), out = at.clone();
-    for (let pass = 0; pass < 2; pass++) {
-      let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
-      for (let i = 0; i < P.count; i += step) {
-        v.fromBufferAttribute(P, i).applyQuaternion(q).add(out);
-        const slope = Math.min(1, Math.max(0, (v.y - 0.18) / 0.56)), inset = (this.b.w / 2) * (0.2 - 0.14 * slope) + 0.02;
-        const dx = v.x - this.b.x, dz = v.z - this.b.z, hx = this.b.w / 2 - inset, hz = this.b.d / 2 - inset;
-        x1 = Math.max(x1, dx - hx); x0 = Math.max(x0, -dx - hx);
-        z1 = Math.max(z1, dz - hz); z0 = Math.max(z0, -dz - hz);
-      }
-      // too wide for the tub at this height: centre it and let it ride up a little
-      out.x += x0 && x1 ? (x0 - x1) / 2 : x0 - x1;
-      out.z += z0 && z1 ? (z0 - z1) / 2 : z0 - z1;
-      if ((x0 && x1) || (z0 && z1)) out.y += 0.05;
+  /** Let every piece find its place again, from the bottom up. Returns the ones that moved. */
+  private settle(changed: Set<Piece> | null) {
+    const H = new Heights(this.hx + 0.06, this.hz + 0.06), moved: Piece[] = [];
+    // a shallow bowl, so the heap banks up at the sides
+    for (let j = 0; j < H.nz; j++) for (let i = 0; i < H.nx; i++) {
+      const e = Math.max(Math.abs((i / (H.nx - 1)) * 2 - 1), Math.abs((j / (H.nz - 1)) * 2 - 1));
+      H.h[j * H.nx + i] = 0.4 + 0.1 * e ** 4;
     }
-    return out;
+    const near: { x: number; z: number; r: number }[] = changed ? [...changed].map((p) => ({ x: p.x, z: p.z, r: p.reach })) : [];
+    for (const p of this.stack) {
+      if (!changed || changed.has(p) || near.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r + p.reach)) {
+        const D = H.over(p.x, p.z, p.reach), cs = Math.cos(p.yaw), sn = Math.sin(p.yaw), P = p.f.pos, R = p.rest;
+        let far = 0;
+        for (let i = 0; i < P.length; i += 3) {
+          const x = P[i] * cs + P[i + 2] * sn + p.x, z = -P[i] * sn + P[i + 2] * cs + p.z, y = H.at(x, z, D) + 0.002 + P[i + 1];
+          far = Math.max(far, Math.abs(y - R[i + 1]), Math.abs(x - R[i]));
+          R[i] = x; R[i + 1] = y; R[i + 2] = z;
+        }
+        p.stamp = null;
+        if (far > 0.002) moved.push(p);
+      }
+      if (!p.stamp) {
+        const own = new Heights(H.hx, H.hz);
+        own.raise(p.rest, p.f.index.array);
+        p.stamp = own.h;
+      }
+      const h = H.h, k = p.stamp;
+      for (let i = 0; i < h.length; i++) if (k[i] > h[i]) h[i] = k[i];
+    }
+    return moved;
+  }
+  private show(p: Piece, at: Float32Array) {
+    const g = p.mesh.geometry, P = g.getAttribute('position') as THREE.BufferAttribute, N = g.getAttribute('normal') as THREE.BufferAttribute;
+    if (at !== P.array) (P.array as Float32Array).set(at);
+    shadeCloth(p.f, P.array as Float32Array, N.array as Float32Array, p.yaw);
+    P.needsUpdate = N.needsUpdate = true;
+  }
+  private now(p: Piece) { return (p.mesh.geometry.getAttribute('position').array as Float32Array).slice(); }
+  /** Move from where it is to where it now rests. The edge nearest `lead` goes first and the rest follows. */
+  private go(p: Piece, len: number, arc: number, lead?: { x: number; z: number }, from = this.now(p)) {
+    let phase: Float32Array | null = null;
+    if (lead) {
+      phase = new Float32Array(p.f.n);
+      const m = Math.hypot(lead.x, lead.z) || 1;
+      let lo = 1e9, hi = -1e9;
+      for (let i = 0; i < p.f.n; i++) {
+        const d = (from[i * 3] * lead.x + from[i * 3 + 2] * lead.z) / m;
+        phase[i] = d; lo = Math.min(lo, d); hi = Math.max(hi, d);
+      }
+      for (let i = 0; i < p.f.n; i++) phase[i] = 1 - (phase[i] - lo) / (hi - lo || 1);
+    }
+    p.anim = { from, phase, t: 0, len, arc };
   }
 
   /** Fresh heap for the day. Pieces already checked sit on top. */
   rebuild(items: (Item | null)[], read: Set<string>, loose: Set<string>, seed: number) {
     for (const s of this.spots) if (s.mesh) this.f.dispose(s.mesh);
+    for (const p of [...this.stack, ...this.flying]) this.drop(p);
     this.group.clear();
-    this.tweens = [];
-    const r = new Rng(seed);
-    const { w, d } = this.b;
-    // the depths, then a layer wedged in between the good spots
-    for (let i = 0; i < 12; i++) this.junk(r, (((i % 6) + 0.5) / 6 - 0.5) * w * 0.86 + r.gauss() * 0.04, 0.36 + (i % 3) * 0.035, (i < 6 ? -0.24 : 0.24) * d + r.gauss() * 0.04);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * 6.283 + r.gauss() * 0.1; // most of it banked up around the sides
-      this.junk(r, Math.cos(a) * w * 0.42, 0.505 + (i % 2) * 0.03, Math.sin(a) * d * 0.4);
+    this.stack = [];
+    this.strays = [];
+    const r = new Rng(seed), { hx, hz } = this;
+    // the depths, then a ring banked up around the sides
+    for (let i = 0; i < 10; i++) this.stack.push(this.junk(r, (((i % 5) + 0.5) / 5 - 0.5) * hx * 1.7 + r.gauss() * 0.04, (i < 5 ? -0.5 : 0.5) * hz + r.gauss() * 0.04));
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * 6.283 + r.gauss() * 0.1;
+      this.stack.push(this.junk(r, Math.cos(a) * hx, Math.sin(a) * hz));
     }
+    const top: Piece[] = [];
     this.spots = Array.from({ length: this.n }, (_, i) => {
-      const x = ((i % 4) / 3 - 0.5) * (w - 0.56) + r.gauss() * 0.03, z = (Math.floor(i / 4) - 0.5) * (d - 0.54) + r.gauss() * 0.03;
+      const x = ((i % 4) / 3 - 0.5) * 1.14 + r.gauss() * 0.025, z = (Math.floor(i / 4) - 0.5) * 0.5 + r.gauss() * 0.02;
       const pulls = r.weighted([1, 2, 3], (k) => 4 - k);
-      const s: Spot = { item: null, mesh: null, pos: new THREE.Vector3(x, 0, z), covers: [], pulls, done: 0, state: 'gone' };
+      const s: Spot = { item: null, mesh: null, piece: null, pos: new THREE.Vector3(x, 0, z), covers: [], pulls, done: 0, state: 'gone' };
       const it = items[i] ?? null;
-      if (it) this.fill(s, it, r, read.has(it.uid));
-      // already pulled out before a reload: leave it lying there with its tag showing
-      if (it && s.state === 'hidden' && loose.has(it.uid)) {
-        s.state = 'up';
-        s.mesh!.position.y = 0.86;
+      if (!it) return s;
+      this.fill(s, it, r.next() * 6.283);
+      s.state = read.has(it.uid) ? 'aside' : loose.has(it.uid) ? 'up' : 'hidden';
+      if (s.state === 'hidden') this.stack.push(s.piece!);
+      else {
+        this.straighten(s.piece!, 1, r);
+        top.push(s.piece!);
       }
-      if (s.state === 'hidden') for (let k = 0; k < pulls; k++) s.covers.push(this.junk(r, x + r.gauss() * 0.05, 0.615 + k * 0.05 + r.next() * 0.012, z + r.gauss() * 0.04));
       return s;
     });
+    for (let k = 0; k < 3; k++) for (const s of this.spots) if (s.state === 'hidden' && k < s.pulls) {
+      const p = this.junk(r, s.pos.x + r.gauss() * 0.03, s.pos.z + r.gauss() * 0.03);
+      s.covers.push(p);
+      this.stack.push(p);
+    }
+    this.stack.push(...top);
+    this.settle(null);
+    for (const p of this.stack) this.show(p, p.rest);
     this.focus = Math.max(0, this.spots.findIndex((s) => s.state !== 'gone'));
   }
-  private fill(s: Spot, it: Item, r: Rng, seen: boolean) {
-    const m = this.f.low(it);
-    m.geometry = this.kit.shape(DESIGN[it.design].model, it.seed);
+  private fill(s: Spot, it: Item, yaw: number) {
     s.item = it;
-    s.mesh = m;
-    s.state = seen ? 'aside' : 'hidden';
-    this.lay(m, r, s.pos.x, seen ? this.top - 0.05 : 0.565, s.pos.z);
+    s.mesh = this.kit.item(it);
+    s.piece = this.make(s.mesh, this.kit.shape(DESIGN[it.design].model, it.seed, true), s.pos.x, s.pos.z, yaw);
+  }
+  /** Turn it so whoever is digging can read the front. */
+  private straighten(p: Piece, side: number, r: Rng) {
+    p.yaw = (side > 0 ? 0 : Math.PI) + r.range(-0.26, 0.26);
+    this.within(p);
   }
 
-  put(i: number, it: Item) {
+  put(i: number, it: Item, side = 1) {
     const s = this.spots[i];
     if (s.mesh) return;
-    this.fill(s, it, new Rng(it.seed), true);
+    this.fill(s, it, 0);
+    s.state = 'aside';
+    this.straighten(s.piece!, side, new Rng(it.seed));
+    this.stack.push(s.piece!);
+    this.settle(new Set([s.piece!]));
+    this.show(s.piece!, s.piece!.rest);
     if (this.spots[this.focus]?.state === 'gone') this.focus = i;
   }
   take(i: number) {
-    const s = this.spots[i];
-    if (!s?.mesh) return;
-    this.tweens = this.tweens.filter((t) => t.o !== s.mesh);
+    const s = this.spots[i], p = s?.piece;
+    if (!p || !s.mesh) return;
     this.f.dispose(s.mesh);
-    s.mesh.removeFromParent();
-    s.mesh = s.item = null;
+    this.stack = this.stack.filter((q) => q !== p);
+    for (const q of this.settle(new Set([p]))) this.go(q, 0.3, 0);
+    this.drop(p);
+    s.mesh = s.item = s.piece = null;
     s.state = 'gone';
   }
+  get busy() { return this.flying.length > 0 || this.stack.some((p) => p.anim); }
+  /** While you hold a piece it is not in the heap. */
+  hold(i: number, held: boolean) {
+    const p = this.spots[i]?.piece;
+    if (p) p.mesh.visible = !held;
+  }
+  /** Drop the piece you were holding back where it was. */
   aside(i: number) {
-    const s = this.spots[i];
-    if (s.state !== 'up' || !s.mesh) return;
+    const s = this.spots[i], p = s?.piece;
+    if (!p) return;
     s.state = 'aside';
-    this.move(s.mesh, new THREE.Vector3(this.b.x + s.pos.x, this.top - 0.05, this.b.z + s.pos.z), new THREE.Euler(0, new Rng(s.item!.seed).next() * 6.28, 0), 0.35, 0.05);
+    p.mesh.visible = true;
+    const from = p.rest.slice();
+    for (let k = 1; k < from.length; k += 3) from[k] += 0.32;
+    this.go(p, 0.32, 0, undefined, from);
+    this.show(p, from);
   }
   get left() { return this.spots.filter((s) => s.state !== 'gone').length; }
   get seen() { return this.spots.filter((s) => s.state !== 'hidden').length; }
+  /** Still on its way up: a third quick click should not open it by accident. */
+  rising(i: number) { return i === this.lastUp.i && performance.now() - this.lastUp.at < 220; }
+  private lastUp = { i: -1, at: 0 };
 
-  private move(o: THREE.Object3D, p1: THREE.Vector3, e: THREE.Euler, len: number, arc: number) {
-    this.tweens = this.tweens.filter((t) => t.o !== o);
-    this.tweens.push({ o, p0: o.position.clone(), p1, q0: o.quaternion.clone(), q1: new THREE.Quaternion().setFromEuler(e), t: 0, len, arc });
+  /** Throw a cover somewhere it hides nothing you have already found. */
+  private toss(p: Piece, i: number, side: number, r: Rng, moved: Set<Piece>) {
+    this.stack = this.stack.filter((q) => q !== p);
+    this.strays = this.strays.filter((q) => q !== p);
+    const s = this.spots[i];
+    let best: Spot | null = null, bs = 5;
+    this.spots.forEach((o, k) => {
+      if (k === i || o.state === 'up' || o.state === 'aside') return;
+      const d = Math.hypot(o.pos.x - s.pos.x, o.pos.z - s.pos.z);
+      const v = (o.state === 'gone' ? 0 : 1.2) + Math.abs(d - 0.5) + 1.5 * this.strays.filter((q) => Math.hypot(q.x - o.pos.x, q.z - o.pos.z) < 0.25).length + r.next() * 0.5;
+      if (v < bs) { bs = v; best = o; }
+    });
+    const from = this.now(p);
+    if (!best) {
+      // nowhere left in here: over the rim it goes, past the camera
+      for (let k = 0; k < p.f.n; k++) {
+        p.rest[k * 3] = from[k * 3] * 1.1;
+        p.rest[k * 3 + 1] = from[k * 3 + 1] + 0.55;
+        p.rest[k * 3 + 2] = from[k * 3 + 2] + side * 1.7;
+      }
+      this.go(p, 0.5, 0.15, { x: 0, z: side });
+      p.anim!.gone = true;
+      this.flying.push(p);
+      return;
+    }
+    const o = best as Spot;
+    p.x = o.pos.x * 1.08 + r.gauss() * 0.03;
+    p.z = o.pos.z * 1.25 + r.gauss() * 0.03;
+    p.yaw += r.range(-0.7, 0.7);
+    this.within(p);
+    this.stack.push(p);
+    this.strays.push(p);
+    moved.add(p);
+    this.go(p, 0.5, 0.3, { x: o.pos.x - s.pos.x, z: o.pos.z - s.pos.z }, from);
   }
   /** One tug on the heap. True once the piece underneath is out. */
   pull(i: number, side: number): boolean {
     const s = this.spots[i];
     this.focus = i;
-    if (s.state !== 'hidden' || !s.mesh) return s.state === 'up' || s.state === 'aside';
+    if (s.state !== 'hidden' || !s.piece) return s.state === 'up' || s.state === 'aside';
+    const r = new Rng(Math.floor(Math.random() * 1e9)), moved = new Set<Piece>(), lifted: { x: number; z: number; p: Piece }[] = [];
     const c = s.covers.pop();
     s.done++;
-    if (c) {
-      // whatever was on top gets thrown towards the edge, away from anything still buried
-      const r = new Rng(Math.floor(Math.random() * 1e9)), far = Math.sign(s.pos.x || 1) * (this.b.w / 2 - 0.34);
-      const e = new THREE.Euler(r.gauss() * 0.12, r.next() * 6.28, r.gauss() * 0.12);
-      const to = this.fit(c, new THREE.Vector3(this.b.x + far * r.range(0.7, 1), 0.6 + r.next() * 0.05, this.b.z - side * r.range(0.1, this.b.d / 2 - 0.29)), new THREE.Quaternion().setFromEuler(e));
-      this.move(c, to, e, 0.42, 0.34);
-      // and its neighbours shift a little
-      for (const o of this.spots) if (o !== s) for (const q of o.covers) if (q.position.distanceTo(s.mesh.position) < 0.55) this.move(q, q.position.clone().add(new THREE.Vector3(r.gauss() * 0.012, r.next() * 0.01, r.gauss() * 0.012)), new THREE.Euler(q.rotation.x + r.gauss() * 0.05, q.rotation.y + r.gauss() * 0.08, q.rotation.z), 0.3, 0.02);
+    // anything thrown on top of this spot earlier comes off in the same handful
+    for (const p of [c, ...this.strays.filter((q) => Math.hypot(q.x - s.pos.x, q.z - s.pos.z) < 0.27)]) if (p) {
+      lifted.push({ x: p.x, z: p.z, p });
+      this.toss(p, i, side, r, moved);
     }
-    if (s.covers.length) return false;
-    s.state = 'up';
-    this.move(s.mesh, new THREE.Vector3(this.b.x + s.pos.x * 0.9, 0.98, this.b.z + s.pos.z * 0.75 + side * 0.04), new THREE.Euler(side * 0.42, side > 0 ? 0 : Math.PI, 0), 0.45, 0.12);
-    return true;
+    const out = !s.covers.length, p = s.piece;
+    if (out) {
+      s.state = 'up';
+      this.lastUp = { i, at: performance.now() };
+      this.stack = this.stack.filter((q) => q !== p);
+      p.x = s.pos.x * 0.98;
+      p.z = s.pos.z * 0.95;
+      this.straighten(p, side, r);
+      this.stack.push(p);
+      moved.add(p);
+      this.go(p, 0.42, 0.13, { x: 0, z: side });
+    }
+    // whatever lay against the pieces that left sinks into the gap
+    for (const l of lifted) moved.add({ ...l.p, x: l.x, z: l.z });
+    for (const q of this.settle(moved)) if (!q.anim || q.anim.t > 0) this.go(q, 0.3, 0.012);
+    return out;
   }
   update(dt: number) {
-    for (const t of this.tweens) {
-      t.t = Math.min(1, t.t + dt / t.len);
-      const k = 1 - (1 - t.t) ** 3;
-      t.o.position.lerpVectors(t.p0, t.p1, k);
-      t.o.position.y += Math.sin(Math.PI * k) * t.arc;
-      t.o.quaternion.slerpQuaternions(t.q0, t.q1, k);
+    let busy = false;
+    for (const p of [...this.stack, ...this.flying]) {
+      const a = p.anim;
+      if (!a) continue;
+      busy = true;
+      a.t = Math.min(1, a.t + dt / a.len);
+      const P = p.mesh.geometry.getAttribute('position').array as Float32Array, R = p.rest;
+      for (let i = 0; i < p.f.n; i++) {
+        const t = a.phase ? Math.min(1, Math.max(0, a.t * 1.45 - a.phase[i] * 0.45)) : a.t;
+        const k = t * t * (3 - 2 * t), q = i * 3;
+        P[q] = a.from[q] + (R[q] - a.from[q]) * k;
+        P[q + 1] = a.from[q + 1] + (R[q + 1] - a.from[q + 1]) * k + 4 * k * (1 - k) * a.arc;
+        P[q + 2] = a.from[q + 2] + (R[q + 2] - a.from[q + 2]) * k;
+      }
+      this.show(p, P);
+      if (a.t >= 1) {
+        p.anim = null;
+        if (a.gone) this.drop(p);
+      }
     }
-    const busy = this.tweens.length > 0;
-    this.tweens = this.tweens.filter((t) => t.t < 1);
     return busy;
   }
+  /** thrown out of the bin and not yet out of sight */
+  private flying: Piece[] = [];
   /** Where to draw the marker for a spot. */
-  marker(i: number, out: THREE.Vector3) {
-    const s = this.spots[i];
-    if (s.state === 'up' && s.mesh) return out.copy(s.mesh.position).add(new THREE.Vector3(0, 0.06, 0));
-    return out.set(this.b.x + s.pos.x, this.top, this.b.z + s.pos.z);
+  marker(i: number, out: THREE.Vector3, side = 1) {
+    const s = this.spots[i], g = this.group.position, p = s.state === 'hidden' ? null : s.piece;
+    // below the print, on the edge nearest you
+    if (p) return out.set(g.x + p.x, 0.74, g.z + p.z + side * 0.14);
+    return out.set(g.x + s.pos.x, 0.7, g.z + s.pos.z);
   }
 }
