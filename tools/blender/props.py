@@ -6,6 +6,7 @@ painted by the game, every other material is a flat colour slot the item data fi
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import bpy  # noqa: F401
 import numpy as np
@@ -51,7 +52,10 @@ def mt(n):
 
 # ---------- shoes ----------
 def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .034, .010), top=(.085, .088, .080, .070, .076, .072, .060, .052, .046, .030),
-         collar=.40, open_w=.62, sole_h=(.028, .028, .027, .026, .026, .026, .026, .026, .027, .030), flare=.005, laces=5, lug=0, sculpt=0.0, tongue=.018, apron=False, shaft=0.0, out_frac=.3):
+         collar=.40, open_w=.62, sole_h=(.028, .028, .027, .026, .026, .026, .026, .026, .027, .030), flare=.005, laces=5, lug=0, sculpt=0.0, tongue=.018, apron=False, shaft=0.0, out_frac=.3,
+         mold=None, sole=None, extra=None, low=1500, eye=.27, lift=None):
+    """mold(t, s, y, z) reshapes the upper, sole(ctx) replaces the standard sole, extra(ctx) adds parts,
+    lift(t) raises the whole foot (rockers). ctx has parts T X W S H and section(i, s)."""
     xs = np.linspace(0, 1, len(width))
     N, M = 44, 13
     parts = []
@@ -67,7 +71,9 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
     k = np.clip((.13 - T) / .13, 0, 1)
     W = W * (.30 + .70 * np.sqrt(np.clip(1 - k**2.4, 0, 1)))
     # how far each side climbs (1 = meets at the centre line)
-    lace_end = collar + .27
+    lace_end = collar + eye
+    if lift:
+        S = S + np.array([lift(t) for t in T])
     reach = np.where(T < collar, open_w, np.interp(T, [collar, collar + .05, lace_end - .03, lace_end], [open_w, .80, .86, 1.0]))
     if apron:
         reach = np.where(T < collar, open_w, np.interp(T, [collar, collar + .04], [open_w, 1.0]))
@@ -85,7 +91,7 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
         # the ankle leans in above the footbed
         if T[i] < collar + .2:
             y *= 1 - .10 * s
-        return y, z
+        return mold(T[i], s, y, z) if mold else (y, z)
 
     for sgn in (1, -1):
         v, uv = [], []
@@ -156,6 +162,9 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
             loop = [(X[i] + .004 * a, sg * (.002 + .021 * math.sin(a)), zt - .006 * (1 - math.cos(a))) for a in np.linspace(0, 2.9, 10)]
             tv, tf = tube(loop, .0024, 6)
             parts.append(mesh_object("bow", tv, tf, [(.5, .5)] * len(tv), mt("lace")))
+    ctx = SimpleNamespace(parts=parts, T=T, X=X, W=W, S=S, H=H, N=N, L=L, reach=reach, section=section, collar=collar)
+    if extra:
+        extra(ctx)
     # sole: one ring per height level
     C = 72
     ang = []
@@ -188,7 +197,10 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
     for k in range(N - 1):
         f.append((k, k + 1, nR - 2 - k, nR - 1 - k))
         fm.append(0)
-    parts.append(mesh_object("sole", v, f, uv, mats=[mt("outsole"), mt("sole")], face_mats=fm))
+    if sole:
+        sole(ctx)
+    else:
+        parts.append(mesh_object("sole", v, f, uv, mats=[mt("outsole"), mt("sole")], face_mats=fm))
     if lug:
         for k in range(13):
             t = .05 + .9 * k / 12
@@ -212,7 +224,7 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
         o.rotation_euler = (0, 0, sg * .05)
     pair = join([one, two], name)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    finish(pair, name, 1500)
+    finish(pair, name, low)
 
 
 def finish(ob, name, low):

@@ -1,7 +1,8 @@
 /** Every 3D shape in the game and what kind of thing it is. Add a shape here first. */
 export const TOPS = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'vest', 'cardigan', 'turtleneck', 'moto', 'blazer', 'parka', 'quarterzip', 'trackjacket', 'jersey', 'hoops', 'sweatervest', 'cami', 'overalls'] as const;
 export const BOTTOMS = ['jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt', 'flares', 'jorts', 'maxiskirt'] as const;
-export const SHOES = ['lowtop', 'hightop', 'runner', 'boot', 'loafer', 'slide', 'clog', 'pump', 'cowboyboot', 'tabi'] as const;
+export const SHOES = ['lowtop', 'hightop', 'runner', 'boot', 'loafer', 'slide', 'clog', 'pump', 'cowboyboot', 'tabi',
+  'airmax', 'shox', 'foamposite', 'pods', 'cushion', 'slim', 'platform', 'wallabee', 'sheepskin', 'chelsea', 'boatshoe', 'foamrunner', 'maryjane', 'sandal'] as const;
 export const BAGS = ['tote', 'duffel', 'flapbag', 'backpack', 'saddle', 'messenger', 'beltbag', 'handbag', 'bucketbag'] as const;
 export const HATS = ['cap', 'beanie', 'bucket', 'beret', 'cowboyhat', 'trapper'] as const;
 export const ACCESSORIES = ['belt', 'scarf', 'shades', 'chain'] as const;

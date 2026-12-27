@@ -1,6 +1,6 @@
 # Every piece in Grail Hunt
 
-452 pieces in 1262 color options. Values are the usual resale price in good condition before trends, size and wear.
+564 pieces in 1646 color options. Values are the usual resale price in good condition before trends, size and wear.
 
 ## Grail (39)
 
@@ -119,7 +119,7 @@
 | Vivienne Westwood | Orb Knit Sweater | $280 | Burgundy, Black, Cream | rack, bin, case |
 | Yohji Yamamoto | Gabardine Long Coat | $640 | Black, Ink | rack, case |
 
-## Epic (101)
+## Epic (158)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
@@ -131,6 +131,7 @@
 | A Bathing Ape | College Tee | $80 | Navy, Grey | rack, bin, case |
 | A Bathing Ape | Baby Milo Tee | $70 | White, Pink, Sky | rack, bin, case |
 | Acne Studios | Mohair Check Scarf | $135 | Pink/Orange, Blue/Lilac, Green/Brown | shelf, case |
+| adidas | Bad Bunny Campus | $185 | Chalky Brown, Wild Moss, Grey | shelf, case |
 | Affliction | Winged Skull Thermal | $52 | Black, Charcoal Wash, Brown | rack, bin |
 | Aimé Leon Dore | Unisphere Quarter Zip | $160 | Forest, Oatmeal, Navy | rack, bin, case |
 | Aimé Leon Dore | New Balance 550 | $125 | White/Green, White/Navy, Natural/Red | shelf, case |
@@ -138,15 +139,32 @@
 | Air Jordan | 4 Retro | $220 | Bred, Military Blue, Black Cat | shelf, case |
 | Air Jordan | 11 Retro | $210 | Concord, Bred, Cool Grey, Space Jam | shelf, case |
 | Air Jordan | 3 Retro | $200 | Black Cement, White Cement, True Blue | shelf, case |
+| Air Jordan | 12 Retro | $175 | Taxi, Flu Game, Playoffs, Royalty | shelf, case |
+| Air Jordan | 5 Retro | $165 | Fire Red, Metallic Silver, Grape, Racer Blue | shelf, case |
+| Air Jordan | 13 Retro | $160 | Bred, He Got Game, Playoff, Flint | shelf, case |
 | Air Jordan | Wings Bomber | $90 | Black/Red, Red | rack, case |
 | Alexander McQueen | Skull Chiffon Scarf | $145 | Black/Ivory, Ivory/Black, Red/Ivory | shelf, case |
 | Amiri | MX1 Bandana Jeans | $390 | Clay Indigo, Aged Black, Crafted White | rack, case |
 | Anti Social Social Club | Mind Games Hoodie | $70 | Black/Pink, Pink/White, Grey/Black | rack, bin, case |
+| Arc'teryx | Alpha SV Shell | $420 | Dynasty, 24K Black, Macaw Blue | rack, case |
 | Arc'teryx | Beta LT Shell | $280 | Black, Blue, Olive | rack, bin, case |
+| Arc'teryx | Cerium Down Jacket | $215 | Black, Daze Blue, Tatsu Green | rack, case |
+| Arc'teryx | Gamma MX Jacket | $190 | Black, Dynasty Red, Stratus | rack, case |
+| Arc'teryx | Atom Hoody | $175 | Black, Forage, Canvas, Black Sapphire | rack, bin, case |
+| Arc'teryx | Gamma Pant | $115 | Black, Forage, Smoke Bluff | rack, case |
+| Arc'teryx | Atom Vest | $112 | Black, Void | rack, case |
+| Arc'teryx | Granville 16 Backpack | $98 | Black, Tatsu | shelf, case |
+| Arc'teryx | Covert Cardigan | $82 | Grey Heather, Black Heather, Oatmeal | rack, case |
+| Arc'teryx | Rho Zip Neck | $64 | Black, Poseidon, Conifer | rack, bin, case |
 | Arc'teryx | Bird Head Toque | $48 | Black, Orange | shelf |
 | Arc'teryx | Mantis 2 Waist Pack | $48 | Black, Forage, Canvas | shelf |
+| Arc'teryx | Arc’Word Tee | $46 | Black, Arctic Silk, Orca | rack, bin |
+| Arc'teryx | Bird Word Trucker | $45 | Black, Canvas, Forage | shelf |
+| ASICS | Gel-Kayano 14 | $130 | Cream/Black, Black/Silver, White/Midnight, Pure Silver | shelf, case |
+| ASICS | Gel-1130 | $92 | Black/Pure Silver, White/Clay Canyon, White/Cloud Grey | shelf, case |
 | Billionaire Boys Club | Diamonds & Dollars Zip Hoodie | $180 | White/Blue, Black/Gold, Yellow | rack, bin, case |
 | Billionaire Boys Club | Astronaut Hoodie | $95 | Black, Navy, Heather | rack, bin, case |
+| Birkenstock | Arizona Big Buckle | $98 | Cognac, High Shine Black, Shearling Mink | shelf, case |
 | Birkenstock | Boston Clog | $95 | Taupe, Black, Mink, Mocha | shelf, case |
 | Burberry | Haymarket Check Scarf | $190 | Camel, Candy Pink, Slate Blue | shelf, case |
 | Cactus Jack | Astroworld Long Sleeve | $95 | White, Black, Brown | rack, bin, case |
@@ -165,12 +183,23 @@
 | Ed Hardy | Koi Pond Zip Hoodie | $75 | Black, White, Red | rack, bin, case |
 | Ed Hardy | Tiger Rhinestone Tee | $48 | Black, White, Brown | rack, bin |
 | Ed Hardy | Love Kills Trucker Hat | $45 | Black, White | shelf |
+| Eric Emanuel | EE Basic Shorts | $68 | Knicks, Navy/Cream, Pink/Black, Sage | rack, bin, case |
 | Evisu | Daicock Denim Jacket | $260 | Raw Indigo, Washed, Black | rack, case |
 | Evisu | Painted Gull Denim | $240 | Raw Indigo | rack, case |
+| Fear of God Essentials | Nylon Track Jacket | $98 | Jet Black, Taupe, Egg Shell | rack, case |
+| Fear of God Essentials | 1977 Hoodie | $86 | Iron, Dark Oatmeal, Wood | rack, bin, case |
+| Fear of God Essentials | Polar Fleece Half Zip | $82 | Cream, Ink, Moss | rack, bin, case |
 | Fear of God Essentials | Logo Hoodie | $72 | Oatmeal, Black, Taupe | rack, bin, case |
+| Fear of God Essentials | Core Sweatpants | $68 | Core Heather, Jet Black, Seal, Cloud Dancer | rack, case |
+| Fear of God Essentials | Reverse Logo Crewneck | $58 | Core Heather, Jet Black, Seal, Cloud Dancer | rack, bin |
+| Fear of God Essentials | Fleece Shorts | $48 | Core Heather, Jet Black, Seal, Cloud Dancer | rack, bin |
+| Fear of God Essentials | Oversized Long Sleeve | $48 | Core Heather, Jet Black, Seal, Cloud Dancer | rack, bin |
+| Fear of God Essentials | Core Tee | $45 | Core Heather, Jet Black, Seal, Cloud Dancer | rack, bin |
+| Fear of God Essentials | Knit Beanie | $45 | Jet Black, Light Oatmeal, Coral | shelf |
 | Gallery Dept. | Painted La Flare | $390 | Light Wash, Indigo, Faded Black | rack, case |
 | Gallery Dept. | French Souvenir Tee | $120 | Vintage White, Faded Black, Heather | rack, bin, case |
 | Givenchy | Rottweiler Tee | $210 | Black, White | rack, bin, case |
+| Golf Wang | Flame Logo Tee | $55 | White, Mint, Black | rack, bin |
 | Gucci | GG Marmont Belt | $260 | Black/Gold, Brown/Gold, White/Gold | shelf, case |
 | Hellstar | Records Flame Tee | $85 | Black, White, Washed Grey | rack, bin, case |
 | Human Made | Duck Graphic Tee | $75 | White, Black | rack, bin, case |
@@ -180,24 +209,47 @@
 | Kapital | Smilie Elbow Crewneck | $210 | Heather, Navy, Ecru | rack, bin, case |
 | Kith | Treats Cereal Tee | $50 | White, Navy, Mint | rack, bin |
 | Loewe | Anagram Tank | $190 | White, Black, Bright Yellow | rack, bin, case |
+| Madhappy | Classics Hoodie | $88 | Sky, Butter, Heather Grey, Forest | rack, bin, case |
 | Maison Mihara Yasuhiro | Peterson Melted Low | $175 | Black/White, White, Green | shelf, case |
+| Marmot | Mammoth Parka | $165 | Bright Orange, Black, Royal | rack, case |
 | Marni | Striped Mohair Vest | $310 | Pink/Green/Brown, Blue/Yellow/Red | rack, bin, case |
 | Missoni | Zigzag Maxi Skirt | $230 | Sunset, Lagoon, Berry | rack, bin, case |
+| Mizuno | Wave Rider 10 | $95 | White/Blue, Silver/Red, Black/Lime | shelf, case |
 | Neighborhood | Savage Denim | $210 | Black, Indigo | rack, case |
+| New Balance | 9060 | $145 | Rain Cloud, Sea Salt, Black Castlerock, Mushroom | shelf, case |
 | New Balance | 2002R Protection Pack | $120 | Rain Cloud, Phantom, Sea Salt | shelf, case |
+| New Balance | 1906R | $112 | Silver, White/Gold, Black/Silver | shelf, case |
+| Nike | Kobe 6 Protro | $330 | Reverse Grinch, Mambacita, Del Sol | shelf, case |
+| Nike | Air Foamposite One | $190 | Royal, Copper, Pewter, Eggplant, Triple Black | shelf, case |
+| Nike | Air Max Plus | $165 | Hyper Blue, Sunset, Triple Black, Voltage Purple | shelf, case |
+| Nike | Air Max 97 | $150 | Silver Bullet, Gold, Triple White | shelf, case |
+| Nike | Air Max 1 ’86 Big Bubble | $140 | Sport Red, Royal, Obsidian | shelf, case |
+| Nike | Air More Uptempo | $135 | Black/White, Olympic, Bulls | shelf, case |
+| Nike | Shox TL | $130 | Black/Max Orange, White/Metallic, Lyon Blue, Red | shelf, case |
+| Nike | Zoom Vomero 5 | $92 | Photon Dust, Black/Anthracite, Cobblestone, Doernbecher Yellow | shelf, case |
+| Nike | ACG Polartec Wolf Tree | $88 | Black/Volt, Cargo Khaki, Sail/Teal | rack, bin, case |
+| Noah | Rugby Shirt | $92 | Navy/Green, Burgundy/Gold, Pink/Navy | rack, bin, case |
+| NOCTA | Opal Puffer | $215 | Black, Lapis | rack, case |
+| NOCTA | Cardinal Stock Hoodie | $110 | Black, Yellow, Grey Heather | rack, bin, case |
 | Off-White | Diag Arrows Hoodie | $185 | Black, White, Royal | rack, bin, case |
 | Off-White | Paperclip Necklace | $170 | Silver, Gold, Black | shelf, case |
 | Off-White | Industrial Belt | $85 | Yellow, Black, Red | shelf, case |
+| Onitsuka Tiger | Mexico 66 | $130 | Yellow/Black, White/Blue/Red, Cream/Black, Birch/Green | shelf, case |
 | Palace | Juventus Fourth Jersey | $240 | White/Neon | rack, bin, case |
 | Palace | Tri-Ferg Hoodie | $135 | Grey, Navy | rack, bin, case |
 | Palace | Tri-Ferg Tee | $62 | White, Black | rack, bin, case |
+| Represent | Owners’ Club Hoodie | $105 | Off Black, Vintage White, Wine | rack, bin, case |
 | Rhude | Bandana Shorts | $150 | Red, Navy, Black | rack, bin, case |
+| Salomon | ACS Pro | $125 | Black/Silver, Vanilla Ice, Pewter | shelf, case |
 | Salomon | XT-6 | $110 | Black/Phantom, Vanilla/Almond, Lunar Rock | shelf, case |
+| Saucony | ProGrid Omni 9 | $85 | Silver/Green, Cream/Navy, Black/Silver | shelf, case |
+| Snow Peak | Thermal Boa Fleece | $118 | Ecru, Black, Olive | rack, case |
 | Sp5der | Web Hoodie | $135 | Pink, Sky, Black | rack, bin, case |
 | Sp5der | Web Sweatpants | $115 | Pink, Black, Red | rack, case |
 | Stone Island | Nylon Metal Overshirt | $290 | Petrol, Black, Orange | rack, case |
 | Stone Island | Compass Badge Cargos | $170 | Olive, Black, Sand, Navy | rack, case |
 | Stone Island | Badge Crewneck | $150 | Black, Olive, Navy, Dust Grey | rack, bin, case |
+| Stone Island | Wool Badge Beanie | $82 | Black, Olive, Orange | shelf, case |
 | Stüssy | 8 Ball Sherpa Jacket | $260 | Black, Natural, Brown | rack, case |
 | Stüssy | Tribe Varsity Jacket | $190 | Black/Cream, Forest/Cream, Burgundy/Black | rack, case |
 | Stüssy | 8 Ball Hoodie | $120 | Black, Ash | rack, bin, case |
@@ -206,6 +258,7 @@
 | Stüssy | Stock Logo Tee | $48 | Black, White, Sage | rack, bin |
 | Stüssy | Stock Bucket Hat | $45 | Black, Khaki | shelf |
 | Supreme | Box Logo Hoodie | $420 | Heather Grey, Black, Red | rack, bin, case |
+| Supreme | Clarks Wallabee GORE-TEX | $235 | Red, Navy, Dusty Blue | shelf, case |
 | Supreme | NBA Teams Jersey | $220 | White, Black, Denim | rack, bin, case |
 | Supreme | Lacoste Track Jacket | $180 | Red, Black, Royal | rack, case |
 | Supreme | Box Logo Tee | $165 | White, Black | rack, bin, case |
@@ -214,30 +267,46 @@
 | Supreme | Photo Tee | $70 | White, Black | rack, bin, case |
 | Supreme | Waist Bag | $65 | Red, Black, Woodland | shelf, case |
 | Supreme | Camp Cap | $48 | Red, Black, Leopard | shelf |
+| The North Face | Himalayan Parka | $290 | Summit Gold, TNF Black, TNF Red | rack, case |
 | True Religion | Super T Joey Jeans | $95 | Mid Wash, Dark | rack, case |
 | True Religion | Horseshoe Hoodie | $70 | Black, Red | rack, bin, case |
 | True Religion | Super T Jorts | $60 | Mid Wash, Dark, Black | rack, bin |
+| UGG | Classic Ultra Mini Platform | $105 | Chestnut, Mustard Seed, Black, Antilope | shelf, case |
 | UGG | Tazz Slipper | $75 | Chestnut, Black, Sand | shelf, case |
 | Visvim | FBT Moccasins | $280 | Sand, Navy, Black | shelf, case |
 | Vlone | Friends Tee | $110 | Black/Orange, White/Purple, Black/Red | rack, bin, case |
 | WTAPS | Jungle Shirt | $170 | Olive Drab, Black, Woodland | rack, case |
 | Yeezy | 700 Wave Runner | $230 | Solid Grey, Mauve, Salt | shelf, case |
 | Yeezy | Boost 350 V2 | $175 | Zebra, Cream, Beluga | shelf, case |
+| Yeezy | 500 | $140 | Blush, Utility Black, Bone White, Salt | shelf, case |
+| Yeezy | Foam RNNR | $110 | Sand, Onyx, Ararat, MX Cream Clay, Mineral Blue | shelf, case |
 | Yeezy | Slide | $75 | Bone, Onyx, Pure, Glow Green | shelf, case |
 
-## Rare (106)
+## Rare (161)
 
 | Brand | Piece | Resells for | Colors | Found on |
 |---|---|---|---|---|
 | adidas | Samba OG | $70 | Black/White/Gum, White/Black/Gum | shelf |
+| adidas | Handball Spezial | $64 | Light Blue, Black/Gum, Clear Pink, Scarlet | shelf |
+| adidas | Campus 00s | $58 | Core Black, Grey, Dark Green, Crew Blue | shelf |
+| adidas | Gazelle | $54 | Navy, Collegiate Green, Pink, Burgundy | shelf |
+| adidas | SL 72 | $48 | Blue/Yellow, Red/White, Green/Yellow | shelf |
+| adidas | Forum Low | $45 | White/Royal, White/Black, Triple White | shelf |
 | adidas | Superstar | $42 | White/Black, White/Navy | shelf |
 | adidas | Firebird Track Jacket | $38 | Navy, Red, Black, Green | rack, bin |
 | adidas | Snap Track Pants | $32 | Black, Navy | rack |
 | adidas | Adilette Slides | $22 | Navy/White, Black/White, White/Red | shelf |
 | adidas | Trefoil Tee | $18 | Black, White, Blue | rack, bin |
 | Ariat | Fatbaby Boots | $40 | Brown/Pink, Tan/Turquoise | shelf |
+| Aritzia | The Super Puff | $112 | Black, Birch, Matte Pearl, Dark Mahogany | rack |
+| ASICS | GT-2160 | $82 | White/Illusion Blue, Cream/Forest, Black/Graphite | shelf |
+| Barbour | Bedale Wax Jacket | $138 | Sage, Navy, Rustic | rack |
 | bebe | Rhinestone Logo Cami | $22 | Black, White, Red | rack, bin |
+| Birkenstock | Arizona | $48 | Mocha, Black, Stone Birko-Flor, White | shelf |
+| Blundstone | 500 Chelsea | $86 | Stout Brown, Rustic Black, Crazy Horse | shelf |
+| Brooks | Ghost 14 | $44 | Black/White, Peacoat, Grey/Coral | shelf |
 | Carhartt | Detroit Jacket | $145 | Brown Duck, Black, Moss | rack |
+| Carhartt | Active Jac | $84 | Carhartt Brown, Black, Moss | rack, bin |
 | Carhartt | Duck Bib Overalls | $80 | Brown Duck, Black, Moss | rack |
 | Carhartt | Double Knee Work Pants | $70 | Brown Duck, Black | rack |
 | Carhartt | Pocket Tee | $20 | Orange, Navy, Grey, Olive | rack, bin |
@@ -245,28 +314,39 @@
 | CCM | Anaheim Hockey Jersey | $115 | White/Jade, Eggplant/Jade | rack, bin |
 | Champion | Reverse Weave College Hoodie | $58 | Grey/Blue, Navy/Gold, Maroon/White | rack, bin |
 | Champion | Reverse Weave Crewneck | $48 | Oxford Grey, Navy, Burgundy, Forest | rack, bin |
+| Clarks Originals | Wallabee | $88 | Maple, Black, Sand, Cola, Pale Grey | shelf |
 | Coach | Leather Turnlock Bag | $68 | British Tan, Black, Red | shelf |
 | Coach | Signature C Tote | $42 | Khaki | shelf |
 | Columbia | Bugaboo Ski Jacket | $40 | Teal/Purple, Navy/Yellow | rack |
+| Columbia | PFG Bahama Shirt | $22 | Sail Blue, White Cap, Coral, Fossil | rack |
+| Converse | Run Star Hike | $52 | Black, Optical White, Rush Blue | shelf |
 | Converse | Chuck 70 Hi | $38 | Black, Parchment, Red | shelf |
 | Coogi | 3D Knit Sweater | $160 | Biggie | rack, bin |
+| Cotopaxi | Teca Half-Zip Windbreaker | $44 | Cacao, Bright Side, Night Shift | rack, bin |
+| Crocs | Classic Clog | $24 | Lime, Pink, White, Navy, Lavender | shelf |
 | Dale of Norway | Setesdal Clasp Cardigan | $72 | Black/White, Navy/Cream, Red/Cream | rack, bin |
 | Dansko | Professional Clogs | $34 | Black Cabrio, Cordovan, Night Shift Floral | shelf |
 | DC Shoes | Court Graffik | $42 | Black/Red, White/Navy, Brown/Sky | shelf |
 | Dickies | Eisenhower Jacket | $35 | Khaki, Black, Charcoal | rack |
 | Dickies | 874 Work Pants | $26 | Khaki, Black, Navy | rack |
 | Dooney & Bourke | All-Weather Bucket Bag | $64 | Taupe/Tan, Navy/Tan, Forest/Tan, Red/Tan | shelf |
+| Dr. Martens | 2976 Chelsea Boot | $80 | Black Smooth, Cherry Red, Dark Brown | shelf |
 | Dr. Martens | 1460 Boots | $72 | Black, Cherry Red | shelf |
+| Dr. Martens | 8065 Mary Jane | $62 | Black, Cherry Red, White | shelf |
 | Ecko Unltd. | Rhino Full-Zip Hoodie | $38 | Red/White, Black/Grey, Olive/Cream | rack, bin |
 | Eddie Bauer | Ridge Line Down Parka | $78 | Navy/Tan, Forest/Tan, Burgundy/Navy | rack |
 | Eddie Bauer | Goose Down Liner Vest | $38 | Hunter, Navy, Tan | rack |
 | Fila | Settanta Track Jacket | $46 | White/Navy, Navy/White, Red/White | rack |
+| Fjällräven | Kånken | $48 | Ochre, Frost Green, Navy, Ox Red, Graphite | shelf |
 | Free People | Festival Maxi Skirt | $34 | Rust, Midnight, Cream | rack, bin |
 | Frye | Campus Boots | $72 | Banana, Walnut, Oxblood | shelf |
 | FUBU | 05 Football Jersey | $46 | Navy/Gold, Red/White, Black/Red | rack, bin |
+| Gramicci | G-Pant | $48 | Chino, Olive, Black, Dusted Slate | rack |
 | Hard Rock Cafe | City Souvenir Tee | $18 | White, Black, Grey | rack, bin |
 | Harley-Davidson | Leather Riding Jacket | $140 | Black | rack |
 | Harley-Davidson | Dealer Eagle Tee | $55 | Black, Faded Black | rack, bin |
+| HOKA | Bondi 8 | $80 | Triple Black, Triple White, Harbor Mist, Goblin Blue | shelf |
+| HOKA | Clifton 9 | $62 | Black/White, Bellwether Blue, Vanilla, Cloudless | shelf |
 | JanSport | SuperBreak Backpack | $18 | Navy, Red, Forest | shelf |
 | JNCO Jeans | Twin Cannon Wide Jeans | $125 | Mid Wash, Dark | rack |
 | Juicy Couture | Velour Track Jacket | $48 | Hot Pink, Black, Chocolate, Aqua | rack |
@@ -278,6 +358,8 @@
 | Levi's | 501 Original Jeans | $42 | Mid Wash, Dark Rinse, Light Wash, Black | rack |
 | Levi's | Batwing Logo Tee | $15 | White, Grey, Navy | rack, bin |
 | Longchamp | Le Pliage Tote | $48 | Navy, Black, Bilberry, Paprika | shelf |
+| lululemon | Define Jacket | $64 | Black, Heathered Graphite, Pink Mist, Rhino Grey | rack |
+| lululemon | Everywhere Belt Bag | $28 | Black, White Opal, Pink Mist, Trench | shelf |
 | Majestic | Teal Alternate Baseball Jersey | $52 | Seattle Teal, Seattle Grey | rack, bin |
 | Marc Jacobs | The Tote Bag | $75 | Beige, Black | shelf |
 | Michael Kors | Signature Belt Bag | $45 | Brown, Vanilla | shelf |
@@ -286,17 +368,35 @@
 | Nautica | Sailing Jacket | $60 | Yellow/Navy, Red/Navy | rack |
 | Nautica | Competition Quarter-Zip Fleece | $36 | Navy/Yellow, Red/Navy, Forest/Navy | rack, bin |
 | New Balance | 990v3 | $85 | Grey, Navy | shelf |
+| New Balance | 530 | $54 | White/Silver/Navy, Beige, Black | shelf |
+| New Balance | 327 | $44 | Moonbeam, Navy, Sage, Rust | shelf |
 | New Balance | 574 | $38 | Burgundy, Green | shelf |
 | Nike | Dunk Low | $80 | Panda, Kentucky, Syracuse, Pine | shelf |
+| Nike | Shox R4 | $78 | White/Comet Red, Black/Silver, Navy | shelf |
+| Nike | Air Max 90 | $72 | Infrared, Triple White, Bacon, Black/Grey | shelf |
 | Nike | Center Swoosh Hoodie | $62 | Grey, Black, Navy | rack, bin |
+| Nike | P-6000 | $62 | Metallic Silver, White/Gold, Black | shelf |
 | Nike | Air Force 1 Low | $55 | Triple White, White/Black, Wheat | shelf |
+| Nike | Blazer Mid ’77 | $48 | White/Black, White/Pine, Black/White | shelf |
+| Nike | Cortez | $46 | White/Red/Blue, Black/White, Forrest Nylon | shelf |
 | Nike | Big Swoosh Windbreaker | $45 | Navy/White, Teal/Purple | rack |
 | Nike | Tech Fleece Joggers | $40 | Grey, Black | rack |
 | Nike | Just Do It Tee | $22 | Black, White, Red | rack, bin |
 | Nike | Swoosh Dad Cap | $18 | Black, White | shelf |
 | Oakley | Frogskins | $88 | Acid Tortoise, Clear, Seafoam, Neon Pink | shelf |
+| Obey | Icon Face Tee | $24 | Black, White, Heather | rack, bin |
+| On | Cloudmonster | $86 | All Black, Undyed White/Flame, Frost/Surf | shelf |
 | OshKosh B'gosh | Hickory Stripe Overalls | $48 | Hickory, Reverse Hickory | rack |
+| Patagonia | Classic Retro-X | $98 | Natural/Navy, Dark Natural/Forge, Black, Pelican/Pumpkin | rack |
+| Patagonia | Down Sweater | $92 | Black, Smolder Blue, Forge Grey, Paintbrush Red | rack |
+| Patagonia | Black Hole Duffel 55L | $78 | Black, Matte Hot Ember, Abundant Blue | shelf |
+| Patagonia | Torrentshell 3L | $64 | Black, Mango, Wetland Blue, Hemlock Green | rack, bin |
 | Patagonia | Synchilla Snap-T | $62 | Oatmeal/Navy, Forest/Red, Navy/Teal | rack, bin |
+| Patagonia | Nano Puff Vest | $50 | Black, Classic Navy, Raptor Brown | rack |
+| Patagonia | Better Sweater 1/4-Zip | $46 | Stonewash, New Navy, Oatmeal, Industrial Green | rack, bin |
+| Patagonia | Fjord Flannel | $44 | Defender/New Navy, Burnt Orange, Ice Caps/Smolder | rack |
+| Patagonia | Fitz Roy Trout Trucker | $28 | White/Classic Tan, Black, New Navy | shelf |
+| Patagonia | Baggies 5" | $26 | Black, Nouveau Green, Hawaiian Print, Quartz Coral | rack, bin |
 | Patagonia | P-6 Logo Tee | $20 | White, Navy, Grey | rack, bin |
 | Pendleton | Shadow Plaid Board Shirt | $75 | Red/Navy, Blue/Grey, Green/Gold, Brown/Teal | rack |
 | Pendleton | 49er Wool Jacket | $62 | Turquoise, Rust, Grey/Red | rack |
@@ -306,23 +406,35 @@
 | Polo Ralph Lauren | Corduroy Pony Cap | $25 | Tan, Navy | shelf |
 | Polo Ralph Lauren | Pony Oxford Shirt | $24 | White, Blue, Pink | rack |
 | Polo Ralph Lauren | Classic Pony Polo | $20 | Navy, Red, Forest, Yellow | rack, bin |
+| Puma | Speedcat OG | $76 | Black/White, Red/White, Haute Coffee, Pink Lilac | shelf |
 | Puma | Suede Classic | $36 | Black/White, Red/White, Royal/White, Green/Gold | shelf |
 | Ray-Ban | Wayfarer | $95 | Ebony, Tortoise, Red | shelf |
 | Red Wing | 875 Moc Toe Boots | $110 | Oro Legacy, Black Prairie | shelf |
 | Reebok | The Pump Court Highs | $82 | White/Navy, Black/Volt | shelf |
+| Reebok | Club C 85 | $34 | Chalk/Green, White/Navy, Black/Gum | shelf |
 | Rocawear | Embroidered Jorts | $28 | Dark Rinse, Light Wash, Black | rack, bin |
+| Sam Edelman | Michaela Mary Jane | $40 | Red Velvet, Black Patent, Silver, Leopard | shelf |
 | Schott | Perfecto Riding Jacket | $190 | Black, Oxblood | rack |
+| Sperry | Authentic Original | $30 | Sahara, Classic Brown, Navy, Oatmeal | shelf |
 | Starter | Satin Team Jacket | $85 | Raiders, Bulls, Hornets | rack |
 | Stetson | 4X Beaver Felt Hat | $90 | Silverbelly, Black, Chocolate | shelf |
+| The Hundreds | Adam Bomb Tee | $26 | White, Black, Teal | rack, bin |
 | The North Face | Nuptse 700 Puffer | $150 | Black, Yellow, Blue, Red | rack |
+| The North Face | 1996 Nuptse Vest | $88 | TNF Black, Recycled Red, Pine Needle | rack |
+| The North Face | Base Camp Duffel | $66 | Black, Summit Gold, TNF Red | shelf |
 | The North Face | Denali Fleece | $48 | Black, Purple, Grey | rack, bin |
+| The North Face | Borealis Backpack | $42 | Black, Deep Teal, Plum | shelf |
 | Timberland | 6-Inch Premium Boot | $75 | Wheat, Black | shelf |
+| Timberland | 3-Eye Lug | $50 | Rust, Dark Brown, Black | shelf |
 | Timbuk2 | Classic Messenger | $36 | Black/Red, Navy/Sky, Olive/Orange | shelf |
 | Tommy Hilfiger | Colour Block Windbreaker | $65 | Flag | rack |
 | Tommy Hilfiger | Big Flag Tee | $24 | White, Navy, Red | rack, bin |
 | Tony Lama | Stitched Western Boots | $62 | Chestnut, Black, Bone | shelf |
+| UGG | Classic Short II | $58 | Chestnut, Grey, Chocolate, Pink | shelf |
 | Umbro | Checkered Soccer Shorts | $34 | Royal, Purple/Teal, Black, Kelly | rack, bin |
+| Vans | Knu Skool | $46 | Black/White, Navy/White, Brown/White | shelf |
 | Vans | Old Skool | $32 | Black/White, Navy, Red | shelf |
+| Vans | Checkerboard Slip-On | $28 | Black/White, Pink/White, Checkerflame | shelf |
 | Vera Bradley | Quilted Weekender | $26 | Raspberry Paisley, Blue Bandana, Java Floral | shelf |
 | Vintage (tag faded) | Nirvana Smiley Tee | $190 | Faded Black | rack, bin |
 | Vintage (tag faded) | Metal Tour Tee | $110 | Faded Black | rack, bin |

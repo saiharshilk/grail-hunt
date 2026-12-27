@@ -24,6 +24,7 @@ add('stussy', 'Stock Logo Tee', 'tee', 48, 'jersey', cw('Black #1b1b1d #f1efe9|W
 - `p` has `fill rect poly circle path text tile part sleeves onSleeves sideStripes ribs both front back`; `src/art/marks.ts` (as `m`) has patterns and logos. Seams, stitching, ribbing, mottling and wear are added for you.
 - Slots: `cord button metal sole outsole lace inner trim`. Fabrics: `jersey fleece knit cable denim twill flannel nylon leather suede canvas cord mesh satin wool`. Fonts: see `src/art/fonts.ts`.
 - Tiers: `filler` (junk, $3 to 20), `mid` ($15 to 190), `hype` ($45 to 420), `grail` ($160 up). `weight` is the odds within a tier, 1 is normal, 0.05 is once in a blue moon.
+- Shoes that differ in more than paint (soles, springs, straps) are in `tools/blender/shoes_more.py`.
 - Expansion packs live in `src/data/packs/`, each with its own brands file, and draw new logos in their own `src/art/marks-<pack>.ts`.
 
 ## Looking at it

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "node tests/game.e2e.cjs && node tests/touch.e2e.cjs",
-    "models": "python tools/blender/garments.py && python tools/blender/garments_more.py && python tools/blender/props.py && python tools/blender/props_more.py && python tools/blender/store.py --size 2048 --samples 64 && node tools/pack.mjs"
+    "models": "python tools/blender/garments.py && python tools/blender/garments_more.py && python tools/blender/props.py && python tools/blender/props_more.py && python tools/blender/shoes_more.py && python tools/blender/store.py --size 2048 --samples 64 && node tools/pack.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",
