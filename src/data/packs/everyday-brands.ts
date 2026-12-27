@@ -1,6 +1,68 @@
-import { brand } from '../brand';
+import { ASIA, brand } from '../brand';
 import type { Brand } from '../types';
 
-void brand;
+const b = brand;
 /** New brands this pack introduces. Never repeat an id from brands.ts. */
-export const EVERYDAY_BRANDS: Brand[] = [];
+export const EVERYDAY_BRANDS: Brand[] = [
+  // ---- house labels and mall leftovers ----
+  b('nobo', 'No Boundaries', 'filler', '#1c1c1e', '#e2468f', 'marker', ASIA, 'NO BOUNDARIES'),
+  b('whitestag', 'White Stag', 'filler', '#f4f0e6', '#2f5a40', 'serif'),
+  b('jaclyn', 'Jaclyn Smith', 'filler', '#efe6da', '#6b2f4a', 'script'),
+  b('basiced', 'Basic Editions', 'filler', '#ffffff', '#b0202c', 'narrow'),
+  b('canyon', 'Canyon River Blues', 'filler', '#d9c39a', '#28395a', 'western'),
+  b('worthington', 'Worthington', 'filler', '#1b1b1d', '#d9c9a0', 'didone'),
+  b('apt9', 'Apt. 9', 'filler', '#22242a', '#e9e6de', 'futuraLight'),
+  b('lee', 'Lee', 'filler', '#1d2f57', '#f2c81e', 'sansBold', ['Mexico', 'U.S.A.'], 'Lee', 'RIDERS'),
+  b('chaps', 'Chaps', 'filler', '#1f3b2d', '#e6d39a', 'serif', ASIA, 'CHAPS', 'RALPH LAUREN'),
+  b('dockers', 'Dockers', 'filler', '#2a3b57', '#f1ede2', 'serif', ['Mexico', 'Bangladesh'], 'DOCKERS', 'KHAKIS'),
+  b('izod', 'Izod', 'filler', '#ffffff', '#1f6d3c', 'sansBold', ASIA, 'IZOD'),
+  b('jerzees', 'Jerzees', 'filler', '#ffffff', '#1c3f8c', 'futuraIt', ['Honduras', 'El Salvador'], 'JERZEES', '50/50'),
+  b('quacker', 'Quacker Factory', 'filler', '#f7e9a8', '#2b4c9b', 'bubbly', ['China', 'Hong Kong']),
+  b('lularoe', 'LuLaRoe', 'filler', '#ffffff', '#d3447a', 'script', ['Indonesia', 'Guatemala', 'China']),
+  b('payless', 'Payless', 'filler', '#f28a1e', '#ffffff', 'sansBold', ['China'], 'PAYLESS', 'SHOESOURCE'),
+  b('candies', "Candie's", 'filler', '#e2468f', '#ffffff', 'script', ['China', 'Brazil']),
+  b('ninewest', 'Nine West', 'filler', '#ffffff', '#1b1b1d', 'didone', ['Brazil', 'China'], 'NINE WEST'),
+  b('bass', 'Bass', 'filler', '#5b2a1c', '#e8d2a0', 'serif', ['U.S.A.', 'El Salvador'], 'G.H. BASS', 'WEEJUNS'),
+
+  // ---- decent flips ----
+  b('pendleton', 'Pendleton', 'mid', '#1c3a6b', '#f0d48a', 'serif', ['U.S.A.'], 'PENDLETON', '100% VIRGIN WOOL'),
+  b('woolrich', 'Woolrich', 'mid', '#8f1d24', '#f3ead2', 'serif', ['U.S.A.'], 'WOOLRICH', 'PENNSYLVANIA · 1830'),
+  b('llbean', 'L.L.Bean', 'mid', '#f0e8d2', '#2f4b38', 'serif', ['Norway', 'U.S.A.'], 'L.L.Bean', 'FREEPORT, MAINE'),
+  b('eddiebauer', 'Eddie Bauer', 'mid', '#e9dfc4', '#3a2a1c', 'script', ['U.S.A.', 'Hong Kong'], 'Eddie Bauer', 'EXPEDITION OUTFITTER'),
+  b('dale', 'Dale of Norway', 'mid', '#f4f1e8', '#a8202c', 'serif', ['Norway'], 'DALE', 'OF NORWAY'),
+  b('juicy', 'Juicy Couture', 'mid', '#f3b8cc', '#5a3013', 'black', ['U.S.A.', 'China'], 'Juicy', 'MADE IN THE GLAMOROUS USA'),
+  b('missme', 'Miss Me', 'mid', '#2a2a2e', '#cfd4da', 'didone', ['China', 'U.S.A.'], 'MISS ME'),
+  b('bebe', 'bebe', 'mid', '#111111', '#ffffff', 'futura', ['China', 'U.S.A.'], 'bebe'),
+  b('freepeople', 'Free People', 'mid', '#efe4cf', '#7a3a2a', 'western', ['India', 'China'], 'FREE PEOPLE'),
+  b('redwing', 'Red Wing', 'mid', '#ffffff', '#c41f2a', 'serif', ['U.S.A.'], 'RED WING', 'SHOES'),
+  b('frye', 'Frye', 'mid', '#7a4a24', '#f2dfb8', 'serif', ['U.S.A.'], 'FRYE', 'SINCE 1863'),
+  b('tonylama', 'Tony Lama', 'mid', '#1b1b1d', '#e0c07a', 'western', ['U.S.A.'], 'TONY LAMA', 'EL PASO, TEXAS'),
+  b('ariat', 'Ariat', 'mid', '#3a2a1c', '#e9dfc4', 'serif', ['China', 'Mexico'], 'ARIAT'),
+  b('stetson', 'Stetson', 'mid', '#17171a', '#d9b65a', 'serif', ['U.S.A.'], 'STETSON', 'XXXX BEAVER'),
+  b('rayban', 'Ray-Ban', 'mid', '#c41f2a', '#ffffff', 'script', ['U.S.A.', 'Italy'], 'Ray-Ban'),
+  b('oakley', 'Oakley', 'mid', '#111111', '#ffffff', 'futuraIt', ['U.S.A.'], 'OAKLEY'),
+  b('dansko', 'Dansko', 'mid', '#2a2320', '#e8dcc0', 'sansBold', ['Denmark', 'China'], 'dansko'),
+  b('katespade', 'Kate Spade', 'mid', '#111111', '#ffffff', 'futuraLight', ['U.S.A.', 'China'], 'kate spade', 'NEW YORK'),
+  b('michaelkors', 'Michael Kors', 'mid', '#4a3020', '#e0c48a', 'futura', ['China', 'Vietnam'], 'MICHAEL KORS'),
+  b('dooney', 'Dooney & Bourke', 'mid', '#b5793f', '#4a2814', 'serif', ['U.S.A.'], 'DOONEY & BOURKE', 'ALL-WEATHER LEATHER'),
+  b('longchamp', 'Longchamp', 'mid', '#5b3823', '#f1e4cc', 'serif', ['France'], 'LONGCHAMP', 'PARIS'),
+  b('verabradley', 'Vera Bradley', 'mid', '#22304f', '#f0c0d0', 'serif', ['U.S.A.', 'China'], 'Vera Bradley'),
+  b('timbuk2', 'Timbuk2', 'mid', '#1b1b1d', '#ffffff', 'sansBold', ['U.S.A.'], 'TIMBUK2', 'SAN FRANCISCO'),
+  b('reebok', 'Reebok', 'mid', '#ffffff', '#14264a', 'futuraIt', ['Korea', 'China'], 'Reebok'),
+  b('fila', 'Fila', 'mid', '#ffffff', '#14264a', 'futura', ['Italy', 'Portugal'], 'FILA', 'BIELLA, ITALIA'),
+  b('puma', 'Puma', 'mid', '#111111', '#ffffff', 'heavy', ['Vietnam', 'China'], 'PUMA'),
+  b('umbro', 'Umbro', 'mid', '#ffffff', '#1b1b1d', 'futura', ['U.S.A.'], 'UMBRO', '100% NYLON'),
+  b('fubu', 'FUBU', 'mid', '#14264a', '#e8c22e', 'heavy', ['Korea', 'Taiwan'], 'FUBU', 'THE COLLECTION'),
+  b('phatfarm', 'Phat Farm', 'mid', '#f3ead2', '#1f2b4a', 'serif', ['China', 'Hong Kong'], 'PHAT FARM', 'CLASSIC AMERICAN FLAVA'),
+  b('rocawear', 'Rocawear', 'mid', '#1b1b1d', '#e9e6de', 'futuraIt', ['China', 'Bangladesh'], 'ROCAWEAR'),
+  b('ecko', 'Ecko Unltd.', 'mid', '#c8202c', '#ffffff', 'heavy', ['China', 'Hong Kong'], 'ECKO UNLTD.'),
+  b('volcom', 'Volcom', 'mid', '#111111', '#ffffff', 'sansBold', ['China', 'Mexico'], 'VOLCOM', 'YOUTH AGAINST ESTABLISHMENT'),
+  b('dcshoes', 'DC Shoes', 'mid', '#111111', '#ffffff', 'heavy', ['China'], 'DC'),
+  b('mitchellness', 'Mitchell & Ness', 'mid', '#f0e6cc', '#2a2a5e', 'script', ['U.S.A.', 'Korea'], 'Mitchell & Ness', 'NOSTALGIA CO.'),
+  b('majestic', 'Majestic', 'mid', '#ffffff', '#14264a', 'futuraIt', ['U.S.A.', 'Dominican Republic'], 'MAJESTIC'),
+  b('ccm', 'CCM', 'mid', '#c8202c', '#ffffff', 'heavy', ['Canada'], 'CCM', 'MASKA'),
+  b('schott', 'Schott', 'mid', '#f2ecd8', '#8f1d24', 'serif', ['U.S.A.'], 'SCHOTT', 'PERFECTO · N.Y.C.'),
+  b('wilsons', 'Wilsons Leather', 'mid', '#1b1b1d', '#c9a04a', 'didone', ['China', 'Korea'], 'WILSONS', 'THE LEATHER EXPERTS'),
+  b('oshkosh', "OshKosh B'gosh", 'mid', '#f2e9cf', '#1f3b6e', 'sansBold', ['U.S.A.'], 'OSHKOSH', "B'GOSH · UNION MADE"),
+  b('hardrock', 'Hard Rock Cafe', 'mid', '#ffffff', '#8a4a1c', 'script', ['U.S.A.'], 'Hard Rock', 'SAVE THE PLANET'),
+];
