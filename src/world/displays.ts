@@ -180,6 +180,7 @@ export class Displays {
       if (s.item && d < best) { best = d; focus = i; }
     });
     const pile = this.piles.get(id);
+    if (pile && pile.spots[pile.focus]?.state === 'gone') pile.focus = Math.max(0, pile.spots.findIndex((s) => s.state !== 'gone'));
     this.browse = { h, side, focus: pile ? pile.focus : focus, t: 0 };
     return true;
   }

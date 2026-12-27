@@ -107,7 +107,9 @@ export class UI {
     if (p.dataset.t === (text ?? '')) return;
     p.dataset.t = text ?? '';
     p.hidden = !text;
-    if (text) p.innerHTML = `<kbd>${key}</kbd>${text}`;
+    const idle = text === 'Picked clean';
+    (p as HTMLButtonElement).disabled = idle;
+    if (text) p.innerHTML = idle ? text : `<kbd>${key}</kbd>${text}`;
     $('#dot').classList.toggle('on', !!text);
   }
   dot(on: boolean) { $('#dot').hidden = !on; }

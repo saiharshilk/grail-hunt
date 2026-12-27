@@ -100,13 +100,31 @@ export class Pile {
     return m;
   }
   private lay(m: THREE.Object3D, r: Rng, x: number, y: number, z: number) {
-    // stay inside the tub whatever way round it landed
-    // (the tub narrows towards the bottom)
-    const deep = y < 0.47 ? 0.18 : y < 0.56 ? 0.08 : 0, lx = this.b.w / 2 - 0.25 - deep, lz = this.b.d / 2 - 0.25 - deep;
-    m.position.set(this.b.x + Math.max(-lx, Math.min(lx, x)), y, this.b.z + Math.max(-lz, Math.min(lz, z)));
     m.rotation.set(r.gauss() * 0.1, r.next() * 6.283, r.gauss() * 0.1);
+    m.position.copy(this.fit(m as THREE.Mesh, new THREE.Vector3(this.b.x + x, y, this.b.z + z), m.quaternion));
     m.castShadow = m.receiveShadow = true;
     this.group.add(m);
+  }
+
+  /** Nudge a resting place until no part of the piece goes through the walls. The tub narrows
+   * towards the bottom, so what counts as a wall depends on the height of each bit of cloth. */
+  private fit(m: THREE.Mesh, at: THREE.Vector3, q: THREE.Quaternion) {
+    const P = m.geometry.getAttribute('position'), v = new THREE.Vector3(), step = Math.max(1, Math.floor(P.count / 500)), out = at.clone();
+    for (let pass = 0; pass < 2; pass++) {
+      let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
+      for (let i = 0; i < P.count; i += step) {
+        v.fromBufferAttribute(P, i).applyQuaternion(q).add(out);
+        const slope = Math.min(1, Math.max(0, (v.y - 0.18) / 0.56)), inset = (this.b.w / 2) * (0.2 - 0.14 * slope) + 0.02;
+        const dx = v.x - this.b.x, dz = v.z - this.b.z, hx = this.b.w / 2 - inset, hz = this.b.d / 2 - inset;
+        x1 = Math.max(x1, dx - hx); x0 = Math.max(x0, -dx - hx);
+        z1 = Math.max(z1, dz - hz); z0 = Math.max(z0, -dz - hz);
+      }
+      // too wide for the tub at this height: centre it and let it ride up a little
+      out.x += x0 && x1 ? (x0 - x1) / 2 : x0 - x1;
+      out.z += z0 && z1 ? (z0 - z1) / 2 : z0 - z1;
+      if ((x0 && x1) || (z0 && z1)) out.y += 0.05;
+    }
+    return out;
   }
 
   /** Fresh heap for the day. Pieces already checked sit on top. */
@@ -151,6 +169,7 @@ export class Pile {
     const s = this.spots[i];
     if (s.mesh) return;
     this.fill(s, it, new Rng(it.seed), true);
+    if (this.spots[this.focus]?.state === 'gone') this.focus = i;
   }
   take(i: number) {
     const s = this.spots[i];
@@ -184,7 +203,9 @@ export class Pile {
     if (c) {
       // whatever was on top gets thrown towards the edge, away from anything still buried
       const r = new Rng(Math.floor(Math.random() * 1e9)), far = Math.sign(s.pos.x || 1) * (this.b.w / 2 - 0.34);
-      this.move(c, new THREE.Vector3(this.b.x + far * r.range(0.7, 1), 0.6 + r.next() * 0.05, this.b.z - side * r.range(0.1, this.b.d / 2 - 0.29)), new THREE.Euler(r.gauss() * 0.12, r.next() * 6.28, r.gauss() * 0.12), 0.42, 0.34);
+      const e = new THREE.Euler(r.gauss() * 0.12, r.next() * 6.28, r.gauss() * 0.12);
+      const to = this.fit(c, new THREE.Vector3(this.b.x + far * r.range(0.7, 1), 0.6 + r.next() * 0.05, this.b.z - side * r.range(0.1, this.b.d / 2 - 0.29)), new THREE.Quaternion().setFromEuler(e));
+      this.move(c, to, e, 0.42, 0.34);
       // and its neighbours shift a little
       for (const o of this.spots) if (o !== s) for (const q of o.covers) if (q.position.distanceTo(s.mesh.position) < 0.55) this.move(q, q.position.clone().add(new THREE.Vector3(r.gauss() * 0.012, r.next() * 0.01, r.gauss() * 0.012)), new THREE.Euler(q.rotation.x + r.gauss() * 0.05, q.rotation.y + r.gauss() * 0.08, q.rotation.z), 0.3, 0.02);
     }

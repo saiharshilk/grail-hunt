@@ -120,7 +120,8 @@ function drawFlip() {
   ui.flip(it, signOf(shelves.browse!.h.c.id), it && shelves.place, !!it && game.s.read.includes(it.uid));
 }
 function flip(dir: number) {
-  if (mode !== 'browse' || !shelves.flip(dir)) return;
+  if (mode !== 'browse') return;
+  if (!shelves.flip(dir)) return void sfx.play('back'); // end of the rail
   sfx.play('slide');
   drawFlip();
 }
@@ -429,6 +430,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'ArrowLeft' || k === 'KeyA') { stage.drag(-26, 0); stage.release(); }
     else if (k === 'ArrowRight' || k === 'KeyD') { stage.drag(26, 0); stage.release(); }
   } else if (mode === 'phone' && (quit || k === 'KeyP' || k === 'Tab')) roam();
+  else if (mode === 'modal' && (k === 'Enter' || k === 'Space')) { e.preventDefault(); document.querySelector<HTMLButtonElement>('#slot .receipt .go:not(:disabled)')?.click(); }
   else if (mode === 'modal' && quit && document.querySelector('[data-act=closemodal]')) roam();
 });
 addEventListener('keyup', (e) => player.keys.delete(e.code));
