@@ -1,5 +1,5 @@
 /** Logos, prints and hardware for the designer pack, drawn in centimetres with the Painter. */
-import { mix, seam, shade } from './color';
+import { mix, shade } from './color';
 import { chromeCross, rose, skull } from './marks';
 import type { Painter } from './painter';
 
@@ -230,49 +230,62 @@ export const stillLife = (p: P, x: number, y: number, w: number, h: number) => {
 };
 /** A Boucher pastoral, painted loosely: she naps, he stares, the sheep mind their business. */
 export const pastoral = (p: P, y: number, h: number) => {
-  const c = p.ctx, r = p.rng, k = h / 50;
-  const Y = (v: number) => y + v * k;
-  const g = c.createLinearGradient(0, y, 0, y + h);
+  const c = p.ctx, r = p.rng;
+  c.save();
+  c.translate(0, y);
+  c.scale(h / 50, h / 50);
+  const g = c.createLinearGradient(0, 0, 0, 50);
   for (const [t, col] of [[0, '#6f8a9a'], [0.35, '#d8c79c'], [0.55, '#8a8a56'], [1, '#4d4a2c']] as const) g.addColorStop(t, col);
   c.fillStyle = g;
-  c.fillRect(-40, y, 80, h);
+  c.fillRect(-40, 0, 80, 50);
   const daub = (n: number, x0: number, x1: number, y0: number, y1: number, cols: string[], R: number) => {
     for (let i = 0; i < n; i++) {
       c.beginPath();
-      c.ellipse(r.range(x0, x1), Y(r.range(y0, y1)), r.range(R * 0.5, R), r.range(R * 0.25, R * 0.6), r.next() * 3, 0, 7);
+      c.ellipse(r.range(x0, x1), r.range(y0, y1), r.range(R * 0.5, R), r.range(R * 0.25, R * 0.6), r.next() * 3, 0, 7);
       c.fillStyle = r.pick(cols);
       c.fill();
     }
   };
-  daub(26, -26, 26, 2, 16, ['#e9dcbc88', '#c9c4ae66', '#8fa3ab66'], 6);
-  daub(110, -30, -9, -2, 26, ['#2f3a22', '#43502c', '#5e6a3a', '#7c8248'], 2.4);
-  daub(80, 12, 30, 2, 22, ['#39462a', '#55613a', '#7a8050'], 2.2);
-  p.path('M40 100C44 70 36 50 20 34C36 40 46 48 52 56C56 40 66 26 84 14C70 34 62 54 64 100Z', -16, Y(18), 14, 100, '#3a2a1a');
-  daub(70, -26, 26, 38, 50, ['#6a6636', '#85803f', '#3f3d22', '#a19452'], 2.4);
+  daub(30, -20, 20, 2, 15, ['#e9dcbc66', '#c9c4ae44', '#f4ead055', '#8fa3ab55'], 6);
+  daub(30, -14, 14, 17, 24, ['#7f8f6a88', '#93986a88', '#6d7f7088'], 3);
+  p.path('M36 100C44 74 38 52 14 32C34 40 46 48 52 58C56 40 68 24 92 12C72 34 62 56 66 100Z', -12.6, 17, 15, 100, '#3a2a1a');
+  daub(150, -19, -7, -1, 19, ['#2f3a22', '#43502c', '#5e6a3a', '#7c8248'], 2.2);
+  daub(110, 9.6, 18, 0, 20, ['#39462a', '#55613a', '#7a8050', '#8f9058'], 2);
+  daub(110, -18, 18, 36, 50, ['#6a6636', '#85803f', '#3f3d22', '#a19452', '#5a5a30'], 2.2);
+  const skin = '#ecc09a', line = '#5a3424';
+  // he kneels: breeches, coat, arm, head
+  p.path('M0 30C16 6 48 0 66 14C84 26 98 44 100 60C80 70 60 60 48 56C36 72 14 74 2 66Z', -6.2, 37.4, 13, [100, 72], '#4f6f96', '#28405e', 1.6);
+  p.path('M22 100C10 74 12 34 34 10C48 0 70 2 80 16C90 40 82 74 74 100C58 108 38 108 22 100Z', -6.6, 28.4, 11.4, 100, '#a8493a', '#5a2018', 2);
+  p.path('M44 4C52 30 52 66 48 100', -6.6, 28.4, 11.4, 100, undefined, '#e9d9b8', 3);
+  p.poly([[-4.6, 25], [-2.6, 23.6], [4.4, 28.4], [3.6, 30]], '#a8493a', '#5a2018', 0.2).poly([[3.8, 28], [6.4, 29.4], [6, 30.6], [3.3, 29.8]], skin, line, 0.12);
+  p.poly([[-6.6, 20.6], [-4.4, 20.6], [-4, 24], [-7, 24]], skin).poly([[-7.6, 23], [-3.6, 22.8], [-5, 25.4]], '#efe6d2');
+  p.path('M20 60C10 30 30 6 58 8C82 12 92 34 86 56C82 80 66 94 52 94C36 94 26 80 20 60Z', -5, 19.2, 4.6, 100, skin, line, 3);
+  p.path('M8 70C-8 30 20 -4 62 4C86 8 96 22 92 36C74 26 52 30 44 44C44 58 34 74 24 88C16 86 10 80 8 70Z', -5.6, 18.9, 5.6, 100, '#4a2c18');
+  p.circle(-4, 19.4, 0.24, line).poly([[-3.4, 21.2], [-2.8, 21]], undefined, '#a8493a', 0.2, false);
+  // she sleeps against the bank: skirts, bodice, shoulders, head
+  p.path('M0 76C8 40 34 10 58 4C78 10 94 40 100 80C76 104 22 104 0 76Z', 5.4, 39.6, 20, 100, '#e0a9a4', '#9a5a5a', 1.4);
+  p.path('M10 84C26 62 40 38 56 8M30 94C40 66 52 40 60 8M58 98C62 70 62 40 64 8M82 90C80 64 72 34 66 8', 5.4, 39.6, 20, 100, undefined, '#b97a78', 1.6);
+  p.path('M0 40C20 8 60 0 100 34C74 62 26 66 0 40Z', 3.6, 45.6, 15, [100, 60], '#f0e4cc', '#b09a78', 1.4);
+  p.path('M18 100C10 70 14 40 30 24C44 34 60 34 74 22C90 40 92 70 84 100Z', 8.4, 31.6, 7.4, 100, '#86a9b4', '#4a6a78', 2);
+  p.path('M10 60C14 26 34 10 52 10C72 10 90 28 92 60C74 48 62 62 50 62C38 62 26 48 10 60Z', 8.4, 28.4, 8.2, 100, skin, line, 1.6);
+  p.poly([[5.2, 29.4], [6.8, 28.8], [5.4, 34.6], [1.8, 37], [1.3, 35.8], [3.9, 33.6]], skin, line, 0.14);
+  p.path('M14 50C10 22 30 4 54 6C80 8 92 30 86 56C80 80 64 96 48 94C30 92 18 74 14 50Z', 9.4, 23.4, 4.8, 100, skin, line, 3, 0.35);
+  p.path('M4 60C-6 20 26 -8 62 0C96 8 108 44 92 76C86 60 84 40 66 30C44 22 26 30 18 46C16 58 12 66 4 60Z', 9.9, 22.6, 6.4, 100, '#a8784a', '#6a4424', 2, 0.35);
+  for (const [dx, dy, col] of [[7.6, 20.6, '#d9707a'], [9.4, 19.6, '#f2ead8'], [11.3, 19.9, '#7a9ac0'], [12.6, 21.2, '#d9707a']] as const) p.circle(dx, dy, 0.72, col);
+  p.poly([[7.9, 23.4], [8.8, 23.7]], undefined, line, 0.2, false).poly([[10, 24.1], [10.8, 24.5]], undefined, line, 0.2, false).circle(8.9, 25.4, 0.32, '#c0504a').circle(7.8, 24.6, 0.5, '#e08a7a66').circle(10.6, 25.4, 0.5, '#e08a7a66');
   // sheep
-  for (const [x, v] of [[14.5, 38], [18, 42], [-19, 43]]) p.path('M10 50C2 30 20 14 40 20C56 10 82 16 86 36C100 40 98 56 86 56C80 72 60 74 50 68C30 76 14 68 10 50Z', x, Y(v), 7, 100, '#e6dcc4', '#8f8262', 3).circle(x + 3, Y(v - 0.6), 0.9, '#6a5a40');
-  // shepherd leaning in
-  p.path('M20 100C10 76 18 50 38 40L62 44C76 58 78 80 74 100Z', -5.5, Y(29), 13, 100, '#a8493a', '#5a2018', 2);
-  p.path('M20 100C30 84 60 78 96 92L98 100Z', -4, Y(33), 17, 100, '#54749a', '#28405e', 1.6);
-  p.poly([[-2, Y(26)], [6, Y(29.4)], [5.6, Y(31)], [-3, Y(28.6)]], '#e6b893').circle(-4.6, Y(20.6), 2.5, '#e8bd98', '#8a5a3c', 0.16);
-  p.path('M10 60C0 30 24 4 54 8C84 10 98 34 88 50C70 30 40 30 34 60C28 76 14 76 10 60Z', -5, Y(19.4), 6.4, 100, '#4a2c18');
-  // shepherdess asleep
-  p.path('M2 78C16 40 40 26 60 34C80 44 96 62 99 84C70 98 24 98 2 78Z', 6.5, Y(37), 21, 100, '#e0a9a4', '#9a5a5a', 1.6);
-  p.path('M4 84C24 62 60 60 96 84C70 98 26 98 4 84Z', 7, Y(38), 20, 100, '#f0e4cc', '#b09a78', 1.2);
-  p.path('M20 90C16 60 30 36 52 34C76 36 84 62 78 90Z', 9.4, Y(31), 7, 100, '#f2d2b6', '#a87a5a', 2).poly([[6.6, Y(33)], [12.4, Y(33)], [11.8, Y(36)], [7, Y(36)]], '#8fb0b8');
-  p.circle(10, Y(25.6), 2.4, '#f4d6bc', '#a06a50', 0.16).path('M8 60C0 26 28 2 58 6C92 10 100 44 86 62C80 34 50 26 36 38C26 46 22 66 8 60Z', 10.2, Y(24.4), 6.4, 100, '#a8784a');
-  for (const [dx, dy, col] of [[-1.6, -2, '#d9707a'], [0, -2.9, '#f2ead8'], [1.7, -2.2, '#7a9ac0']] as const) p.circle(10 + dx, Y(25 + dy), 0.75, col);
-  p.poly([[9, Y(25.8)], [9.8, Y(26)]], undefined, '#5a3424', 0.16, false).poly([[10.6, Y(26)], [11.4, Y(25.8)]], undefined, '#5a3424', 0.16, false).circle(10.1, Y(27), 0.3, '#c0504a');
+  for (const [x, v, w] of [[-13, 44, 7], [-8, 46.6, 6], [13.6, 34.4, 5]] as const) p.path('M10 50C2 30 20 14 40 20C56 10 82 16 86 36C100 40 98 56 86 56C80 72 60 74 50 68C30 76 14 68 10 50Z', x, v, w, 100, '#e6dcc4', '#8f8262', 3).path('M70 0C90 -4 100 10 98 26C94 40 80 40 74 30C66 24 62 8 70 0Z', x + w * 0.1, v - w * 0.02, w, 100, '#6a5a44');
   // crackle of old varnish
-  c.lineWidth = 0.05;
-  c.strokeStyle = 'rgba(60,40,20,.28)';
+  c.lineWidth = 0.04;
+  c.strokeStyle = 'rgba(60,40,20,.22)';
   for (let i = 0; i < 90; i++) {
-    let X = r.range(-25, 25), V = Y(r.range(0, 50));
+    let X = r.range(-20, 20), V = r.range(0, 50);
     c.beginPath();
     c.moveTo(X, V);
     for (let q = 0; q < 4; q++) c.lineTo((X += r.gauss()), (V += r.gauss()));
     c.stroke();
   }
+  c.restore();
 };
 /** Flash-sheet tattoos for the sheer tops. */
 export const tattoos = (p: P, ink: string, red: string, blue: string) => {
@@ -339,13 +352,13 @@ export const hPlate = (p: P, x: number, y: number, w: number, h: number, col: st
 };
 export const ggBuckle = (p: P, x: number, y: number, s: number, col: string) => {
   const c = p.ctx;
-  for (const [w, q] of [[0.25, shade(col, -0.62)], [0.17, col], [0.05, shade(col, 0.5)]] as const) for (const d of [-1, 1]) {
+  for (const [w, q] of [[0.2, shade(col, -0.66)], [0.13, col], [0.04, shade(col, 0.5)]] as const) for (const d of [-1, 1]) {
     c.save();
-    c.translate(x + d * s * 0.27, y);
+    c.translate(x + d * s * 0.31, y);
     if (d > 0) c.rotate(Math.PI);
     c.beginPath();
-    c.arc(0, 0, s * 0.38, 5.5, 0.12, true);
-    c.lineTo(s * 0.06, 0);
+    c.arc(0, 0, s * 0.37, 5.35, 0, true);
+    c.lineTo(s * 0.02, 0);
     c.strokeStyle = q;
     c.lineWidth = s * w;
     c.stroke();
@@ -399,17 +412,17 @@ export const carre = (p: P, ground: string, border: string, gold: string) => {
     horse(p, -4.2, 9.4, 9.4, true, '#c9b08a', gold, line);
     horse(p, 4.2, 22.4, 8, false, '#a87a4e', gold, line);
     horse(p, -4.2, 22.4, 8, true, '#efe4cf', gold, line);
-    for (const y of [4, 15.4, 26.6]) for (let i = 0; i < 10; i++) p.circle(Math.cos(i * 0.628) * 1.05, y + Math.sin(i * 0.628) * 1.05, 0.42, i % 2 ? border : gold, line, 0.05);
-    for (const y of [4, 15.4, 26.6]) p.circle(0, y, 0.8, gold, line, 0.1);
-    p.text('HERMÈS-PARIS', 0, 27.7, { font: 'serif', size: 0.62, color: line });
+    for (const y of [4, 15.4, 26.2]) for (let i = 0; i < 10; i++) p.circle(Math.cos(i * 0.628) * 1.05, y + Math.sin(i * 0.628) * 1.05, 0.42, i % 2 ? border : gold, line, 0.05);
+    for (const y of [4, 15.4, 26.2]) p.circle(0, y, 0.8, gold, line, 0.1);
+    p.text('HERMÈS-PARIS', 5.4, 27.5, { font: 'serif', size: 0.62, color: line });
   });
 };
 export const anagram = (p: P, x: number, y: number, s: number, col: string, lw = 5) => {
-  for (let i = 0; i < 4; i++) p.path('M50 50C54 34 60 18 70 9C80 2 88 10 80 22C72 34 58 42 44 50C58 44 74 40 84 46C92 51 88 60 78 58', x, y, s, 100, undefined, col, lw, i * 1.571);
+  for (let i = 0; i < 4; i++) p.path('M43 57C52 46 63 24 60 10C58 1 48 1 47 11C46 26 54 42 66 45C76 47 80 38 73 34C67 31 62 37 66 43', x, y, s, 100, undefined, col, lw, i * 1.571);
 };
 export const rottweiler = (p: P, x: number, y: number, w: number) => {
-  const B = '#141214', T = '#b06a2c', H = '#3a3438';
-  p.path('M18 22C4 24 2 44 10 56C18 52 22 42 26 34ZM82 22C96 24 98 44 90 56C82 52 78 42 74 34Z', x, y, w, 100, '#1f1b1d', H, 1.4);
+  const B = '#262124', T = '#b06a2c', H = '#5a5157';
+  p.path('M18 22C4 24 2 44 10 56C18 52 22 42 26 34ZM82 22C96 24 98 44 90 56C82 52 78 42 74 34Z', x, y, w, 100, '#312b2e', H, 1.4);
   p.path('M22 24C32 8 68 8 78 24C88 38 88 56 82 68C78 86 66 98 50 98C34 98 22 86 18 68C12 56 12 38 22 24Z', x, y, w, 100, B, H, 1.6);
   p.path('M30 32C34 27 42 28 44 34C40 38 33 38 30 32ZM70 32C66 27 58 28 56 34C60 38 67 38 70 32Z', x, y, w, 100, T);
   p.path('M20 60C28 54 36 58 38 68C36 78 40 86 46 92C32 92 22 80 20 60ZM80 60C72 54 64 58 62 68C64 78 60 86 54 92C68 92 78 80 80 60Z', x, y, w, 100, T);
@@ -457,26 +470,58 @@ export const crossPendant = (p: P, x: number, y: number, w: number, silver: stri
   chromeCross(p, x, y, w * 1.12, '#1a1a1c');
   chromeCross(p, x, y, w, silver, '#3a3a3e');
 };
-/** Slashes with white warp threads across them and whatever sits underneath. */
-export const slashes = (p: P, spots: [number, number, number, number][], under: string, thread = '#e9ecef') =>
-  p.front(() => {
-    const r = p.rng;
-    for (const [x, y, w, h] of spots) {
-      const c = p.ctx;
+/** A ragged tear on the current side; `inside` paints whatever shows through. */
+export const torn = (p: P, x: number, y: number, w: number, h: number, thread: string, inside: () => void, tilt = 0.7, strands = 0.6) => {
+  const r = p.rng, c = p.ctx, N = 13;
+  const lip = (s: number) => Array.from({ length: N }, (_, i): Pt => {
+    const t = (i / (N - 1)) * 2 - 1;
+    return [x + (t * w) / 2, y + t * tilt + (s * h * Math.sqrt(1 - t * t) * r.range(0.62, 1.12)) / 2];
+  });
+  const top = lip(-1), low = lip(1);
+  p.clip([...top, ...[...low].reverse()], () => {
+    inside();
+    c.globalAlpha = 0.85;
+    for (let q = -h / 2; q < h / 2; q += 0.34) if (r.chance(strands)) {
       c.beginPath();
-      c.ellipse(x, y, w / 2, h / 2, 0, 0, 7);
-      c.fillStyle = under;
-      c.fill();
-      c.strokeStyle = thread;
-      c.lineWidth = 0.35;
+      c.moveTo(x - w / 2, y + q - tilt);
+      c.quadraticCurveTo(x + r.range(-3, 3), y + q + r.range(0, 1), x + w / 2, y + q + tilt + r.range(-0.4, 0.4));
+      c.strokeStyle = r.chance(0.8) ? thread : shade(thread, -0.3);
+      c.lineWidth = r.range(0.08, 0.2);
       c.stroke();
-      for (let k = -h / 2; k < h / 2; k += 0.5) {
-        const half = (w / 2) * Math.sqrt(Math.max(0, 1 - (k / (h / 2)) ** 2));
-        if (r.chance(0.72)) p.poly([[x - half, y + k], [x - half * 0.1, y + k + r.range(0, 0.7)], [x + half, y + k]], undefined, thread, 0.13, false);
-      }
-      for (let k = 0; k < 16; k++) p.poly([[x + r.range(-0.5, 0.5) * w, y + (r.chance(0.5) ? -1 : 1) * h * 0.42], [x + r.range(-0.55, 0.55) * w, y + r.range(-0.7, 0.7) * h]], undefined, thread, 0.1, false);
+    }
+    c.globalAlpha = 1;
+  });
+  for (const L of [top, low]) L.forEach(([X, Y], i) => {
+    const [X2, Y2] = L[Math.min(N - 1, i + 1)];
+    for (let q = 0; q < 9; q++) {
+      const t = r.next(), a = X + (X2 - X) * t, b = Y + (Y2 - Y) * t;
+      p.poly([[a, b], [a + r.gauss() * 0.35, b + r.gauss() * 0.42]], undefined, thread, r.range(0.07, 0.18), false);
     }
   });
+};
+export const slashes = (p: P, spots: [number, number, number, number][], under: string[], thread = '#dfe6ec') =>
+  p.front(() => spots.forEach(([x, y, w, h], n) => torn(p, x, y, w, h, thread, () => p.rect(-40, 0, 80, 120, under[n % under.length]), n % 2 ? 0.7 : -0.7)));
+/** Barbed feather hanging from its quill. */
+export const feather = (p: P, x: number, y: number, len: number, rot: number, col: string, tip: string) => {
+  const c = p.ctx, W = len * 0.17;
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  p.poly([[0, -0.6], [0, len]], undefined, shade(col, -0.55), 0.18, false);
+  for (let t = 0.1; t < 1; t += 0.028) for (const s of [-1, 1]) {
+    const w = W * Math.sin(Math.min(1, t * 1.25) * 2.6) * (0.85 + 0.15 * Math.sin(t * 40)) + 0.15;
+    p.poly([[0, t * len], [s * w, t * len + w * 0.9]], undefined, t > 0.72 ? tip : t % 0.2 < 0.05 ? shade(col, -0.25) : col, 0.3, false);
+  }
+  c.restore();
+};
+/** Seed-bead rosette. */
+export const beadFlower = (p: P, x: number, y: number, r: number, cols: string[]) => {
+  cols.forEach((col, k) => {
+    const R = r * (1 - k / cols.length), n = Math.max(1, Math.round((R * 6.28) / 0.66));
+    for (let i = 0; i < n; i++) p.circle(x + Math.cos((i / n) * 6.283) * R, y + Math.sin((i / n) * 6.283) * R, 0.34, col, shade(col, -0.4), 0.05);
+  });
+  p.circle(x, y, 0.4, '#f0c832');
+};
 export const zipLine = (p: P, a: Pt, b: Pt, metal: string, w = 0.7) => {
   p.poly([a, b], undefined, '#0e0e10', w * 1.9, false).poly([a, b], undefined, shade(metal, -0.25), w, false);
   p.ctx.setLineDash([0.22, 0.2]);
@@ -484,16 +529,21 @@ export const zipLine = (p: P, a: Pt, b: Pt, metal: string, w = 0.7) => {
   p.ctx.setLineDash([]);
   p.circle(a[0], a[1], w * 0.8, metal, shade(metal, -0.5), 0.1);
 };
-export const creep = (p: P, col: string, amp = 3.2) =>
+/** Sole that has melted up the side of the shoe. */
+export const creep = (p: P, col: string) =>
   p.front(() => {
-    const c = p.ctx;
+    const c = p.ctx, bumps: Pt[] = [[4, 31], [12, 36], [21, 28], [30, 36.5], [39, 26.5], [50, 36.5], [59, 30], [68, 36], [77, 29], [87, 36], [96, 31], [106, 35]];
     c.beginPath();
-    c.moveTo(-1, 43);
-    for (let x = -1; x <= 101; x += 1) c.lineTo(x, 34.5 - Math.sin(x * 0.23) * amp * 0.5 - Math.sin(x * 0.11 + 1) * amp * 0.5);
-    c.lineTo(101, 43);
+    c.moveTo(-2, 46);
+    c.lineTo(-2, 35);
+    bumps.forEach(([x, y], i) => {
+      const [X, Y] = i ? bumps[i - 1] : [-2, 35], m = (x + X) / 2;
+      c.bezierCurveTo(m, Y, m, y, x, y);
+    });
+    c.lineTo(106, 46);
     c.fillStyle = col;
     c.fill();
-    c.strokeStyle = seam(col, 0.9);
-    c.lineWidth = 0.4;
+    c.strokeStyle = shade(col, -0.35);
+    c.lineWidth = 0.5;
     c.stroke();
   });
