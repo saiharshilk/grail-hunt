@@ -1,0 +1,37 @@
+import { brand as b } from '../brand';
+import type { Brand } from '../types';
+
+/** Contemporary fashion and mall names. */
+export const FASHION_BRANDS: Brand[] = [
+  b('diesel', 'Diesel', 'hype', '#c8102e', '#ffffff', 'sansBold', ['Italy', 'Tunisia', 'India'], 'DIESEL', 'FOR SUCCESSFUL LIVING'),
+  b('hysteric', 'Hysteric Glamour', 'hype', '#1b1b1d', '#f2c81e', 'horror', ['Japan'], 'HYSTERIC GLAMOUR', 'TOKYO'),
+  b('needles', 'Needles', 'hype', '#4a2f6a', '#e9dcc0', 'serif', ['Japan'], 'NEEDLES', 'NEPENTHES'),
+  b('ami', 'Ami Paris', 'hype', '#f1efe8', '#a3181c', 'futura', ['Portugal', 'Italy'], 'AMI', 'ALEXANDRE MATTIUSSI'),
+  b('kitsune', 'Maison Kitsuné', 'hype', '#f1efe8', '#1d2c55', 'serif', ['Portugal', 'China'], 'MAISON KITSUNÉ', 'PARIS'),
+  b('apc', 'A.P.C.', 'hype', '#ffffff', '#1b1b1d', 'narrow', ['Tunisia', 'Portugal'], 'A.P.C.', 'RUE DE FLEURUS, PARIS'),
+  b('casablanca', 'Casablanca', 'hype', '#f3ead2', '#1f6b45', 'serif', ['Italy', 'Portugal'], 'CASABLANCA', 'PARIS'),
+  b('goldengoose', 'Golden Goose', 'hype', '#ece4d2', '#1b1b1d', 'marker', ['Italy'], 'GOLDEN GOOSE', 'VENEZIA'),
+  b('commonprojects', 'Common Projects', 'hype', '#ffffff', '#c9a04a', 'narrow', ['Italy'], 'COMMON PROJECTS', '1528 41 0506'),
+  b('ganni', 'GANNI', 'hype', '#f3cfdc', '#1b1b1d', 'sansBold', ['Portugal', 'Turkey'], 'GANNI', 'COPENHAGEN'),
+  b('sportyrich', 'Sporty & Rich', 'hype', '#f1efe8', '#1f5a3f', 'serif', ['U.S.A.', 'Portugal'], 'SPORTY & RICH', 'HEALTH & WELLNESS CLUB'),
+  b('mschf', 'MSCHF', 'hype', '#ffffff', '#d8101e', 'heavy', ['China'], 'MSCHF'),
+  b('veja', 'Veja', 'mid', '#ffffff', '#1f6b45', 'sansBold', ['Brazil'], 'VEJA', 'PORTO ALEGRE'),
+  b('toryburch', 'Tory Burch', 'mid', '#d8622a', '#ffffff', 'serif', ['Brazil', 'China', 'Vietnam'], 'TORY BURCH'),
+  b('guess', 'Guess', 'mid', '#ffffff', '#c8202e', 'futura', ['U.S.A.', 'Mexico', 'China'], 'GUESS', 'LOS ANGELES'),
+  b('calvinklein', 'Calvin Klein', 'mid', '#1b1b1d', '#ffffff', 'futuraLight', ['U.S.A.', 'Honduras', 'India'], 'Calvin Klein', 'JEANS'),
+  b('allsaints', 'AllSaints', 'mid', '#1b1b1d', '#e9e6dc', 'cond', ['Turkey', 'India'], 'ALLSAINTS', 'SPITALFIELDS, LONDON'),
+  b('jcrew', 'J.Crew', 'mid', '#1d2c55', '#ffffff', 'serif', ['China', 'Vietnam'], 'J.CREW'),
+  b('brooksbrothers', 'Brooks Brothers', 'mid', '#1d2c55', '#cda64a', 'serif', ['U.S.A.', 'Malaysia', 'Thailand'], 'Brooks Brothers', 'ESTABLISHED 1818'),
+  b('uniqlo', 'Uniqlo', 'mid', '#d8101e', '#ffffff', 'sansBold', ['China', 'Vietnam', 'Bangladesh'], 'UNIQLO'),
+  b('zara', 'Zara', 'mid', '#ffffff', '#1b1b1d', 'didone', ['Turkey', 'Morocco', 'Portugal'], 'ZARA'),
+  b('hugoboss', 'Hugo Boss', 'mid', '#1b1b1d', '#ffffff', 'sansBold', ['Turkey', 'Romania'], 'BOSS', 'HUGO BOSS'),
+  b('armaniex', 'Armani Exchange', 'mid', '#1b1b1d', '#d9dce0', 'futuraLight', ['China', 'Turkey'], 'A|X', 'ARMANI EXCHANGE'),
+  b('reformation', 'Reformation', 'mid', '#f3ead9', '#1b1b1d', 'narrow', ['U.S.A.', 'Turkey'], 'Reformation', 'LOS ANGELES'),
+  b('brandy', 'Brandy Melville', 'mid', '#ffffff', '#1b1b1d', 'serif', ['Italy', 'China'], 'BRANDY ♥ MELVILLE', 'MADE IN ITALY'),
+  b('bdg', 'BDG', 'mid', '#e9e2d0', '#1b1b1d', 'narrow', ['Vietnam', 'China'], 'BDG', 'URBAN OUTFITTERS'),
+  b('stevemadden', 'Steve Madden', 'mid', '#1b1b1d', '#ffffff', 'futura', ['China', 'India'], 'STEVE MADDEN'),
+  b('kappa', 'Kappa', 'mid', '#1d3f94', '#ffffff', 'sansBold', ['China', 'Turkey'], 'Kappa', 'TORINO'),
+  b('ellesse', 'Ellesse', 'mid', '#ffffff', '#d8501e', 'futura', ['Italy', 'China'], 'ellesse', 'PERUGIA, ITALIA'),
+  b('theory', 'Theory', 'mid', '#ffffff', '#1b1b1d', 'futuraLight', ['China', 'Vietnam'], 'theory'),
+  b('burton', 'Burton', 'mid', '#1b1b1d', '#ffffff', 'heavy', ['China', 'Vietnam'], 'BURTON', 'BURLINGTON, VERMONT'),
+];

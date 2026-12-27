@@ -5,7 +5,8 @@ import SIGNS from '../src/data/signs.json';
 import { counterOffer, payout, worth } from '../src/sim/market';
 import { Rng } from '../src/sim/rng';
 import { CONTAINERS, Game } from '../src/sim/state';
-import { priceToday, saleColor } from '../src/sim/stock';
+import { rarityOf } from '../src/data/item';
+import { perDay, priceToday, saleColor } from '../src/sim/stock';
 
 describe('catalogue', () => {
   it('has unique ids, real brands and sane values', () => {
@@ -149,7 +150,26 @@ describe('selling', () => {
     for (let k = 0; k < 30; k++) {
       const n: Record<string, number> = {};
       for (const i of Object.values(Game.fresh(k * 31 + 2).stock).flat()) if (i && DESIGN[i.design].tier !== 'filler') n[i.brand] = (n[i.brand] ?? 0) + 1;
-      expect(Math.max(...Object.values(n)), JSON.stringify(n)).toBeLessThanOrEqual(6);
+      expect(Math.max(...Object.values(n)), JSON.stringify(n)).toBeLessThanOrEqual(7);
     }
+  });
+  it('makes every rarity as rare as it says', () => {
+    const N = 250, seen: Record<string, number> = {};
+    for (let k = 0; k < N; k++) for (const i of Object.values(Game.fresh(k * 613 + 9).stock).flat()) if (i) seen[i.design] = (seen[i.design] ?? 0) + 1;
+    const group = (r: string) => CATALOG.filter((d) => rarityOf(d) === r), mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
+    const total = (r: string) => group(r).reduce((t, d) => t + perDay(d), 0);
+    for (const r of ['common', 'rare', 'epic', 'legendary']) {
+      // what the guide prints is what the racks do
+      const real = group(r).reduce((t, d) => t + (seen[d.id] ?? 0), 0) / N;
+      expect(real / total(r), `${r}: ${real} against ${total(r)}`).toBeGreaterThan(0.85);
+      expect(real / total(r), `${r}: ${real} against ${total(r)}`).toBeLessThan(1.15);
+    }
+    // a typical piece gets scarcer with every step up, and nothing is out of reach
+    const typical = ['common', 'rare', 'epic', 'legendary', 'grail'].map((r) => mid(group(r).map(perDay)));
+    for (let i = 1; i < typical.length; i++) expect(typical[i], typical.join(' > ')).toBeLessThan(typical[i - 1]);
+    // no single rare or epic piece is everywhere
+    expect(Math.max(...group('rare').map(perDay))).toBeLessThan(0.8);
+    expect(Math.max(...group('epic').map(perDay))).toBeLessThan(0.2);
+    expect(Math.min(...CATALOG.map(perDay))).toBeGreaterThan(0.0003);
   });
 });

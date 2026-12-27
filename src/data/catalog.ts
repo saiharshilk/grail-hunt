@@ -1,12 +1,13 @@
 import { BRANDED } from './branded';
 import { DESIGNER } from './packs/designer';
 import { EVERYDAY } from './packs/everyday';
+import { FASHION } from './packs/fashion';
 import { FRESH } from './packs/fresh';
 import { STREET } from './packs/street';
 import { FILLER } from './filler';
 import type { Design, Model, Section } from './types';
 
-export const CATALOG: Design[] = [...FILLER, ...BRANDED, ...DESIGNER, ...STREET, ...EVERYDAY, ...FRESH];
+export const CATALOG: Design[] = [...FILLER, ...BRANDED, ...DESIGNER, ...STREET, ...EVERYDAY, ...FRESH, ...FASHION];
 export const DESIGN: Record<string, Design> = Object.fromEntries(CATALOG.map((d) => [d.id, d]));
 
 /** Which part of the shop a shape hangs in. */

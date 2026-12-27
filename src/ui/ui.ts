@@ -4,7 +4,7 @@ import { CATALOG, DESIGN, SECTION } from '../data/catalog';
 import { FLAW_TEXT, RARITY, rarityOf, TAG_HEX, type Item, type Rarity } from '../data/item';
 import { brandName, comps, FEE, payout, type Listing, type MarketEvent, type Offer } from '../sim/market';
 import type { Game, Owned } from '../sim/state';
-import { saleColor } from '../sim/stock';
+import { perDay, saleColor } from '../sim/stock';
 
 export const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
@@ -16,8 +16,10 @@ const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants', vest: 'Puffer vest', moto: 'Biker jacket', quarterzip: 'Quarter-zip', trackjacket: 'Track jacket', hoops: 'Basketball jersey', sweatervest: 'Sweater vest', cami: 'Top', flares: 'Flared pants', jorts: 'Long shorts', maxiskirt: 'Maxi skirt', slide: 'Slides', clog: 'Clogs', pump: 'Heels', cowboyboot: 'Western boots', tabi: 'Ankle boots', saddle: 'Saddle bag', messenger: 'Messenger bag', beltbag: 'Belt bag', bucketbag: 'Bucket bag', cowboyhat: 'Western hat', trapper: 'Trapper hat', shades: 'Sunglasses', chain: 'Necklace', airmax: 'Sneakers', shox: 'Sneakers', foamposite: 'Basketball shoes', pods: 'Chunky sneakers', cushion: 'Running shoes', slim: 'Low-top shoes', platform: 'Platform sneakers', wallabee: 'Moccasins', sheepskin: 'Sheepskin boots', chelsea: 'Chelsea boots', boatshoe: 'Boat shoes', foamrunner: 'Foam clogs', maryjane: 'Mary Janes', sandal: 'Sandals' };
 const ORDER: Rarity[] = ['grail', 'legendary', 'epic', 'rare', 'common'];
-/** roughly how many are in the shop on a normal day */
-const ODDS: Record<Rarity, string> = { grail: 'about one every other day', legendary: 'about 3 in the store a day', epic: 'about 11 in the store a day', rare: 'about 50 in the store a day', common: 'everything else' };
+/** Straight from the stock rules, so the guide is never wrong about its own odds. */
+const nice = (n: number) => (n >= 10 ? Math.round(n) : +n.toFixed(n < 1 ? 2 : 1));
+const oddsOf = (n: number) => (n >= 0.75 ? `about ${nice(n)} in the store a day` : `about 1 day in ${Math.round(1 / n)}`);
+const ODDS = Object.fromEntries(ORDER.map((r) => [r, oddsOf(CATALOG.filter((d) => rarityOf(d) === r).reduce((t, d) => t + perDay(d), 0))])) as Record<Rarity, string>;
 const KINDS: Record<string, string[]> = { All: [], Tops: ['tees', 'hoodies', 'sweats', 'shirts', 'shirts2', 'womens'], Jackets: ['jackets'], Bottoms: ['denim', 'pants', 'shorts'], Shoes: ['shoes'], Bags: ['bags'], Hats: ['hats'], Accessories: ['accessories'] };
 /** lower case, no accents or punctuation, so "arcteryx" finds Arc'teryx */
 const plain = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
@@ -202,7 +204,7 @@ export class UI {
       : o.read
         ? `<div class="comps"><div><span>Sells for<b>${usd(c.low)} to ${usd(c.high)}</b></span><span>Est. profit<b class="${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : ''}${usd(gain)}</b></span></div><div class="dots">${c.sold.map((v) => `<i style="left:${at(v)}%"></i>`).join('')}${o.own === undefined ? `<u style="left:${at(now)}%"></u>` : ''}</div></div>`
         : '<button class="alt check" data-act="read"><kbd>E</kbd>Check resale price</button>';
-    const facts: [string, string][] = o.guide ? [] : [['Condition', `${it.cond}${it.flaw ? `. ${FLAW_TEXT[it.flaw]}` : ''}`], ['Size', it.size === 'OS' ? 'One size' : it.size]];
+    const facts: [string, string][] = o.guide ? [['In the store', oddsOf(perDay(d))]] : [['Condition', `${it.cond}${it.flaw ? `. ${FLAW_TEXT[it.flaw]}` : ''}`], ['Size', it.size === 'OS' ? 'One size' : it.size]];
     facts.push(['Made in', it.made], ['Fabric', d.content]);
     const known = o.read || o.guide;
     const body = `<div class="label"><img alt="${brandName(it)} label" src="${drawLabel(it).toDataURL()}"></div>

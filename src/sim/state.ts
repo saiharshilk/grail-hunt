@@ -5,7 +5,7 @@ import { CONDITION, FLAW_TEXT, rarityOf, TAG_HEX, type Item } from '../data/item
 import type { Design, Section } from '../data/types';
 import { counterOffer, newTrends, payout, stepTrends, tickListing, type Listing, type MarketEvent, type Offer, type Trends } from './market';
 import { Rng } from './rng';
-import { BIN_SECTIONS, crowd, priceToday, rollCase, rollFor } from './stock';
+import { BIN_LUCK, BIN_SECTIONS, crowd, FILL, priceToday, rollCase, rollFor } from './stock';
 
 export interface Owned { item: Item; paid: number; day: number }
 export interface Save {
@@ -38,9 +38,9 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export interface Container { id: string; kind: 'rack' | 'bin' | 'shelf' | 'case'; slots: number; sections: Section[]; price?: number; fill: number }
 export const CONTAINERS: Container[] = [
-  ...LAYOUT.racks.map((r): Container => ({ id: r.id, kind: 'rack', slots: r.slots, sections: [r.section as Section], fill: 0.95 })),
+  ...LAYOUT.racks.map((r): Container => ({ id: r.id, kind: 'rack', slots: r.slots, sections: [r.section as Section], fill: FILL.rack })),
   ...LAYOUT.bins.map((b): Container => ({ id: b.id, kind: 'bin', slots: b.slots, sections: BIN_SECTIONS, price: b.price, fill: 1 })),
-  ...LAYOUT.shelves.map((s): Container => ({ id: s.id, kind: 'shelf', slots: s.levels.length * s.per, sections: [s.kind as Section], fill: 0.72 })),
+  ...LAYOUT.shelves.map((s): Container => ({ id: s.id, kind: 'shelf', slots: s.levels.length * s.per, sections: [s.kind as Section], fill: FILL.shelf })),
   { id: LAYOUT.case.id, kind: 'case', slots: LAYOUT.case.slots, sections: [], fill: 1 },
 ];
 
@@ -108,7 +108,7 @@ export class Game {
   }
   static roll(c: Container, r: Rng, odds?: (d: Design) => number) {
     // bins are what the racks did not want, so less good stuff, but nobody checked the price
-    return c.kind === 'case' ? rollCase(r, odds) : rollFor(r, c.sections, { crowd: odds, price: c.price, luck: c.kind === 'bin' ? 0.6 : 1 });
+    return c.kind === 'case' ? rollCase(r, odds) : rollFor(r, c.sections, { crowd: odds, price: c.price, luck: c.kind === 'bin' ? BIN_LUCK : 1 });
   }
   static load(): Save | undefined {
     try {
