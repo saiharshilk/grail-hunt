@@ -14,7 +14,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa
-from props import add, atlas_object, cli, dome, finish, grid_faces, interp, mt, ring, tube  # noqa
+from props import OUT, add, atlas_object, cli, dome, finish, grid_faces, interp, mt, ring, tube  # noqa
 
 PI = math.pi
 sin, cos = np.sin, np.cos
@@ -283,7 +283,7 @@ def slide():
          dish=lambda t, u: -(1 - u * u) * (.006 * math.exp(-((t - .13) / .16) ** 2) + .0022))
     # one wide strap, padded, narrower towards the toes
     a = np.linspace(0, PI, 25)
-    arc = lambda t, h, k: np.array([(X0(t) + k * math.sin(b) ** 1.5, c0(t) - math.copysign(abs(math.cos(b)) ** .72, math.cos(b)) * (w0(t) - .0035), top(t) - .016 + (h + .016) * math.sin(b) ** .78) for b in a])
+    arc = lambda t, h, k: np.array([(X0(t) + k * math.sin(b) ** 1.5, c0(t) - math.copysign(abs(math.cos(b)) ** .72, math.cos(b)) * (w0(t) - .0068), top(t) - .016 + (h + .016) * math.sin(b) ** .78) for b in a])
     X0 = lambda t: (t - .5) * L
     w0 = lambda t: float(np.interp(t, T, W))
     c0 = lambda t: float(np.interp(t, T, C))
@@ -316,15 +316,15 @@ def clog():
         if t > .9:
             k = np.clip((t - .68) / .32, 0, 1)
             w = float(interp(np.array([t]), [0, .15, .4, .62, .8, 1], [.037, .042, .043, .052, .054, .048])[0]) * max(0, 1 - k**2.4) ** .5
-        h = float(interp(np.array([t]), [.36, .5, .65, .8, 1], [.066, .061, .054, .047, .040])[0])
-        k = np.clip((t - .74) / .26, 0, 1)
-        h *= (1 - k**2.6) ** .5
+        h = float(interp(np.array([t]), [.36, .5, .65, .8, 1], [.063, .061, .058, .054, .048])[0])
+        k = np.clip((t - .72) / .28, 0, 1)
+        h *= (1 - k**2.7) ** .5
         row = []
         for j in range(m):
             a = j / (m - 1) * PI
             s = math.sin(a)
             z0 = top(t) - .010
-            row.append(((t - .5) * L - .030 * (1 - tau) ** 2 * s**2 + .012 * (1 - tau) ** 2 * (1 - s), c - math.copysign(abs(math.cos(a)) ** .74, math.cos(a)) * (w + .0004) * (1 - .0 * s), z0 + (h + .010) * s**.80))
+            row.append(((t - .5) * L - .010 * (1 - tau) ** 2 * s**2 + .016 * (1 - tau) ** 2 * (1 - s), c - math.copysign(abs(math.cos(a)) ** .74, math.cos(a)) * (w - .0022), z0 + (h + .010) * s**.80))
             U.append((min(1, max(0, row[-1][0] / L + .5)), min(a, PI - a) / (PI / 2)))
         G.append(row)
     G = np.array(G)
@@ -365,10 +365,13 @@ def pump():
     base = lambda t: float(interp(np.array([t]), [0, .16, .30, .45, .58, .68, .85, 1], [H, H - .006, .066, .034, .012, .005, .005, .010])[0])
     O = around(T, X, W, C)
     slab(ps, O, [(-.004, lambda t: base(t) - .0002, ""), (.0008, lambda t: base(t) + .0008, "outsole"), (.0012, lambda t: base(t) + .004, "outsole"), (-.0005, lambda t: base(t) + .0055, "outsole"), (-.004, lambda t: base(t) + .006, "inner")], q=5)
+    th = .655
+    T = np.unique(np.r_[T[np.abs(T - th) > .02], th - np.array([.0, .0012, .005, .011, .020, .031]), th + .015, th + .03])
+    P = plan(400, L, [0, .12, .35, .55, .70, .85, 1], [.027, .029, .025, .034, .038, .030, .018], heel=(.13, 2.0, .5), toe=(.70, 1.7, .72), bend=.007)
+    X, W, C = (np.interp(T, P[0], q) for q in P[1:])
     n, m = len(T), 12
     zb = np.array([base(t) + .003 for t in T])
     # top line: low at the sides, up at the heel, a round throat over the toes
-    th = .655
     open_ = np.where(T < th, np.sqrt(np.clip(1 - np.clip((T - .36) / (th - .36), 0, 1) ** 2.6, 0, 1)), 0) * .93
     ze = np.where(T < th, interp(T, [0, .08, .3, .5, th], [.050, .047, .030, .025, .036]), interp(T, [th, .75, .87, 1], [.036, .034, .025, .018]))
     k = np.clip((T - .78) / .22, 0, 1)
@@ -406,15 +409,15 @@ def pump():
     # sculpted heel
     R = []
     for s in np.linspace(0, 1, 12):
-        z = (H - .001) * (1 - s)
-        g = (1 - s) ** 2.2
-        rx, ry = .0098 + .021 * g, .0098 + .0175 * g
-        cx = X[0] + .020 + .013 * g - .004 * math.sin(s * PI)
+        z = .0045 + (H - .0055) * (1 - s)
+        g = (1 - s) ** 2.4
+        rx, ry = .0078 + .023 * g, .0078 + .0195 * g
+        cx = X[0] + .019 + .014 * g - .003 * math.sin(s * PI)
         R.append([(cx + rx * math.cos(b), ry * math.sin(b), z + (.0 if s else .003) - (.010 * max(0, math.cos(b)) * g)) for b in np.linspace(0, 2 * PI, 18, endpoint=False)])
     put(ps, loft(np.array(R)), "sole")
     tip = np.array(R[-1])
     c = tip.mean(0)
-    put(ps, loft(np.array([c + (tip - c) * 1.03 + [0, 0, .006], c + (tip - c) * 1.05 + [0, 0, .001], c + (tip - c) * .95])), "outsole")
+    put(ps, loft(np.array([c + (tip - c) * 1.06 + [0, 0, .0015], c + (tip - c) * 1.08 + [0, 0, -.0035], c + (tip - c) * .95 + [0, 0, -.0045]])), "outsole")
     pair(ps, "pump", 1500, gap=.047, turn=.06)
 
 
@@ -429,7 +432,9 @@ def sock(ps, B, F, w, egg, n, m=28, e=.86, top=None, split=None, UL=.33, UZ=.30,
     R, U, mids = [], [], []
     for i, (bx, bz, fx, fz, wi, eg) in enumerate(K):
         wi = max(0, wi)
-        P = np.c_[(bx + fx) / 2 + (fx - bx) / 2 * ce, -wi * se * (1 - eg * c), (bz + fz) / 2 + (fz - bz) / 2 * ce]
+        foot = np.clip((i / (n - 1) - .34) / .14, 0, 1)
+        sy = np.where(c < 0, np.sign(s) * np.abs(s) ** (e - .42 * foot), se)
+        P = np.c_[(bx + fx) / 2 + (fx - bx) / 2 * ce, -wi * sy * (1 - eg * c), (bz + fz) / 2 + (fz - bz) / 2 * ce]
         if top:
             P[:, 2] += top(i / (n - 1), P[:, 1] / (wi + 1e-9))
         ax = unit(np.array([fx - bx, fz - bz]) + 1e-9)
@@ -437,6 +442,10 @@ def sock(ps, B, F, w, egg, n, m=28, e=.86, top=None, split=None, UL=.33, UZ=.30,
         U.append(np.c_[(P[:, 0] + ax[0] * lat - x0) / UL, (P[:, 2] + ax[1] * lat) / UZ])
         mids.append(np.repeat([[(bx + fx) / 2, 0, (bz + fz) / 2]], m, 0))
         R.append(P)
+    if not split:  # close the toe
+        R.append(np.repeat([R[-1].mean(0) + [.0012, 0, 0]], m, 0))
+        U.append(U[-1])
+        mids.append(mids[-1])
     R, U, mids = np.array(R), np.array(U), np.array(mids)
     if split:
         R = split(R, K, th)
@@ -454,8 +463,8 @@ def sock(ps, B, F, w, egg, n, m=28, e=.86, top=None, split=None, UL=.33, UZ=.30,
 
 def cowboyboot():
     ps = []
-    B = [(-.142, .305), (-.138, .25), (-.130, .19), (-.125, .135), (-.128, .090), (-.131, .058), (-.112, .044), (-.055, .036), (.000, .022), (.045, .013), (.085, .010), (.120, .012), (.145, .0165), (.1545, .021)]
-    F = [(-.012, .305), (-.014, .25), (-.024, .195), (-.028, .150), (-.010, .124), (.012, .108), (.030, .096), (.050, .084), (.070, .073), (.092, .063), (.115, .052), (.136, .041), (.150, .031), (.1555, .024)]
+    B = [(-.142, .305), (-.138, .25), (-.130, .19), (-.125, .135), (-.128, .090), (-.131, .058), (-.112, .044), (-.055, .036), (.000, .022), (.045, .013), (.085, .010), (.120, .0135), (.145, .020), (.1545, .0245)]
+    F = [(-.012, .305), (-.014, .25), (-.024, .195), (-.028, .150), (-.010, .124), (.012, .108), (.030, .096), (.050, .084), (.070, .073), (.092, .063), (.115, .052), (.136, .042), (.150, .0335), (.1555, .0265)]
     w = [.057, .055, .049, .043, .040, .038, .038, .037, .041, .046, .043, .030, .0165, .004]
     egg = [0, 0, 0, 0, .02, .06, .12, .18, .22, .24, .22, .16, .1, 0]
     rise = lambda k, y: .036 * max(0, 1 - k / .22) ** 1.5 * (np.abs(y) ** 1.6 - .55)
@@ -464,16 +473,23 @@ def cowboyboot():
     # side seam piping and pull straps
     m = R.shape[1]
     for j, sg in ((m // 4, -1), (3 * m // 4, 1)):
-        p = R[1:20, j] + np.array([0, sg * .0004, 0])
-        rod(ps, p, .0019, "trim", 5)
+        side = R[:, :m // 2 + 1] if sg < 0 else np.roll(R[:, ::-1], 1, 1)[:, :m // 2 + 1]
+        seam = []
+        for q in side[1:]:
+            xw = float(np.interp(q[m // 4, 2], [.05, .12, .19, .30], [-.088, -.082, -.077, -.077]))
+            o_ = np.argsort(q[:, 0])
+            g = [float(np.interp(xw, q[o_, 0], q[o_, c])) for c in (1, 2)]
+            if q[:, 0].min() < xw < q[:, 0].max() and (not seam or g[1] < seam[-1][2] - .002) and g[1] > .047:
+                seam.append((xw, g[0] + sg * .0003, g[1]))
+        rod(ps, seam, .0019, "trim", 5)
         x, y, z = R[0, j]
         y = abs(y)
         path = curve([(x, sg * (y + .004), z - .060), (x, sg * (y + .0055), z - .025), (x, sg * (y + .005), z + .006), (x, sg * (y - .001), z + .015), (x, sg * (y - .008), z + .006), (x, sg * (y - .009), z - .03)], 16)
         put(ps, loft(strip(path, (1, 0, 0), .024, .0035)), "trim")
     # welted sole and stacked heel
-    L = .294
+    L = .287
     T, X, W, C = plan(38, L, [0, .14, .32, .5, .66, .80, .9, 1], [.036, .038, .034, .040, .0455, .036, .024, .012], heel=(.12, 2.2, .5), toe=(.86, 1.9, .55), bend=0)
-    X = X + .0135
+    X = X + .0105
     O = around(T, X, W, C)
     zb = lambda t: float(interp(np.array([t]), [0, .22, .36, .5, .65, .8, 1], [.040, .038, .028, .013, .006, .006, .013])[0])
     slab(ps, O, [(-.002, zb, ""), (.003, lambda t: zb(t) + .001, "outsole"), (.0035, lambda t: zb(t) + .0055, "outsole"), (.0035, lambda t: zb(t) + .0056, "sole"), (.0025, lambda t: zb(t) + .009, "sole"), (-.004, lambda t: zb(t) + .0098, "sole")], over="sole", q=5)
@@ -487,7 +503,7 @@ def cowboyboot():
     for s in np.linspace(0, 1, 9):
         k = 1.05 - .16 * s + (.012 if int(s * 8) % 2 else 0)
         zz = .0405 * (1 - s)
-        Rg.append(np.c_[cen + (ringp - cen) * k + [(.004) * s, 0], np.full(len(ringp), zz) if s else [zb((x / L) + .5 - .046) + .001 for x in ringp[:, 0]]])
+        Rg.append(np.c_[cen + (ringp - cen) * k + [(.004) * s, 0], np.full(len(ringp), zz) if s else [zb((x - .0105) / L + .5) + .001 for x in ringp[:, 0]]])
     put(ps, loft(np.array(Rg)), "outsole")
     pair(ps, "cowboyboot", 1900, gap=.066, turn=.05)
 
@@ -504,7 +520,7 @@ def tabi():
     def lobes(x, sg):
         """Half width and centre of a toe lobe at x."""
         k = np.clip((x - xc) / (TIP[sg] - xc), 0, 1)
-        lo, hi = (ys + .0032 * min(1, k * 5) ** .5, .0445 - .004 * k) if sg > 0 else (-.046 + .004 * k, ys - .0032 * min(1, k * 5) ** .5)
+        lo, hi = (ys + .0042 * min(1, k * 5) ** .5, .0445 - .004 * k) if sg > 0 else (-.046 + .004 * k, ys - .0042 * min(1, k * 5) ** .5)
         c, h = (lo + hi) / 2, (hi - lo) / 2
         r = max(0, 1 - np.clip((k - .35) / .65, 0, 1) ** 2.6) ** .5
         return c, h * r
@@ -512,27 +528,28 @@ def tabi():
     def split(R, K, th):
         n, m = R.shape[:2]
         R = R.copy()
-        s0 = next(i for i in range(n) if K[i, 0] > .045)
+        s0 = next(i for i in range(n) if K[i, 0] > .030)
+        x0 = (K[s0, 0] + K[s0, 2]) / 2
         for i in range(s0, n):
             f = (i - s0) / (n - 1 - s0)
-            bl = np.clip(f / .3, 0, 1) ** .8
+            bl = np.clip(f / .5, 0, 1)
+            bl = bl * bl * (3 - 2 * bl)
             for j in range(m):
-                a = th[j]
-                sg = -1 if a < PI else 1
-                b = a * 2 if a < PI else (2 * PI - a) * 2
-                x = .045 + (TIP[sg] - .0005 - .045) * (1 - (1 - f) ** 1.5)
+                sg = -1 if j <= m // 2 else 1
+                b = 2 * PI * ((j if j < m // 2 else m - j) - 1) / (m // 2 - 2)
+                x = x0 + (TIP[sg] - x0) * (1 - (1 - f) ** 1.5)
                 k = np.clip((x - xc) / (TIP[sg] - xc), 0, 1)
-                zt = .056 - .010 * f
+                zt = .060 - .013 * f
                 zlo = .013 + .004 * f
                 hz = (zt - zlo) / 2 * max(0, 1 - np.clip((k - .45) / .55, 0, 1) ** 2.8) ** .5
                 c, h = lobes(max(x, xc), sg)
                 zc = zlo + (zt - zlo) / 2 - .004 * k
-                y = c - sg * h * math.copysign(abs(math.cos(b)) ** .8, math.cos(b))
+                y = c - sg * h * math.copysign(abs(math.cos(b)) ** (.8 if math.sin(b) > 0 else .42), math.cos(b))
                 q = np.array([x, y, zc + hz * math.copysign(abs(math.sin(b)) ** .8, math.sin(b))])
                 if j in (0, m // 2):
                     q = np.array([min(x, xc + .003), ys, zc])
-                base = R[i, j].copy()
-                base[0] = x + (base[0] - (K[i, 0] + K[i, 2]) / 2) * (1 - bl)
+                base = R[s0, j] * (1 - f) + R[i, j] * f
+                base[0] = x + (R[s0, j, 0] - x0) * (1 - bl)
                 R[i, j] = base * (1 - bl) + q * bl
         return R
 
@@ -541,7 +558,7 @@ def tabi():
     # sole follows the split
     n = 30
     x = np.r_[np.linspace(-.114, -.085, 7), np.linspace(-.075, .060, 12)]
-    wb = lambda q: float(interp(np.array([q]), [-.114, -.09, -.05, -.01, .03, .06, .085], [.034, .0365, .034, .034, .041, .0445, .0445])[0]) * max(0, 1 - np.clip((-.088 - q) / .027, 0, 1) ** 2.2) ** .5
+    wb = lambda q: float(interp(np.array([q]), [-.114, -.09, -.05, -.01, .03, .06, .085], [.034, .0365, .0335, .0330, .0385, .0420, .0440])[0]) * max(0, 1 - np.clip((-.088 - q) / .027, 0, 1) ** 2.2) ** .5
     zb = lambda q: float(interp(np.array([q]), [-.116, -.075, -.045, -.015, .02, .05, .10, .155], [.063, .061, .052, .034, .013, .006, .005, .010])[0])
     big = [(TIP[1] - (TIP[1] - xc) * (1 - k) ** 1.6, 1) for k in np.linspace(0, 1, 12)]
     small = [(TIP[-1] - (TIP[-1] - xc) * (1 - k) ** 1.6, -1) for k in np.linspace(0, 1, 12)]
@@ -554,12 +571,12 @@ def tabi():
     D = np.roll(P, -1, 0) - np.roll(P, 1, 0)
     N = unit(np.c_[-D[:, 1], D[:, 0]])
     z = np.array([zb(q) for q in P[:, 0]])
-    Rg = [np.c_[P + N * d, z + h] for d, h in ((-.001, 0), (.0022, .001), (.0026, .005), (.0022, .0085), (-.002, .0095))]
+    Rg = [np.c_[P + N * d, z + h] for d, h in ((-.002, 0), (.0008, .001), (.0012, .005), (.0008, .0085), (-.003, .0095))]
     v, f = loft(np.array(Rg), caps=False)
     k = len(P)
     f = orient(v, f, np.repeat([[0, 0, .03]], len(v), 0))
     f += [tuple(range(k)), tuple(range(4 * k, 5 * k))[::-1]]
-    ob = mesh_object("sole", v, f, [(.5, .5)] * len(v), mats=[mt("sole"), mt("outsole")], face_mats=[1 if i >= len(f) - 2 or i < k * 2 else 0 for i in range(len(f))])
+    ob = mesh_object("sole", v, f, [(.5, .5)] * len(v), mats=[mt("sole"), mt("outsole")], face_mats=[1 if i == len(f) - 2 or i < k * 2 else 0 for i in range(len(f))])
     bpy.context.view_layer.objects.active = ob
     ps.append(ob)
     # cylinder heel
@@ -568,8 +585,10 @@ def tabi():
     put(ps, (v, f), None, mats=["sole", "outsole"], fm=[1 if i < 48 else 0 for i in range(len(f))])
     # hook closures up the back
     for q in range(4):
-        z = .172 - q * .020
-        plate(ps, (-.075 - .004 * (q > 1), -.0385 + .0012 * q, z), .013, .0075, .0035, "metal", r=.002, bev=.0008, n=3)
+        i = int(np.argmin(np.abs(R[:20, 11, 2] - (.168 - q * .021))))
+        g = R[i, 9:13]
+        o_ = unit((g[1] + g[2]) / 2 - np.array([(K[i, 0] + K[i, 2]) / 2, 0, g[1][2]]))
+        put(ps, loft(strip(curve(g[:3] + o_ * .0012, 6), (0, 0, 1), .0085, .0034)), "metal")
     pair(ps, "tabi", 1900, gap=.060, turn=.05)
 
 
@@ -706,13 +725,10 @@ def beltbag():
     plate(ps, c, .013, .011, .006, "metal", r=.003)
     plate(ps, c + [0, -.004, -.017], .008, .024, .003, "metal", r=.003, tilt=-.15)
     # waist strap: loops up behind and buckles in the middle
-    t = np.linspace(-.08, PI + .08, 48)
-    P = np.c_[-.150 * cos(t), .012 + .058 * np.clip(sin(t), -.1, 1), .072 + .150 * np.sign(sin(t)) * np.abs(sin(t)) ** .72]
-    side = np.c_[cos(t) * .55 * 0, -.35 * np.ones(48), np.ones(48)]
+    P = curve([(-.128, .004, .066), (-.147, .008, .078), (-.158, .018, .108), (-.146, .036, .158), (-.100, .056, .203), (-.045, .066, .221), (0, .068, .2245), (.045, .066, .221), (.100, .056, .203), (.146, .036, .158), (.158, .018, .108), (.147, .008, .078), (.128, .004, .066)], 48)
     N = unit(np.cross(tangents(P), (0, -1, .25)))
-    put(ps, loft(strip(P, N, lambda s: .030 + .016 * max(0, 1 - min(s, 1 - s) / .09), .0045)), "trim")
+    put(ps, loft(strip(P, N, lambda s: .032 + .022 * max(0, 1 - min(s, 1 - s) / .14), .0045)), "trim")
     ct = P[24]
-    tl = -.25
     plate(ps, ct + [0, -.006, -.001], .058, .037, .011, "metal", r=.009, tilt=.2, bev=.003)
     plate(ps, ct + [0, -.0125, -.0015], .020, .020, .004, "inner", r=.005, tilt=.2)
     for s in (-1, 1):
@@ -748,29 +764,20 @@ def handbag():
     cap(rows - 1, True)
     cap(0, False)
     ps.append(atlas_object("body", v, f, pic[0] / 2, H, mt("main")))
-    front = lambda x, z: -(hd(z) + .006 * math.sin(PI * min(1, z / H)) * (1 - min(1, abs(x) / hw(z)) ** 2))
+    def front(x, z, r=.016):
+        d = max(0, abs(x) - (hw(z) - r))
+        return -(hd(z) - r + math.sqrt(max(0, r * r - d * d)) + .006 * math.sin(PI * min(1, z / H)) * (1 - min(1, abs(x) / hw(z)) ** 2))
     # flap with two notches for the handles, folded over the top
-    xs = np.linspace(-1, 1, 41)
+    xs = np.r_[np.linspace(-1, -.90, 5)[:-1], np.linspace(-.90, .90, 33), np.linspace(.90, 1, 5)[1:]]
     lower = lambda x: .148 - .012 * (1 - abs(x) ** 4) + (.040 * np.exp(-((abs(x) - .50) / .075) ** 6))
-    G = []
-    for q in np.linspace(0, 1, 9):
-        row = []
-        for x in xs:
-            if q < .2:
-                z, y = .2335, .012 - (.012 - front(x * hw(.23), .23) - .002) * (q / .2)
-                y = .014 + (front(x * hw(.23), .225) + .002 - .014) * (q / .2)
-            else:
-                z = .231 - (.231 - lower(x)) * (q - .2) / .8
-                y = front(x * hw(z), z) - .0045
-            row.append((x * (hw(z) + .001), y, z))
-        G.append(row)
+    top = [(.2314, .011, None), (.2314, .0105, .009), (.2305, .004, .0008), (.2262, .0004, -.0042)]
+    G = [np.array([(x * (hw(z) - d + .001), .014 if y is None else front(x * hw(z), z) + y, z) for x in xs]) for z, d, y in top]
+    for q in np.linspace(0, 1, 8)[1:]:
+        G.append(np.array([(x * (hw(z) + .001), front(x * hw(z), z) - .0045, z) for x in xs for z in [.2262 - (.2262 - lower(x)) * q]]))
     G = np.array(G)
     u = lambda v: np.c_[np.clip(v[:, 0] / pic[0] + .5, .004, .996) * .5, np.clip(v[:, 2] / H, 0, 1)]
-    put(ps, (G.reshape(-1, 3), grid_faces(9, 41)), "main", u, ref=(0, .1, .16))
-    rod(ps, G[-1] + [0, .0015, 0], .0026, "main", 6)
-    ps[-1].data.uv_layers[0].data.foreach_set("uv", np.repeat([[.25, .62]], len(ps[-1].data.loops), 0).ravel())
-    for k in (0, -1):
-        rod(ps, G[2:, k] + [0, .0018, 0], .0024, "trim", 6)
+    put(ps, (G.reshape(-1, 3), grid_faces(len(G), len(xs))), "main", u, ref=(0, .1, .16))
+    put(ps, tube([tuple(p) for p in np.r_[G[3:, 0], G[-1], G[3:, -1][::-1]] + [0, .0014, 0]][:], .0025, 6), "main", u)
     # belt, plates and turn lock
     z = .168
     P = np.array([(x * (hw(z) + .0005), front(x * hw(z), z) - .0085, z) for x in np.linspace(-.94, .94, 25)])
@@ -855,15 +862,15 @@ def beret():
     b = np.linspace(0, 2 * PI, n, endpoint=False)
     # meridian from the band out to the edge and over the top; the disc sits off to one side
     prof = [(.078, .002, 0), (.0795, .012, 0), (.082, .018, .1), (.100, .023, .5), (.120, .030, .85), (.1315, .040, 1), (.1345, .050, 1), (.130, .060, 1), (.115, .069, 1), (.090, .0755, 1), (.060, .079, 1), (.030, .080, 1), (.010, .0805, 1), (.0, .0805, 1)]
-    prof = curve(prof, 26)
+    prof = curve([(a, c, d * .001) for a, c, d in prof], 30)
     R = []
     for r, z, k in prof:
-        k = min(1, max(0, k))
+        k = min(1, max(0, k * 1000))
         r = max(0, r)
-        w = 1 + k * (.012 * cos(3 * b + .6) + .008 * cos(5 * b + 2)) * min(1, r / .1)
+        w = 1 + k * .010 * cos(2 * b + .6) * min(1, r / .1)
         x, y = r * w * cos(b), r * w * sin(b)
         sl = x / .135
-        zz = z - k * (.0165 * sl + .006 * sl * sl) + k * .011 * sin(b) * min(1, r / .135) + .0035 * k * sin(b * 4 + r * 40) * (r / .135) ** 2
+        zz = z - k * (.0165 * sl + .006 * sl * sl) + k * .011 * sin(b) * min(1, r / .135)
         R.append(np.c_[x + (1 - k) * -.018, y * 1.0 + (1 - k) * .004, zz])
     R = np.array(R)
     xm, xM = R[:, :, 0].min(), R[:, :, 0].max()
@@ -873,11 +880,10 @@ def beret():
     v, f = loft(R, caps=False)
     f = orient(v, f, np.repeat([[0, 0, .045]], len(v), 0))
     ps.append(atlas_object("b", v, f, .135, .09, mt("main")))
-    I = R[:12] * 1.0
     c = R[0].mean(0)
-    I = np.array([c + (q - c) * [.955, .955, 1] + [0, 0, .0006] for q in R[:8]])
+    I = np.array([c + (q - c) * [.955, .955, 1] + [0, 0, .0006] for q in R[:6]])
     vi, fi = loft(I, caps=False)
-    fi = [q[::-1] for q in orient(vi, fi, np.repeat([[c[0], c[1], .02]], len(vi), 0))] + [tuple(range(7 * n, 8 * n))]
+    fi = [q[::-1] for q in orient(vi, fi, np.repeat([[c[0], c[1], .02]], len(vi), 0))] + [tuple(range(5 * n, 6 * n))]
     ps.append(mesh_object("in", vi, fi, [(.5, .5)] * len(vi), mt("inner")))
     rod(ps, R[0] + [0, 0, .0045], .0044, "trim", 7, True)
     t = R[-1].mean(0)
@@ -973,6 +979,38 @@ def fluff(P, r, rng, sides=8, closed=False, squash=1.0, amp=.22, cap=True):
     return np.array(R)
 
 
+def finish_with(ob, extra, name, low):
+    """Like finish(), with fine detail that only the close-up version gets."""
+    bake_ao(ob, samples=32, dist=.12, floor=.3)
+    lo = duplicate_decimated(ob, name + "_low", min(1, low / max(1, len(ob.data.polygons))))
+    ob.data.color_attributes.remove(ob.data.color_attributes[0])
+    ob = join([ob] + extra, name)
+    bake_ao(ob, samples=32, dist=.12, floor=.3)
+    export(os.path.join(OUT, f"{name}.glb"), [ob, lo])
+    print(f"{name}: {len(ob.data.vertices)} verts, low {len(lo.data.polygons)}", flush=True)
+
+
+def tufts(P, N, D, ln, r, rng, mat="inner"):
+    """Locks of fur: little bent cones at P, leaning from the normal N towards D."""
+    V, F = [], []
+    for p, n, d in zip(P, N, D):
+        a = unit(n + d * rng.uniform(.5, 1.3) + rng.normal(0, .28, 3))
+        u = unit(np.cross(a, d + [.01, .02, .03]))
+        w = np.cross(a, u)
+        k = r * rng.uniform(.8, 1.25)
+        h = ln * rng.uniform(.75, 1.3)
+        o = len(V)
+        mid = p + a * h * .45 + n * h * .06
+        V += [p + (u * math.cos(t) + w * .7 * math.sin(t)) * k for t in (0, PI / 2, PI, 1.5 * PI)]
+        V += [mid + (u * math.cos(t) + w * .7 * math.sin(t)) * k * .72 for t in (0, PI / 2, PI, 1.5 * PI)]
+        V.append(p + a * h + d * h * .25)
+        for i in range(4):
+            j = (i + 1) % 4
+            F += [(o + i, o + j, o + 4 + j, o + 4 + i), (o + 4 + i, o + 4 + j, o + 8)]
+    ob = mesh_object("fur", V, F, [(.5, .5)] * len(V), mt(mat))
+    return ob
+
+
 def trapper():
     ps = []
     rng = np.random.default_rng(4)
@@ -1009,25 +1047,39 @@ def trapper():
     # fur along the whole lower edge, thick on the ear flaps
     e = even(np.r_[R[0], R[0][:1]], 110)[:-1]
     ex = np.clip((np.abs(e[:, 0]) - .05) / .04, 0, 1)
-    put(ps, loft(fluff(e * [.985, .985, 1] + [0, 0, .003], .0105 + .0045 * ex, rng, 8, True), closed=True), "inner")
+    er = .0105 + .0045 * ex
+    ec = e * [.985, .985, 1] + [0, 0, .003]
+    put(ps, loft(fluff(ec, er, rng, 8, True, amp=.12), closed=True), "inner")
+    fp, fn, fd = [], [], []
+    T = tangents(ec, True)
+    for _ in range(330):
+        i = rng.integers(len(ec))
+        a = rng.uniform(0, 2 * PI)
+        o_ = unit(np.array([ec[i, 0], ec[i, 1], 0]))
+        n_ = o_ * math.cos(a) + np.array([0, 0, 1]) * math.sin(a)
+        n_ = unit(n_ - T[i] * (n_ @ T[i]))
+        fp.append(ec[i] + n_ * er[i] * .80)
+        fn.append(n_)
+        fd.append(np.array([0, 0, -1.0]) * .7 + T[i] * rng.uniform(-.6, .6))
     # turned-up forehead flap: a tall fur panel
     m = 27
     ang = np.linspace(-PI / 2 - .98, -PI / 2 + .98, m)
     rows = []
     prof = [(.004, .083), (.018, .080), (.025, .092), (.027, .108), (.025, .124), (.020, .136), (.008, .141), (.000, .132)]
     for i, a in enumerate(ang):
-        ed = min(1, (1 - abs(i / (m - 1) * 2 - 1)) * 5) ** .5
-        rows.append([((Rx + (d * ed + .001) * k) * math.cos(a), (Ry + (d * ed + .001) * k) * math.sin(a), .108 + (z - .108) * (.55 + .45 * ed) + rng.uniform(-.0022, .0022)) for d, z in prof for k in [1 + .16 * rng.uniform(-1, 1)]])
+        ed = min(1, (1 - abs(i / (m - 1) * 2 - 1)) * 3.2) ** .6
+        for _ in range(9):
+            q = rng.uniform(1.3, 5.6)
+            d, z = (np.interp(q, range(8), [v[c] for v in prof]) for c in (0, 1))
+            slope = np.interp(q, [1.3, 3, 5.6], [-.55, 0, .75])
+            aa = a + rng.uniform(-.5, .5) * (ang[1] - ang[0])
+            fp.append(np.array([(Rx + d * ed * .93) * math.cos(aa), (Ry + d * ed * .93) * math.sin(aa), .108 + (z - .108) * (.55 + .45 * ed)]))
+            fn.append(unit(np.array([math.cos(aa), math.sin(aa), slope])))
+            fd.append(np.array([-math.sin(aa) * rng.uniform(-.5, .5), math.cos(aa) * rng.uniform(-.5, .5), -.8]))
+        rows.append([((Rx + (d * ed + .001) * k) * math.cos(a), (Ry + (d * ed + .001) * k) * math.sin(a), .108 + (z - .108) * (.55 + .45 * ed) + rng.uniform(-.0022, .0022)) for d, z in prof for k in [1 + .06 * rng.uniform(-1, 1)]])
     put(ps, loft(np.array(rows)), "inner")
-    # snap and chin straps
-    c = np.array([0, -Ry - .028, .110])
-    for s in (-1, 1):
-        x = s * Rx * 1.19
-        P = curve([(x * .99, -.012, .020), (x * 1.0, -.016, .010), (x * .93, -.030, .004), (x * .80, -.046, .003)], 10)
-        put(ps, loft(strip(P, (0, .5, 1), .012, .003)), "trim")
-        rod(ps, [P[-1] + np.array([p, -.001, q + .003]) for p, q in rrect(.013, .015, .003, 3)], .0017, "metal", 5, True)
     ball(ps, (0, 0, H - .0005), .009, "trim", 12, 6, squash=.55)
-    finish(join(ps, "trapper"), "trapper", 1900)
+    finish_with(join(ps, "trapper"), [tufts(fp, fn, fd, .0115, .0042, rng)], "trapper", 1900)
 
 
 # ---------- accessories ----------
@@ -1053,6 +1105,7 @@ def belt():
     pos = np.array([ang[i] * .30 / PI for i in range(N)])  # metres along the strap from the front centre
     cen = np.repeat(P * [.2, .2, 1], m, 0)
     back, inn = [], []
+    outer = R[4, 2, 1] < P[4, 1]  # are the first points of each ring on the outside?
     for q in f:
         i = [x // m for x in q]
         a = np.mean([ang[x] if abs(ang[x]) < 3 or len(set(i)) < 3 else ang[x] for x in i])
@@ -1060,9 +1113,8 @@ def belt():
         if w.max() - w.min() > PI:
             a = PI
         back.append(1 if abs(a) > PI / 2 or max(i) > N // 3 + 6 else 0)
-        c = v[list(q)].mean(0)
-        p = P[int(round(np.mean(i)))]
-        inn.append(np.linalg.norm(c[:2]) < np.linalg.norm(p[:2]) - .0012)
+        j = sorted({x % m for x in q})
+        inn.append((j[0] >= 4 or j == [0, m - 1]) == outer)
 
     def uvf(i, b):
         a = ang[i // m]
@@ -1106,18 +1158,18 @@ def belt():
 def scarf():
     """Hung over a small stand, both fringed ends down."""
     ps = []
-    z0, z1 = .030, .330
-    bar = .318
-    nx = 33
+    z0, z1 = .048, .348
+    bar = .336
+    nx = 37
     u = np.linspace(-1, 1, nx)
 
     def row(d, side):
         """d metres below the fold; side -1 front, 1 back."""
         k = min(1, d / .30)
-        w = (.078 + .032 * min(1, d / .20) ** .8)
+        w = .078 + .032 * (1 - (1 - k) ** 2.4)
         g = np.exp(-d / .16)
-        folds = .0085 * g * cos(u * 9.4 + .4 * side) + .0045 * cos(u * 5.1 + 1.3 + side) * (1 - .3 * g) + .0025 * sin(u * 12 + k * 2)
-        y = side * (.0125 + .006 * k) + folds * (1 if side < 0 else -.8) + side * .002
+        folds = .0085 * g * cos(u * 9.4 + .4 * side) + .0075 * cos(u * 6.6 + 1.0 + side) * (1 - .8 * g) + .002 * sin(u * 13 + k * 2)
+        y = side * (.0125 + .009 * k) + folds * (1 if side < 0 else -.8) + side * .002
         return np.c_[u * w + .004 * k * side, y, np.full(nx, z1 - d) + .0015 * cos(u * 6) * (1 - k)]
 
     ds = np.r_[np.linspace(.30, .02, 18), .012]
@@ -1147,16 +1199,16 @@ def scarf():
     # fringe
     rng = np.random.default_rng(2)
     for k, side in ((0, -1), (h - 1, 1)):
-        for i in range(15):
-            q = (i + .5) / 15 * (nx - 1)
+        for i in range(20):
+            q = (i + .5) / 20 * (nx - 1)
             j = int(q)
             p = G[k, j] * (1 - q + j) + G[k, j + 1] * (q - j) + N[k, j] * t / 2
             dx, dy = rng.uniform(-.002, .002), rng.uniform(-.002, .002)
-            ln = rng.uniform(.021, .026)
-            add(ps, tube([(p[0], p[1], p[2] + .003), (p[0], p[1], p[2] - .003), (p[0] + dx * .5, p[1] + dy * .5, p[2] - .012), (p[0] + dx, p[1] + dy, p[2] - ln)], lambda s: .0032 + .0016 * math.sin(s * 2.6), 5), "trim")
+            ln = rng.uniform(.033, .038)
+            add(ps, tube([(p[0], p[1], p[2] + .003), (p[0], p[1], p[2] - .003), (p[0], p[1], p[2] - .008), (p[0] + dx * .5, p[1] + dy * .5, p[2] - .018), (p[0] + dx, p[1] + dy, p[2] - ln)], lambda s: (.0034, .0044, .0024, .0038, .0040)[round(s * 4)], 5), "trim")
     # stand
-    plate(ps, (0, 0, .006), .19, .10, .012, "inner", r=.02, bev=.003, tilt=PI / 2, n=6)
-    rod(ps, [(0, .002, .008), (0, .002, .15), (0, .002, bar - .006)], .0062, "inner", 10)
+    plate(ps, (0, 0, .005), .19, .12, .010, "inner", r=.02, bev=.003, tilt=PI / 2, n=6)
+    rod(ps, [(0, .002, .008), (0, .002, .17), (0, .002, bar - .006)], .0062, "inner", 10)
     rod(ps, [(x, 0, bar - .007) for x in (-.108, -.05, 0, .05, .108)], .0068, "inner", 10)
     for s in (-1, 1):
         ball(ps, (s * .110, 0, bar - .007), .0098, "inner", 12, 7)
