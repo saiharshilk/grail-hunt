@@ -440,7 +440,7 @@ def maxiskirt():
     g.n = normals(g.x, g.F)
     g.info = dict(kind="skirt", w=[(w, 0)], hem=[(.318, -.95)])
     waistband(g, w, .036, loops=False, fly=False)
-    g.build(low_tris=700)
+    g.build(low_tris=1000)
 
 
 # ---------- bottoms ----------
@@ -490,9 +490,9 @@ def overalls():
         g.button((x, y - .012), .0085, off=.012)
         g.button((s * .222, -.452), .0070, off=.010)
         g.button((s * .236, -.500), .0070, off=.006)
-        g.patch("pocket", sided(s, [(.120, -.474), (.232, -.474), (.262, -.600), (.262, -.650), (.120, -.650)]), .003)
+        g.patch("pocket", sided(s, [(.120, -.474), (.232, -.474), (.262, -.600), (.262, -.650), (.120, -.650)]), .006)
         g.patch("backpocket", [(s * .115 - .068, -.535), (s * .115 + .068, -.535), (s * .115 + .063, -.670), (s * .115, -.695), (s * .115 - .063, -.670)], .005, back=True)
-    g.build(low_tris=800)
+    g.build(low_tris=950)
 
 
 ALL = [vest, moto, blazer, parka, trackjacket, cardigan, turtleneck, quarterzip, sweatervest, jersey, hoops, cami, maxiskirt, flares, jorts, overalls]
