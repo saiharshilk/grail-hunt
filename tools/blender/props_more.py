@@ -376,7 +376,7 @@ def clog():
     # buckled strap over the instep
     lift = lambda j, d: d * min(1, .1 + min(j, m - 1 - j) * .45)
     rowat = lambda x, d: np.array([mid + (p - mid) * (1 + lift(j, d) / np.linalg.norm(p - mid)) for j, p in enumerate(np.array([[np.interp(x, G[:, j, 0], G[:, j, k]) for k in range(3)] for j in range(m)]))])
-    A, B = rowat(-.028, .0035), rowat(-.001, .0035)
+    A, B = rowat(-.0225, .0036), rowat(.0045, .0036)
     put(ps, loft(ribbon(A, B, .005, crown=.001, nu=5, out=mid)), "trim")
     j = 6
     c = (A[j] + B[j]) / 2
@@ -447,13 +447,13 @@ def pump():
     put(ps, (v, f), "main", lambda v: np.c_[np.clip(v[:, 0] / L + .5, 0, 1), np.full(len(v), .6)])
     # sculpted heel
     R = []
-    for s in np.linspace(0, 1, 12):
+    for s in np.linspace(0, 1, 8):
         z = .0045 + (H - .0055) * (1 - s)
         g = (1 - s) ** 2.4
         rx, ry = .0078 + .023 * g, .0078 + .0195 * g
         cx = X[0] + .019 + .014 * g - .003 * math.sin(s * PI)
         R.append([(cx + rx * math.cos(b), ry * math.sin(b), z + (.0 if s else .003) - (.010 * max(0, math.cos(b)) * g)) for b in np.linspace(0, 2 * PI, 18, endpoint=False)])
-    put(ps, loft(np.array(R)), "sole")["keep"] = 1.8
+    put(ps, loft(np.array(R)), "sole")["keep"] = 3.0
     tip = np.array(R[-1])
     c = tip.mean(0)
     put(ps, loft(np.array([c + (tip - c) * 1.06 + [0, 0, .0015], c + (tip - c) * 1.08 + [0, 0, -.0035], c + (tip - c) * .95 + [0, 0, -.0045]])), "outsole")
@@ -492,6 +492,7 @@ def sock(ps, B, F, w, egg, n, m=28, e=.86, top=None, split=None, UL=.33, UZ=.30,
     q = int(n * lining)
     I = mids[:q] + (R[:q] - mids[:q]) * np.array([.93, .93, 1])
     I[1:, :, 2] -= .001
+    I[0] = mids[0] + (R[0] - mids[0]) * [.975, .975, 1]
     v, f = loft(I, caps=False)
     f = orient(v, f, mids[:q].reshape(-1, 3))
     f.append(tuple(range((q - 1) * m, q * m)))
@@ -593,7 +594,7 @@ def tabi():
                 R[i, j] = base * (1 - bl) + q * bl
         return R
 
-    R, K = sock(ps, B, F, w, egg, 48, m=32, split=split, UL=.315, UZ=.215, x0=-.150, lining=.3)
+    R, K = sock(ps, B, F, w, egg, 48, m=32, split=split, UL=.292, UZ=.188, x0=-.150, lining=.3)
     rod(ps, R[0], .0028, "main", 7, True)
     ps[-1]["keep"] = 2.0
     # sole follows the split
@@ -620,9 +621,10 @@ def tabi():
         f.append(tuple(range(k)) if mat == "outsole" else tuple(range(2 * k, 3 * k))[::-1])
         ps.append(mesh_object("sole", v, f, [(.5, .5)] * len(v), mt(mat)))
     # cylinder heel
-    R2 = [[(-.085 + r * math.cos(b), r * math.sin(b), zz + (.0035 if zz > .05 else 0)) for b in np.linspace(0, 2 * PI, 24, endpoint=False)] for r, zz in ((.0245, 0), (.0262, .0012), (.0262, .0055), (.0262, .0056), (.0262, .035), (.0262, .0605))]
+    R2 = [[(-.085 + r * math.cos(b), r * math.sin(b), zz + (.0035 if zz > .05 else 0)) for b in np.linspace(0, 2 * PI, 24, endpoint=False)] for r, zz in ((.0245, 0), (.0262, .0012), (.0262, .0055), (.0262, .0056), (.0262, .0605))]
     v, f = loft(np.array(R2))
-    put(ps, (v, f), None, mats=["sole", "outsole"], fm=[1 if i < 48 else 0 for i in range(len(f))])["keep"] = 3.0
+    f = f[:-1]  # the top is inside the sole
+    put(ps, (v, f), None, mats=["sole", "outsole"], fm=[1 if i < 48 else 0 for i in range(len(f))])["keep"] = 99.0
     # hook closures up the back
     for q in range(4):
         i = int(np.argmin(np.abs(R[:20, 11, 2] - (.168 - q * .021))))
@@ -812,14 +814,14 @@ def handbag():
     # flap with two notches for the handles, folded over the top
     xs = np.r_[np.linspace(-1, -.90, 5)[:-1], np.linspace(-.90, .90, 33), np.linspace(.90, 1, 5)[1:]]
     lower = lambda x: .148 - .012 * (1 - abs(x) ** 4) + (.040 * np.exp(-((abs(x) - .50) / .075) ** 6))
-    top = [(.2314, .011, None), (.2314, .0105, .009), (.2305, .004, .0008), (.2262, .0004, -.0042)]
-    G = [np.array([(x * (hw(z) - d + .001), .014 if y is None else front(x * hw(z), z) + y, z) for x in xs]) for z, d, y in top]
+    top = [(.2300, .0085, None), (.2314, .0115, None), (.2314, .0105, .009), (.2305, .004, .0008), (.2262, .0004, -.0042)]
+    G = [np.array([(x * (hw(z) - d + .001), hd(z) - d if y is None else front(x * hw(z), z) + y, z) for x in xs]) for z, d, y in top]
     for q in np.linspace(0, 1, 8)[1:]:
         G.append(np.array([(x * (hw(z) + .001), front(x * hw(z), z) - .0045, z) for x in xs for z in [.2262 - (.2262 - lower(x)) * q]]))
     G = np.array(G)
     u = lambda v: np.c_[np.clip(v[:, 0] / pic[0] + .5, .004, .996) * .5, np.clip(v[:, 2] / H, 0, 1)]
     put(ps, (G.reshape(-1, 3), grid_faces(len(G), len(xs))), "main", u, ref=(0, .1, .16))
-    put(ps, tube([tuple(p) for p in np.r_[G[3:, 0], G[-1], G[3:, -1][::-1]] + [0, .0014, 0]][:], .0025, 6), "main", u)
+    put(ps, tube([tuple(p) for p in np.r_[G[4:, 0], G[-1], G[4:, -1][::-1]] + [0, .0014, 0]][:], .0025, 6), "main", u)
     # belt, plates and turn lock
     z = .168
     P = np.array([(x * (hw(z) + .0005), front(x * hw(z), z) - .0085, z) for x in np.linspace(-.94, .94, 25)])
@@ -1068,6 +1070,8 @@ def trapper():
     for out, ne, me, na, mp in ((fine, 300, 14, 66, 30), (rough, 110, 8, 27, 10)):
         e = even(np.r_[R[0], R[0][:1]], ne + 1)[:-1]
         ex = np.clip((np.abs(e[:, 0]) - .05) / .04, 0, 1)
+        for _ in range(ne // 12):
+            e = (np.roll(e, 1, 0) + e * 2 + np.roll(e, -1, 0)) / 4
         T = tangents(e, True)
         o_ = unit(np.c_[e[:, :2], 0 * ex])
         o_ = unit(o_ - T * (o_ * T).sum(1, keepdims=True))
