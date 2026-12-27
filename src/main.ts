@@ -574,6 +574,7 @@ function frame(now: number) {
   }
 
   if (mode === 'roam') {
+    player.others = people.all.filter((p) => p.group.visible).map((p) => p.group.position);
     player.update(dt);
     if (touch) ui.stick(true, player.stick.x, player.stick.y);
   }

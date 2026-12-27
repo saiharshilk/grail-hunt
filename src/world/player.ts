@@ -62,6 +62,8 @@ export class Player {
     this.yaw -= dx * k;
     this.pitch = Math.max(-1.35, Math.min(1.2, this.pitch - dy * k));
   }
+  /** people to walk around */
+  others: { x: number; z: number }[] = [];
   update(dt: number) {
     const k = this.keys;
     let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y;
@@ -81,6 +83,10 @@ export class Player {
     for (let i = 0; i < n; i++) {
       this.pos.x += (this.vel.x * dt) / n;
       this.pos.z += (this.vel.z * dt) / n;
+      for (const o of this.others) {
+        const dx = this.pos.x - o.x, dz = this.pos.z - o.z, d = Math.hypot(dx, dz);
+        if (d < 0.5 && d > 1e-4) { this.pos.x = o.x + (dx / d) * 0.5; this.pos.z = o.z + (dz / d) * 0.5; }
+      }
       collide(this.pos);
     }
     const v = Math.hypot(this.vel.x, this.vel.z), was = this.stride;

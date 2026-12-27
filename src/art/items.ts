@@ -247,10 +247,15 @@ export class ItemFactory {
       g.add(l);
     }
     if (price) {
-      const t = new THREE.CanvasTexture(drawPriceTag(it, price));
-      t.colorSpace = THREE.SRGBColorSpace;
-      const l = new THREE.Mesh(this.tagGeo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }));
-      l.name = 'price';
+      const l = new THREE.Group();
+      for (const back of [false, true]) {
+        const t = new THREE.CanvasTexture(drawPriceTag(it, price, back));
+        t.colorSpace = THREE.SRGBColorSpace;
+        const f = new THREE.Mesh(this.tagGeo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, transparent: true, alphaTest: 0.5 }));
+        f.name = 'price';
+        if (back) f.rotation.y = Math.PI;
+        l.add(f);
+      }
       l.position.copy(s.tag).add(new THREE.Vector3(0, 0, 0.012));
       l.rotation.set(-0.06, 0, 0.12);
       g.add(l);

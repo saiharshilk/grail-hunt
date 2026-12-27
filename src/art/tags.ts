@@ -48,7 +48,8 @@ export function drawLabel(it: Item, W = 512) {
   return c;
 }
 
-export function drawPriceTag(it: Item, p: { now: number; was: number }) {
+/** `back` draws the blank reverse of the card. */
+export function drawPriceTag(it: Item, p: { now: number; was: number }, back = false) {
   const [c, g] = canvas(256, 512);
   const col = TAG_HEX[it.tag];
   g.beginPath();
@@ -64,13 +65,16 @@ export function drawPriceTag(it: Item, p: { now: number; was: number }) {
   g.strokeStyle = 'rgba(0,0,0,.25)';
   g.lineWidth = 5;
   g.stroke();
-  g.fillStyle = '#fbf6e8';
-  g.fillRect(26, 150, 204, 250);
+  if (!back) {
+    g.fillStyle = '#fbf6e8';
+    g.fillRect(26, 150, 204, 250);
+  }
   g.globalCompositeOperation = 'destination-out';
   g.beginPath();
   g.arc(128, 58, 17, 0, 7);
   g.fill();
   g.globalCompositeOperation = 'source-over';
+  if (back) return c;
   const dark = it.tag === 'white' || it.tag === 'yellow' ? '#3a2b16' : '#fff';
   g.textAlign = 'center';
   g.fillStyle = dark;

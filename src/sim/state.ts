@@ -1,7 +1,7 @@
 import LAYOUT from '../data/layout.json';
 import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
-import { CONDITION, FLAW_TEXT, TAG_HEX, type Item } from '../data/item';
+import { CONDITION, FLAW_TEXT, rarityOf, TAG_HEX, type Item } from '../data/item';
 import type { Section } from '../data/types';
 import { counterOffer, newTrends, payout, stepTrends, tickListing, type Listing, type MarketEvent, type Offer, type Trends } from './market';
 import { Rng } from './rng';
@@ -147,7 +147,7 @@ export class Game {
     for (const { item } of this.s.bag) {
       this.s.closet.unshift({ item, paid: this.price(item), day: this.s.day });
       this.s.stats.bought++;
-      if (DESIGN[item.design].tier === 'grail') this.s.stats.grails++;
+      if (rarityOf(DESIGN[item.design]) === 'grail') this.s.stats.grails++;
     }
     this.s.cash = r2(this.s.cash - total);
     this.s.stats.spent = r2(this.s.stats.spent + total);
