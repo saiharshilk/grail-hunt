@@ -18,16 +18,20 @@ def offset(pts, w):
     return p + np.c_[t[:, 1], -t[:, 0]] * w
 
 
-def vband(neck, w, sh, end=None):
-    """Trim along a V neck: mitred at the point, cut along the shoulder seam."""
+def vband(neck, w, sh, end=None, lip=.004):
+    """Trim along a V neck: mitred at the point, cut along the shoulder seam, wrapped over the raw edge."""
     n = resample(neck, .012)
     o = offset(n, w)
     a, b = o[0], o[1]
     apex = np.array([0, a[1] - (b[1] - a[1]) / (b[0] - a[0]) * a[0]])
+    i = offset(n, -lip)
+    a, b = i[0], i[1]
+    i = i[i[:, 0] > .001]
+    i = np.vstack([[0, a[1] - (b[1] - a[1]) / (b[0] - a[0]) * a[0]], i])
     d = np.array(sh, float) - n[-1]
     o[-1] = n[-1] + d / np.linalg.norm(d) * (end or w * 1.12)
-    right = np.vstack([n, o[::-1]])
-    left = np.vstack([n, o[::-1]]) * [-1, 1]
+    right = np.vstack([i, o[::-1]])
+    left = right[1:] * [-1, 1]
     return np.vstack([right, [apex], left[::-1][:-1]])
 
 
@@ -73,6 +77,22 @@ def quilt(g, sp, amp=.024, edge=()):
     d = [(amp * abs(math.sin(math.pi * p[1] / sp)) ** .55 - .004) * (.25 if s == 0 or l in edge else 1) for p, l, s in zip(g.flat, g.lab, g.side)]
     g.x = g.x + g.n * np.array(d)[:, None]
     g.n = normals(g.x, g.F)
+
+
+def wire(g, p, pts, r=.0024, off=.010, back=False):
+    """A stiff bent-wire ring (buckle) lying on the cloth at p. pts are relative to p."""
+    c, n = g.surf(np.array(p), back, off)
+    n = np.array([n[0] * .4, n[1], n[2] * .4])
+    n /= np.linalg.norm(n)
+    x = np.cross(n, [0, 0, 1.0]) * (-1 if n[1] < 0 else 1) * -1
+    x /= np.linalg.norm(x)
+    x *= np.sign(x[0])
+    z = np.cross(x, n)
+    z *= np.sign(z[2])
+    path = [tuple(c + x * a + z * b) for a, b in pts]
+    v, f = tube(path, r, 6, closed=True)
+    tri = [(q[0], q[i], q[i + 1]) for q in f for i in range(1, len(q) - 1)]
+    g.extra.append((np.array(v), np.array(tri), np.tile(p, (len(v), 1)), back, "metal"))
 
 
 def collarzip(g, h, thick, flare, puff=0.0):
@@ -145,32 +165,33 @@ def moto():
         for x in (-.17, .17):
             g.patch("loop", rect(x, (y0 + y1) / 2, .016, .054), .014, back=bk_, step=.01)
     bx = .055
-    g.cord([(bx - .017, y0 + .006, .012), (bx + .017, y0 + .006, .012), (bx + .017, y1 - .006, .012), (bx - .017, y1 - .006, .012), (bx - .017, y0 + .004, .012)], .0030, mat="metal", sides=5)
-    g.cord([(bx - .017, (y0 + y1) / 2, .013), (bx + .020, (y0 + y1) / 2, .015)], .0022, mat="metal", sides=5)
+    ym = (y0 + y1) / 2
+    wire(g, (bx, ym), [(-.018, .021), (.018, .021), (.018, -.021), (-.018, -.021)], .0030, .014)
+    wire(g, (bx, ym), [(-.018, .0012), (.021, .0012), (.021, -.0012), (-.018, -.0012)], .0018, .016)
     for k in (.10, .125):
         g.button((k, (y0 + y1) / 2), .003, off=.012)
-    g.build(low_tris=900)
+    g.build(low_tris=1200)
 
 
 def blazer():
     hemF = curve((.283, -.725), (.17, -.735), (.075, -.728), (.030, -.700), (.008, -.640)) + [(0, -.625)]
     g = top("blazer", nw=.086, nf=.36, sh=(.248, -.052), co=(.428, -.60), ci=(.345, -.628), pit=(.284, -.275), waist=(.264, -.46), hem=(.283, -.725), hemF=hemF, rib=0, seed=44, depth=.06, stiff=.75, puff=1.3)
-    g.patch("front", [(-.014, -.35), (-.009, -.35), (-.006, -.655), (-.012, -.672)], .004, step=.02)
+    g.patch("front", [(-.014, -.35), (-.009, -.35), (-.006, -.655), (-.012, -.672)], .006, step=.02)
     lap = [(.001, -.352), (.044, -.185), (.070, -.070), (.150, -.115), (.146, -.150), (.105, -.260), (.030, -.372), (.004, -.385)]
     col = [(.052, .030), (.086, .027), (.116, -.018), (.124, -.076), (.070, -.070), (.080, -.030)]
     for s in (-1, 1):
-        g.patch("lapel", sided(s, lap), .007, lift=lambda q: .005)
-        g.patch("lapel", sided(s, col), .011, lift=lambda q: .005)
-        g.patch("flap", sided(s, [(.090, -.500), (.232, -.492), (.232, -.540), (.224, -.549), (.098, -.557), (.090, -.549)]), .007)
+        g.patch("lapel", sided(s, lap), .009, lift=lambda q: .006)
+        g.patch("lapel", sided(s, col), .015, lift=lambda q: .006)
+        g.patch("flap", sided(s, [(.090, -.500), (.232, -.492), (.232, -.540), (.224, -.549), (.098, -.557), (.090, -.549)]), .010)
         for y in (-.545, -.563, -.581):
             g.button((s * (.352 - (y + .545) * .1), y), .005, mat="button")
     bk = [(0, .032), (.065, .030), (.116, -.018), (.07, -.050), (0, -.058)]
     g.patch("lapel", bk + [(-x, y) for x, y in bk[::-1][1:-1]], .005, back=True, lift=lambda q: .008)
-    g.patch("welt", [(.128, -.268), (.212, -.258), (.212, -.280), (.128, -.290)], .006)
+    g.patch("welt", [(.128, -.266), (.212, -.256), (.212, -.282), (.128, -.292)], .009)
     for y in (-.405, -.505):
         g.button((.002, y), .0095, mat="button", off=.008)
     g.patch("front", [(-.003, -.50), (.003, -.50), (.003, -.722), (-.003, -.722)], .003, back=True, step=.02)
-    g.build(low_tris=800)
+    g.build(low_tris=1100)
 
 
 def fur(g, r=.021, seed=3):
@@ -210,7 +231,7 @@ def fur(g, r=.021, seed=3):
 
 
 def parka():
-    g = top("parka", sh=(.262, -.06), co=(.458, -.585), ci=(.352, -.622), pit=(.308, -.29), hem=(.318, -.90), hood=True, seed=45, depth=.075, stiff=.65, puff=2.2, step=.0195)
+    g = top("parka", sh=(.262, -.06), co=(.468, -.582), ci=(.348, -.626), pit=(.308, -.30), hem=(.318, -.90), hood=True, seed=45, depth=.075, stiff=.65, puff=2.2, step=.0195)
     fur(g)
     g.patch("placket", [(-.030, -.100), (.030, -.100), (.030, -.892), (-.030, -.892)], .007)
     for y in np.linspace(-.15, -.84, 7):
@@ -246,18 +267,18 @@ def cardigan():
     g = top("cardigan", nw=.086, nf=nf, sh=sh, co=(.445, -.575), ci=(.358, -.612), pit=(.295, -.285), hem=(.282, -.70), rib=0, seed=47, depth=.06, stiff=.35, puff=1.0)
     w = .019
     g.patch("placket", [(-w, -nf - .012), (w, -nf - .012), (w, -.697), (-w, -.697)], .004)
-    g.patch("neckrib", vband(g.info["neckF"], .024, sh), .006, step=.010)
+    g.patch("neckrib", vband(g.info["neckF"], .024, sh), .007, step=.010)
     g.patch("neckrib", band(g.info["neckB"], .024), .0045, back=True, step=.010)
     for y in np.linspace(-nf - .045, -.675, 6):
         g.button((0, y), .0080, mat="button", off=.0075)
     for s in (-1, 1):
         g.patch("pocket", rect(s * .150, -.545, .132, .135, .006), .006)
         g.patch("hemband", rect(s * .150, -.489, .138, .026), .010)
-    g.build(low_tris=750)
+    g.build(low_tris=950)
 
 
 def turtleneck():
-    g = top("turtleneck", nw=.080, nf=.040, sh=(.238, -.052), co=(.425, -.585), ci=(.345, -.612), pit=(.278, -.268), hem=(.268, -.69), rib=0, seed=48, depth=.055, stiff=.4, puff=1.0)
+    g = top("turtleneck", nw=.084, nf=.042, sh=(.238, -.052), co=(.425, -.585), ci=(.345, -.612), pit=(.278, -.268), hem=(.268, -.69), rib=0, seed=48, depth=.055, stiff=.4, puff=1.0)
     h = .088
     # the tube goes up and folds back down over itself
     g.stand(h, .0050, .02, prof=[(0, -.012), (.5, .0), (.8, .010), (2.2, .006), (3.0, .012), (3.1, h * .35), (2.8, h * .75), (2.1, h * .95), (.9, h), (-.3, h * .95), (-.9, h * .8), (-.9, h * .3), (-.6, -.01)])
@@ -277,10 +298,10 @@ def quarterzip():
 def sweatervest():
     nf, sh, ah, pit = .22, (.198, -.042), [(.186, -.13), (.200, -.215)], (.262, -.295)
     g = top("sweatervest", nw=.086, nf=nf, sh=sh, armhole=ah, pit=pit, hem=(.252, -.63), sleeves=False, rib=0, seed=50, depth=.055, stiff=.4, puff=1.0, hang=.18)
-    g.patch("neckrib", vband(g.info["neckF"], .022, sh), .005, step=.010)
+    g.patch("neckrib", vband(g.info["neckF"], .022, sh), .007, step=.010)
     g.patch("neckrib", band(g.info["neckB"], .022), .004, back=True, step=.010)
     arm(g, sh, ah, pit, .020, off=.005)
-    g.build(low_tris=650)
+    g.build(low_tris=850)
 
 
 # ---------- sport ----------
@@ -294,12 +315,12 @@ def jersey():
     ins = [tuple(q) for q in resample(v, .012)[:-1]]
     nk = [tuple(q) for q in resample(g.info["neckF"], .012)[:-1]]
     g.parts["insert"] = [[[round(float(x), 4), round(float(y), 4)] for x, y in ins + nk[::-1] + [(-x, y) for x, y in nk[1:]] + [(-x, y) for x, y in ins[::-1]]]]
-    g.build(low_tris=600)
+    g.build(low_tris=720)
 
 
 def hoops():
     sh, ah, pit = (.142, -.018), [(.150, -.11), (.176, -.225)], (.258, -.335)
-    g = top("hoops", nw=.086, nf=.155, nb=.045, sh=sh, armhole=ah, pit=pit, hem=(.268, -.77), sleeves=False, rib=.015, seed=52, hang=.14, depth=.045, stiff=.22)
+    g = top("hoops", nw=.086, nf=.155, nb=.045, sh=sh, armhole=ah, pit=pit, hem=(.268, -.77), sleeves=False, rib=.015, seed=52, hang=.14, depth=.045, stiff=.22, wave=.006)
     arm(g, sh, ah, pit, .015, off=.003)
     g.build(low_tris=560)
 
@@ -345,12 +366,13 @@ def maxiskirt():
     g = Garment("maxiskirt", half, half, seed=54, step=.019)
     pins = g.sel(lambda p, l, s: l == "waist" or (s == 0 and p[1] > -.001))
 
-    def folds(p):
-        k = np.clip(-(p[:, 2] + .06) / .75, 0, 1)
-        u = p[:, 0] / (.172 + .15 * k)  # folds fan out with the cloth
-        return .024 * k * np.cos(u * 11.5)
-
-    g.simulate(pins, [(g.flat[i][0] * .97, g.side[i] * .02, g.flat[i][1]) for i in pins], depth=.055, hold=.05, wave_fn=folds, stiff=.2)
+    g.simulate(pins, [(g.flat[i][0] * .97, g.side[i] * .02, g.flat[i][1]) for i in pins], depth=.055, hold=.05, wave=.004, stiff=.3)
+    # flutes that open out towards the hem; the back is half a fold out of step
+    k = np.clip(-(g.flat[:, 1] + .05) / .80, 0, 1) ** .8
+    u = g.flat[:, 0] / (.172 + .16 * k)
+    f = np.where(g.side < 0, np.cos(u * 21), np.cos(u * 21 + math.pi)) * np.where(g.side == 0, .15, 1)
+    g.x = g.x + g.n * (.019 * k * f)[:, None]
+    g.n = normals(g.x, g.F)
     g.info = dict(kind="skirt", w=[(w, 0)], hem=[(.318, -.95)])
     waistband(g, w, .036, loops=False, fly=False)
     g.build(low_tris=700)
@@ -387,7 +409,7 @@ def overalls():
     pins = g.sel(lambda p, l, s: l == "shoulder" or (s == 0 and p[1] > -.001))
     bib = g.sel(lambda p, l, s: l == "neck" and s == -1 and abs(p[1] - top_) < 1e-6)
     tg = [(g.flat[i][0] * .97, 0, g.flat[i][1]) for i in pins] + [(g.flat[i][0] * .97, -.034 - .006 * (1 - (g.flat[i][0] / .075) ** 2), g.flat[i][1]) for i in bib]
-    g.simulate(pins + bib, tg, depth=.055, stiff=.55)
+    g.simulate(pins + bib, tg, depth=.055, stiff=.6, wave=.004)
     g.info = dict(neckF=nF, neckB=nB, sh=[(b, 0)], co=[(b, 0)], ci=[pit], pit=[pit], hem=[(ho[0], ho[1])], kind="top", hood=False, sleeves=False, crotch=[cr], ho=[ho], hi=[hi], hip=[hip])
     g.patch("hemband", [(-.112, top_ - .002), (.112, top_ - .002), (.116, top_ - .030), (-.116, top_ - .030)], .003)
     g.patch("chest", rect(0, -.300, .150, .130, .012), .005)
@@ -398,8 +420,8 @@ def overalls():
         g.patch("belt", sided(s, [(a + .001, -.004), (b - .001, -.004), (.111, -.198), (.071, -.198)]), .006)
         g.patch("belt", sided(s, [(a + .001, -.004), (b - .001, -.004), (.108, -.10), (.100, -.165), (.040, -.165), (.058, -.07)]), .004, back=True)
         # buckle: a wire loop over a button
-        x, y = s * .091, -.200
-        g.cord([(x - .021, y + .014, .012), (x + .021, y + .014, .012), (x + .021, y - .004, .012), (x + .008, y - .024, .012), (x - .008, y - .024, .012), (x - .021, y - .004, .012), (x - .021, y + .016, .012)], .0024, mat="metal", sides=5)
+        x, y = s * .090, -.196
+        wire(g, (x, y), [(-.021, .016), (.021, .016), (.021, -.002), (.009, -.024), (-.009, -.024), (-.021, -.002)], .0024, .013)
         g.button((x, y - .012), .0085, off=.012)
         g.button((s * .222, -.452), .0070, off=.010)
         g.button((s * .236, -.500), .0070, off=.006)

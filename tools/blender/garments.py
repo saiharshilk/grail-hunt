@@ -397,7 +397,8 @@ class Garment:
             re_[keep] = np.arange(len(keep))
             self.extra.append((V[keep], re_[T], U[keep], back, "fabric"))
             ed = [self.flat[k] for k, bk in L if bk == back]
-            ed = sorted(ed, key=lambda q: q[0])
+            # each shoulder point was kept on one side only, but the painted area needs both
+            ed = sorted({(round(float(q[0]) * f, 5), round(float(q[1]), 5)) for q in ed for f in (1, -1)})
             pg = [(float(x), float(y) - .004) for x, y in ed] + [(float(x), float(y) + h + .006) for x, y in ed[::-1]]
             self.parts.setdefault(("b_" if back else "") + "collar", []).append([[round(a, 4) for a in q] for q in pg])
 
