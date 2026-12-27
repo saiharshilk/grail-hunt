@@ -391,7 +391,7 @@ junk(['whitestag', 'basiced', 'stjohns', 'athleticworks'], 'Lift Ticket Ski Park
 junk(['charlotte', 'nobo', 'candies'], 'Studded Pleather Moto Jacket', 'moto', 14, 'leather', 'Cherry #a31c2c #c3c7cd|Bubblegum #e08fb0 #e6eaf0|White #ebe8e1 #c3c7cd', (p, c) => {
   p.fill(c.a);
   const studs = () => { for (const s of [-1, 1]) for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) p.circle(s * (7 + i * 1.5), 4.4 + i * 0.72 + j * 1.7, 0.5, c.b, shade(c.b, -0.5), 0.12); };
-  p.both(studs).back(() => m.star(p, 0, 30, 10, undefined as unknown as string, c.b, 5, 0.45, 0.9));
+  p.both(studs).back(() => m.star(p, 0, 30, 10, 'rgba(0,0,0,0)', c.b, 5, 0.45, 0.9));
 }, { era: '2009', slots: () => ({ metal: '#c9ccd2', button: '#c9ccd2' }), note: 'Peels a little more each time somebody hugs it.' });
 junk(['worthington', 'jaclyn', 'whitestag'], 'Shoulder Pad Power Blazer', 'blazer', 13, 'wool', 'Fuchsia #b3246e #1b1b1d|Houndstooth #ece8de #1f2024|Teal #1f7478 #1b1b1d|Lipstick Red #b5202c #1b1b1d', (p, c) => {
   p.fill(c.a);
@@ -400,12 +400,12 @@ junk(['worthington', 'jaclyn', 'whitestag'], 'Shoulder Pad Power Blazer', 'blaze
 }, { era: '1988', slots: () => ({ button: '#d9b65a' }), weight: 1.2, note: 'The shoulders arrive about a minute before she does.' });
 junk(['unbranded', 'worthington'], 'Gold Realtor Blazer', 'blazer', 14, 'wool', 'Gold #d0982e #54341f|Burgundy #6b2430 #e0b36a|Kelly #1f6d45 #f0d48a', (p, c) => {
   p.fill(c.a);
-  p.front(() => { e.crest(p, 11, 21.4, 5.4, c.b, c.a, 'H H'); p.rect(-15.6, 20.4, 8.4, 2.9, '#f4f0e4').text(p.rng.pick(['Linda K.', 'Dennis', 'Barb', 'Skip']), -11.4, 21.4, { font: 'serif', size: 1.5, color: '#2a2320' }).text('Heartland Homes', -11.4, 22.7, { font: 'narrow', size: 0.85, color: '#2a2320' }); });
+  p.front(() => { e.crest(p, 11, 19, 5.4, c.b, c.a, 'H H'); p.rect(-15.6, 17.4, 8.4, 2.9, '#f4f0e4').text(p.rng.pick(['Linda K.', 'Dennis', 'Barb', 'Skip']), -11.4, 18.4, { font: 'serif', size: 1.5, color: '#2a2320' }).text('Heartland Homes', -11.4, 19.7, { font: 'narrow', size: 0.85, color: '#2a2320' }); });
 }, { era: '1983', slots: () => ({ button: '#e0c070' }), note: 'Million Dollar Club, back when that was several houses.' });
 junk(['canyon', 'route66', 'arizona', 'fadedglory'], 'Art Room Overalls', 'overalls', 15, 'denim', 'Light Wash #8fabc9 #d8463a|Mid Wash #5b7ba3 #e9b93a|White #e9e6dc #2b57a5', (p, c) => {
   p.fill(c.a); p.mottle(0.1);
   const paint = [c.b, '#e9b93a', '#3f8a5a', '#d8447c', '#3d6fb5', '#f4f1e8'];
-  p.both(() => { for (let i = 0; i < 90; i++) { const x = p.rng.range(-0.5, 0.5) * p.w, y = p.top + p.rng.next() * p.h, r = p.rng.range(0.25, 1.5), k = p.rng.pick(paint); p.circle(x, y, r, k); for (let j = 0; j < 3; j++) p.circle(x + p.rng.gauss() * r * 2, y + p.rng.gauss() * r * 2, r * 0.25, k); if (r > 1.2) p.rect(x - 0.18, y, 0.36, p.rng.range(2, 6), k); } })
+  p.both(() => { for (let i = 0; i < 150; i++) { const x = p.rng.range(-0.5, 0.5) * p.w, y = p.top + p.rng.next() * p.h, r = p.rng.range(0.25, 1.5), k = p.rng.pick(paint); p.circle(x, y, r, k); for (let j = 0; j < 3; j++) p.circle(x + p.rng.gauss() * r * 2, y + p.rng.gauss() * r * 2, r * 0.25, k); if (r > 1.2) p.rect(x - 0.18, y, 0.36, p.rng.range(2, 6), k); } })
     .front(() => e.daisy(p, 0, 23.5, 3.2));
 }, { era: '90s', stitch: '#d9a352', slots: () => ({ metal: '#c98e4b', button: '#c98e4b' }), note: 'Every stain is a unit on primary colors.' });
 junk(['nobo', 'arizona', 'mossimo', 'aeagle'], 'Embroidered Daisy Flares', 'flares', 12, 'denim', 'Mid Wash #5b7ba3 #b4cbe2|Dark Rinse #28395a #587aa3|Light Wash #9fb9d4 #eef3f7', (p, c) => {
@@ -417,7 +417,7 @@ junk(['nobo', 'arizona', 'mossimo', 'aeagle'], 'Embroidered Daisy Flares', 'flar
 }, { era: '1999', stitch: '#d9a352', slots: brass, weight: 1.1, note: 'The hems have seen every puddle of tenth grade.' });
 junk(['lee', 'canyon', 'route66', 'arizona'], 'Dad Jorts', 'jorts', 8, 'denim', 'Mid Wash #5b7ba3 #a9c1dc|Light Wash #9fb9d4 #eef3f7|Black #2a2b2f #55575c', (p, c) => {
   p.fill(c.a); p.fade(c.b, 0.6);
-  p.back(() => p.rect(8, 0.6, 8, 4.4, '#b5834a').text('RELAXED', 12, 2.2, { font: 'sansBold', size: 1.2, color: '#4a2c14' }).text('VERY', 12, 3.9, { font: 'sansBold', size: 1, color: '#4a2c14' }));
+  p.back(() => p.rect(8, 0.4, 8.4, 3.4, '#b5834a').text('VERY RELAXED', 12.2, 1.9, { font: 'sansBold', size: 1.2, color: '#4a2c14', max: 7.4 }));
 }, { stitch: '#d9a352', slots: brass, weight: 1.6, note: 'There is a phantom outline where the phone clip lived.' });
 junk(['lularoe'], 'Extremely Printed Maxi Skirt', 'maxiskirt', 8, 'jersey', 'Donuts #57b0b8 #e58fb0 #f2e6d0|Pineapples #e58fa0 #eab038 #3f8a4a|Zigzag #1f2338 #e0503f #f2b63c #3f9a80', (p, c) => {
   p.fill(c.a);
@@ -449,5 +449,104 @@ junk(['athleticworks', 'unbranded'], 'Fantasy League Last Place Jersey', 'jersey
   p.front(() => p.text('LAST PLACE', 0, 17, { font: 'college', size: 5, color: c.b, stroke: c.c, sw: 0.25 }).text('0', 0, 34, { font: 'college', size: 22, color: c.b, stroke: c.c, sw: 0.6 }))
     .back(() => p.text(name, 0, 14, { font: 'college', size: 5.6, color: c.b, max: 32 }).text('0', 0, 32, { font: 'college', size: 24, color: c.b, stroke: c.c, sw: 0.6 }).text('AUTODRAFTED', 0, 48, { font: 'sansBold', size: 3, color: c.b }));
 }, { era: '2014 season', note: 'He wore it to work for a month. A deal is a deal.' });
+
+// =====================================================================  FILLER: shoes
+junk(['payless', 'athleticworks', 'basiced', 'oldnavy'], 'Dorm Shower Slides', 'slide', 4, 'leather', 'Navy #22304f #f1ede2|Black #1c1c1f #c9ccd0|Royal #2b4c9b #f2d13b', (p, c) => {
+  p.fill(c.a);
+  p.front(() => { p.rect(46, 0, 34, 42, shade(c.a, 0.08)); for (let i = 0; i < 4; i++) p.rect(48 + i * 8.6, 0, 3.6, 42, shade(c.a, i % 2 ? 0.2 : 0.14)); p.rect(54, 14, 18, 12, c.b).text('SPORT', 63, 20.4, { font: 'futuraIt', size: 5.4, color: c.a }); });
+}, { slots: (c) => ({ sole: c.a, outsole: shade(c.a, -0.2), inner: shade(c.a, -0.15), trim: c.a }), weight: 1.5, note: 'Four years of communal tile, professionally ignored.' });
+junk(['unbranded', 'payless', 'basiced', 'fadedglory'], 'Foam Garden Clogs', 'clog', 5, 'leather', 'Lime #a3c83a|Orange #e8782a|Purple #6a4a9a|Navy #26324f', (p, c) => {
+  p.fill(c.a);
+  p.front(() => {
+    for (const [x, y] of [[74, 9], [82, 13], [66, 14], [75, 19], [90, 20], [84, 26]]) e.oval(p, x, y, 2, 1.6, shade(c.a, -0.55), 0, shade(c.a, -0.3), 0.4);
+    m.star(p, 74, 9, 3.4, '#f2d13b', '#8a6a16'); e.daisy(p, 66, 15, 3.6, '#ffffff', '#e8782a', 7); p.circle(82, 14, 2.9, '#f5cf3a', '#222', 0.4).circle(81, 13.4, 0.5, '#222').circle(83.2, 13.4, 0.5, '#222').path('M0 0Q25 24 50 0', 82, 15.2, 2.8, [50, 24], undefined, '#222', 8);
+  });
+}, { slots: (c) => ({ sole: c.a, outsole: shade(c.a, -0.25), inner: shade(c.a, -0.12), trim: c.a, metal: shade(c.a, -0.4) }), weight: 1.4, note: 'Three charms remaining. The missing one was the good one.' });
+junk(['candies'], 'Wooden Platform Mules', 'clog', 18, 'leather', 'Red #a8262f #d9b36a|White #ece9e1 #d9b36a|Black #1c1c1f #d9b36a', (p, c) => {
+  p.fill(c.a);
+  p.front(() => { for (let i = 0; i < 22; i++) p.circle(30 + i * 3.3, 38.6, 1.05, c.b, shade(c.b, -0.5), 0.3); p.path('M42 0C46 14 58 26 72 40', 50, 21, 100, [100, 42], undefined, shade(c.a, -0.4), 0.5); });
+}, { era: '1979', slots: (c) => ({ sole: '#c08a4a', outsole: '#8a5a2c', inner: '#c9a06a', metal: c.b, trim: '#a8743c' }), weight: 0.8, note: 'Audible on hardwood from two rooms away.' });
+junk(['payless'], 'Dyed-to-Match Bridesmaid Pumps', 'pump', 5, 'satin', 'Seafoam #8fcdb8|Periwinkle #8a94cc|Peach #efb08f|Teal #1f7f82', (p, c) => {
+  p.fill(c.a);
+  p.front(() => { for (const s of [-1, 1]) p.poly([[84, 6], [84 + s * 7, 1.5], [84 + s * 7, 10.5]], shade(c.a, -0.08), shade(c.a, -0.4), 0.35); e.gem(p, 84, 6, 1.5, '#e6eaf0'); });
+}, { era: '1997', slots: (c) => ({ sole: c.a, outsole: '#d9c9a8', inner: '#efe6d6', metal: '#d9dde2', trim: c.a }), weight: 1.3, note: 'Worn once, at Deborah’s. She said they could be worn again.' });
+junk(['ninewest', 'worthington', 'apt9'], 'Third Interview Pumps', 'pump', 13, 'leather', 'Black #1b1b1d|Nude #cda385|Cordovan #54201f|Leopard #c99a5b', (p, c) => { if (c.name === 'Leopard') { m.leopard(p); p.front(() => { for (let i = 0; i < 90; i++) { const x = p.rng.range(0, 100), y = p.rng.range(0, 42), r = p.rng.range(1.2, 2); e.oval(p, x, y, r * 1.3, r, '#241812', p.rng.next() * 3); e.oval(p, x, y, r * 0.7, r * 0.5, '#8f5a2c', 0.4); } }); } else p.fill(c.a); }, { slots: (c) => ({ sole: '#1b1b1d', outsole: '#8a6a4a', inner: '#d9c3a4', trim: c.name === 'Leopard' ? '#1b1b1d' : c.a, metal: '#c9a04a' }), weight: 1.3, note: 'She got the job. The shoes stayed in the drawer.' });
+junk(['payless', 'candies', 'charlotte'], 'Line Dancing Boots', 'cowboyboot', 15, 'leather', 'White/Pink #eeebe4 #e08fb0 #c9ccd2|Red/White #a8262f #f1efe9 #c9ccd2|Turquoise #3f9aa0 #f1ede2 #c9ccd2', (p, c) => {
+  p.fill(c.a);
+  p.front(() => {
+    e.wingtip(p, c.b, shade(c.b, -0.35));
+    m.star(p, 21, 11, 7.4, c.b, shade(c.b, -0.4), 5, 0.42, 0.4); for (const [x, y] of [[7, 5], [35, 5], [7, 18], [35, 18]]) m.star(p, x, y, 2.6, c.b);
+    p.rect(0, 0, 44, 1.6, c.b); for (let i = 0; i < 22; i++) p.rect(i * 2, 1.4, 0.7, 4.6 + (i % 2), c.b);
+  });
+}, { era: '1993', slots: (c) => ({ sole: '#7a5a3a', outsole: '#2a1a10', trim: c.b, metal: c.c }), note: 'Knows the first half of every dance.' });
+junk(['bass'], 'Weejuns Penny Loafers', 'loafer', 19, 'leather', 'Burgundy #561c1e|Black #1b1a1b|Tan #9a6232', (p, c) => {
+  p.fill(c.a);
+  p.front(() => {
+    p.path('M58 0C66 4 80 8 92 12C100 16 100 24 92 26C82 26 70 20 60 14', 50, 21, 100, [100, 42], shade(c.a, 0.05), shade(c.a, -0.55), 0.5);
+    p.poly([[44, 0], [60, 0], [64, 20], [60, 34], [52, 34], [46, 16]], shade(c.a, 0.1), shade(c.a, -0.55), 0.4).poly([[49, 9], [57, 8], [58, 13], [50, 14]], shade(c.a, -0.6)); p.circle(53.6, 11, 2.1, '#b06a3a', '#5a3013', 0.3);
+  });
+}, { era: '80s, made in Maine', slots: () => ({ sole: '#2a1a10', outsole: '#1c120c', inner: '#c9a06a' }), note: 'The penny is from 1986 and not included in the price.' });
+
+// =====================================================================  FILLER: bags
+junk(['unbranded'], 'Partner Summit Laptop Bag', 'messenger', 6, 'nylon', 'Black #1e1e21 #f1ede2 #e0702a|Navy #22304f #f1ede2 #7fb4cc', (p, c) => {
+  p.fill(c.a);
+  p.both(() => p.rect(-22, 2.4, 44, 0.5, shade(c.a, 0.25)).rect(-22, 18.4, 44, 0.9, c.c));
+  p.front(() => { p.circle(-8.6, 10.2, 1.7, undefined, c.b, 0.55); p.text('SynerTech', 1.6, 10.2, { font: 'sansBold', size: 2.7, color: c.b }).text('PARTNER SUMMIT ’08 · SCOTTSDALE', 0, 14, { font: 'narrow', size: 1.35, color: c.b, spacing: 0.04 }); });
+}, { era: '2008', slots: () => ({ trim: '#17171a', metal: '#6a6c72', inner: '#3a3b40' }), weight: 1.5, note: 'Contains one lanyard, one mint and a business card for Craig.' });
+junk(['unbranded', 'athleticworks'], 'Theme Park Fanny Pack', 'beltbag', 7, 'nylon', 'Neon Pink #f0508c #1fb0b0 #f2e34a|Purple #6a3fa0 #f2a02e #4ad0b8|Teal #1f9a9a #f0508c #f2e34a', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { p.poly([[-20, 9], [20, 5], [20, 16], [-20, 16]], c.b).poly([[-20, 8.2], [20, 4.2], [20, 5], [-20, 9]], '#1b1b1d'); for (let i = 0; i < 26; i++) { const x = p.rng.range(-15, 15), y = p.rng.range(0, 14), a = p.rng.next() * 6; i % 3 ? p.poly([[x, y], [x + Math.cos(a) * 1.6, y + Math.sin(a) * 1.6]], undefined, c.c, 0.35, false) : p.poly([[x, y], [x + 1.1, y + 0.3], [x + 0.4, y + 1.2]], '#1b1b1d'); } });
+  p.front(() => { p.rect(-7.4, 4.6, 14.8, 5.6, '#fbf8ee').text('WONDER GULCH', 0, 6.4, { font: 'western', size: 1.7, color: '#6a3fa0' }).text('I rode the Twister ’92', 0, 8.8, { font: 'script', size: 1.9, color: '#d8447c' }); });
+}, { era: '1992', slots: (c) => ({ trim: '#1b1b1d', metal: '#2a2a2e', cord: c.b }), weight: 1.2, note: 'Sunscreen in the front pocket, expired during a previous administration.' });
+junk(['jaclyn', 'worthington', 'unbranded'], 'Sunday Best Handbag', 'handbag', 8, 'leather', 'White #ece8de|Navy #22304f|Bone #d3c3a4|Burgundy #6b2430', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { p.path('M4 6C30 14 70 14 96 6', 0, 5.4, 31, [100, 20], undefined, shade(c.a, -0.35), 0.8); for (let i = -7; i < 8; i++) p.path('M0 0C6 20 6 60 0 100', i * 2, 15.4, 1.1, [12, 100], undefined, shade(c.a, -0.22), 3); });
+  p.front(() => p.circle(-0.9, 1.6, 0.85, '#d9b65a', '#8a6a2a', 0.15).circle(0.9, 1.6, 0.85, '#d9b65a', '#8a6a2a', 0.15));
+}, { era: '1984', slots: (c) => ({ trim: shade(c.a, -0.12), metal: '#d9b65a', inner: '#b9a48a' }), weight: 1.3, note: 'There is still a peppermint in it.' });
+junk(['cherokee', 'candies', 'unbranded'], 'Crochet Beach Bucket Bag', 'bucketbag', 7, 'knit', 'Natural/Coral #e6d9b8 #dd6f5c #2c7f82|Natural/Navy #e6d9b8 #26324f #c99634|Rainbow #e6d9b8 #6a4a9a #e9b93a', (p, c) => {
+  p.fill(c.a);
+  const row = (y: number, k: string) => { for (let x = -14; x < 14; x += 1.5) { p.circle(x + (Math.round(y) % 2) * 0.75, y, 0.72, k, shade(k, -0.35), 0.12); } };
+  p.both(() => { for (let j = 0; j < 19; j++) row(0.7 + j * 1.45, c.name === 'Rainbow' ? ['#e0503f', '#e8893a', '#e9b93a', '#5aa65a', '#3d8ac0', '#6a4a9a'][Math.floor(j / 1.6) % 6] : j % 6 === 2 || j % 6 === 3 ? c.b : j % 6 === 5 ? c.c : c.a); });
+}, { slots: (c) => ({ trim: '#b08850', cord: c.b, metal: '#b9a06a', inner: '#cdbd98' }), note: 'Holds a towel, a paperback and most of a beach.' });
+
+// =====================================================================  FILLER: hats and accessories
+junk(['unbranded'], 'French Club Beret', 'beret', 5, 'wool', 'Black #1b1b1d #f1ede2|Red #a31c26 #f1ede2|Navy #22304f #f1ede2', (p, c) => { p.fill(c.a); p.front(() => { e.eiffel(p, -5, 4.8, 5, c.b); p.text('Bonjour', 2.4, 4.6, { font: 'script', size: 3.4, color: c.b }).text('MR. PELLETIER’S 3RD PERIOD', 2.4, 7, { font: 'narrow', size: 0.9, color: c.b }); }); }, { era: '2004', slots: (c) => ({ trim: shade(c.a, -0.2) }), note: 'The trip to Montreal was cancelled. The hats were not.' });
+junk(['unbranded'], 'Nana’s Crocheted Beret', 'beret', 6, 'knit', 'Harvest #8a5a34 #e08a2e #e9c65a #5a7a4a|Berry #6b2f5a #d98aa2 #f0e0c8 #4a6a9a', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { [c.b, c.c, c.d, c.a, c.b, c.c, c.d].forEach((k, j) => { for (let x = -14; x < 14; x += 1.3) p.circle(x + (j % 2) * 0.65, 0.6 + j * 1.3, 0.72, k, shade(k, -0.35), 0.12); }); }).front(() => { for (const x of [-8, 0, 8]) e.granny(p, x, 4.6, 2.5, [c.a, c.c, c.b, c.d]); });
+}, { era: '1977', slots: (c) => ({ trim: c.a }), note: 'Tag reads: Made especially for you by Nana. It was not made for you.' });
+junk(['unbranded', 'charlotte'], 'Bride Squad Cowboy Hat', 'cowboyhat', 6, 'suede', 'Hot Pink #e2468f #ffffff|White #f0ede6 #e2468f|Holographic Lilac #b9a0dc #ffffff', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { for (let i = 0; i < 90; i++) e.gem(p, p.rng.range(-19, 19), p.rng.range(0, 17), 0.17, c.b); });
+  p.front(() => { e.crown(p, 0, 3.6, 5.4, '#e6eaf0'); p.text('Bride Squad', 0, 7.6, { font: 'bubbly', size: 2.6, color: c.b, max: 13 }); });
+}, { era: 'Nashville', slots: (c) => ({ trim: c.b, metal: '#e6eaf0', cord: c.b, inner: c.a }), weight: 1.2, note: 'One of eleven. The other ten are in this same store.' });
+junk(['unbranded', 'route66'], 'County Fair Straw Hat', 'cowboyhat', 8, 'canvas', 'Natural Straw #d9bd84 #a8262f|Bleached Straw #ebdfc0 #22304f', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { for (let x = -20; x < 20; x += 0.9) for (let y = 0; y < 18; y += 0.9) if ((Math.round(x / 0.9) + Math.round(y / 0.9)) % 2) p.rect(x, y, 0.88, 0.4, shade(c.a, -0.18)); else p.rect(x, y, 0.4, 0.88, shade(c.a, 0.22)); });
+}, { era: '2002', slots: (c) => ({ trim: c.b, cord: '#5b3823', metal: '#c9ccd2', inner: c.a }), note: 'Won at a ring toss for roughly forty dollars.' });
+junk(['unbranded', 'basiced', 'george'], 'Ice Fishing Derby Trapper Hat', 'trapper', 9, 'canvas', 'Blaze Orange #e8681e #1b1b1d #8a5a34|Loden #4a5238 #f1ede2 #6b4a30', (p, c) => {
+  p.fill(c.a);
+  p.front(() => { p.rect(-4.6, 4, 9.2, 5.8, '#f4f0e4').poly([[-4.6, 4], [4.6, 4], [4.6, 9.8], [-4.6, 9.8]], undefined, '#26406f', 0.35); m.fish(p, 0, 6.2, 5, '#4a7a94'); p.text('LAKE MINNOW DERBY', 0, 8.9, { font: 'cond', size: 1.05, color: '#26406f', max: 8.2 }); });
+}, { era: '1988', slots: (c) => ({ trim: c.c, inner: c.c, metal: '#c9ccd2', cord: '#1b1b1d' }), note: 'Second place, perch division.' });
+junk(['route66', 'lee', 'canyon'], 'Tooled Rodeo Buckle Belt', 'belt', 13, 'leather', 'Saddle #9a5f32 #5b3218|Black #1f1e20 #55555c', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { p.rect(-20, 0.3, 40, 0.18, c.b).rect(-20, 3.5, 40, 0.18, c.b); for (let x = -15; x < 15; x += 2.6) { for (let k = 0; k < 5; k++) p.circle(x + Math.cos(k * 1.257) * 0.62, 2 + Math.sin(k * 1.257) * 0.62, 0.46, shade(c.a, 0.12), c.b, 0.12); p.circle(x, 2, 0.32, c.b); e.oval(p, x + 1.3, 1.3, 0.62, 0.24, shade(c.a, 0.06), 0.6, c.b, 0.1); e.oval(p, x + 1.3, 2.7, 0.62, 0.24, shade(c.a, 0.06), -0.6, c.b, 0.1); } });
+  p.back(() => p.rect(-5, 0.6, 10, 2.8, c.a).text(p.rng.pick(['DARRELL', 'WADE', 'BIG JIM', 'PATSY']), 0, 2.1, { font: 'western', size: 2.3, color: c.b, max: 9 }));
+}, { era: '1980s', slots: () => ({ metal: '#d9b65a' }), note: 'His name is on the back, so nobody could borrow it.' });
+junk(['izod', 'dockers', 'chaps', 'gap'], 'Striped Web Belt', 'belt', 4, 'canvas', 'Navy/Green #22304f #3f8a5a #f1ede2|Khaki/Red #bfa77d #a8262f #22304f|Pink/Green #e3a9b8 #4a9a5a #f1ede2', (p, c) => { p.fill(c.a); p.both(() => p.rect(-20, 1.05, 40, 1.9, c.b).rect(-20, 1.65, 40, 0.7, c.c)); }, { slots: () => ({ metal: '#c9a04a', trim: '#8a5a34' }), weight: 1.3, note: 'Holds up shorts. Implies a boat.' });
+junk(['unbranded'], 'Piano Key Scarf', 'scarf', 6, 'knit', 'Ivory/Ebony #f0ebdd #17171a|Ebony/Red #f0ebdd #8f1d24', (p, c) => {
+  p.fill(c.a);
+  p.both(() => { for (let i = 0; i < 16; i++) { const y = i * 2.1; p.rect(-12, y, 24, 0.16, '#6a655a'); if (![2, 6].includes(i % 7)) p.rect(-12, y + 1.45, 14.5, 1.3, c.b); } });
+}, { era: '1986', slots: (c) => ({ trim: c.b, cord: c.b }), note: 'Owned by a middle school band director, and you can tell.' });
+junk(['unbranded'], 'Every Leftover Yarn Scarf', 'scarf', 5, 'knit', 'All of Them #8a5a34|Mostly Browns #6b4a30', (p, c) => {
+  p.fill(c.a);
+  const yarn = c.name.startsWith('All') ? ['#c2452f', '#e0a33a', '#2c6f73', '#6a4a9a', '#7a9a4a', '#e8dcc0', '#d98aa2', '#26324f', '#e2682a'] : ['#6b4a30', '#a8764a', '#d9c39a', '#8a5a34', '#3a2a1c', '#b5461f', '#7a7a4a'];
+  const rows: [number, string][] = [];
+  for (let y = -1; y < 32;) { const h = p.rng.range(0.6, 3.4); rows.push([y, p.rng.pick(yarn)]); y += h; }
+  p.both(() => { rows.forEach(([y, k]) => p.rect(-12, y, 24, 5, k)); for (let y = 0; y < 31; y += 0.7) p.rect(-12, y, 24, 0.14, 'rgba(0,0,0,.16)'); });
+}, { slots: () => ({ trim: '#c2452f', cord: '#e0a33a' }), note: 'Starts at a normal width. Does not end at one.' });
+junk(['unbranded'], 'Credit Union Giveaway Shades', 'shades', 3, 'leather', 'Neon Green #8fdc3a #14264a|Neon Orange #f2782a #ffffff|Hot Pink #f0508c #ffffff|Sky #4ab0e0 #ffffff', (p, c) => { p.fill(c.a); p.both(() => p.text('TRI-COUNTY CREDIT UNION', 0, 1.6, { font: 'sansBold', size: 0.75, color: c.b, max: 12 })); }, { slots: (c) => ({ inner: '#2a2a30', metal: c.a }), weight: 1.4, note: 'Free with any new checking account. Three dollars here.' });
+junk(['unbranded'], 'Mardi Gras Bead Strands', 'chain', 3, 'leather', 'Purple #6a2f9a #d9a83a|Green #1f8a4a #d9a83a|Gold #d9a83a #6a2f9a', (p, c) => { p.fill(c.a); p.both(() => { for (let y = 0; y < 23; y += 1.1) for (let x = -10; x < 11; x += 1.1) p.circle(x, y, 0.5, [c.a, c.b, '#1f8a4a'][Math.abs(Math.round(x / 1.1) + Math.round(y / 1.1)) % 3], undefined); }); }, { slots: (c) => ({ trim: c.a, metal: c.b }), note: 'There are always more of these. Nobody knows how.' });
+junk(['unbranded', 'forever21', 'nobo'], 'Best Friends Half-Heart Necklace', 'chain', 4, 'leather', 'Silver Tone #c3c7cd #d8447c|Gold Tone #d9b65a #6a4a9a', (p, c) => { p.fill(c.a); p.front(() => { e.heart(p, 0, 17, 5, c.a, shade(c.a, -0.5)); p.poly([[0, 14.4], [0.8, 15.8], [-0.7, 17], [0.7, 18.2], [0, 19.6]], undefined, shade(c.a, -0.6), 0.25, false).text('BE FRI', 0, 16.6, { font: 'sansBold', size: 1.1, color: c.b }); }); }, { era: '1998', slots: (c) => ({ trim: c.a, metal: c.a }), note: 'If found, please return to the other half.' });
 
 export const EVERYDAY: Design[] = OUT;
