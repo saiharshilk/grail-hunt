@@ -325,10 +325,10 @@ def normals(x, F):
 class Garment:
     """Collects the draped shell plus the pieces stuck on top of it."""
 
-    def __init__(self, name, front_half, back_half, front_hole=None, seed=1):
+    def __init__(self, name, front_half, back_half, front_hole=None, seed=1, step=STEP):
         self.name = name
-        self.front = panel(front_half, front_hole)
-        self.back = panel(back_half)
+        self.front = panel(front_half, front_hole, step)
+        self.back = panel(back_half, step=step)
         self.flat, self.side, self.F, self.lab, self.nf = sew(self.front, self.back)
         self.extra = []  # verts, faces, uvflat, isback, material
         self.parts = {}
@@ -354,8 +354,9 @@ class Garment:
             setattr(self, key, u[c == 1])
         return getattr(self, key)
 
-    def stand(self, h, thick=.007, flare=.10, puff=0.0):
-        """A collar that stands up all the way round the neck: one closed, padded band."""
+    def stand(self, h, thick=.007, flare=.10, puff=0.0, prof=None):
+        """A collar that stands up all the way round the neck: one closed, padded band.
+        prof: (thicknesses outwards, height) from the inside base over the outside and back in."""
         sides = []
         for sd in (-1, 1):
             i = [k for k, (l, s_) in enumerate(zip(self.lab, self.side)) if l == "neck" and (s_ == sd or s_ == 0)]
@@ -370,7 +371,7 @@ class Garment:
         out = X - c
         out[:, 2] = 0
         out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-9
-        prof = [(0, -.012), (1, .0), (1.25 + puff, h * .30), (1.25 + puff, h * .70), (1, h * .95), (.4, h), (-.4, h), (-1, h * .92), (-1, h * .4), (-.6, -.01)]
+        prof = prof or [(0, -.012), (1, .0), (1.25 + puff, h * .30), (1.25 + puff, h * .70), (1, h * .95), (.4, h), (-.4, h), (-1, h * .92), (-1, h * .4), (-.6, -.01)]
         n, V, U, B_ = len(L), [], [], []
         for o, z in prof:
             for j, (k, bk) in enumerate(L):
@@ -547,7 +548,8 @@ def band(cv, w, inner_sign=1):
 
 
 def top(name, nw=.088, nf=.092, nb=.022, sh=(.235, -.05), co=(.42, -.205), ci=(.315, -.325), pit=(.272, -.25), hem=(.268, -.72),
-        hood=False, rib=.017, seed=1, sleeves=True, depth=.05, waist=None, hemcurve=0.0, hang=.205, **sim):
+        hood=False, rib=.017, seed=1, sleeves=True, depth=.05, waist=None, hemcurve=0.0, hang=.205, hemF=None, armhole=None, step=STEP, **sim):
+    """hemF: another hemline for the front (side to centre). armhole: points between sh and pit when there are no sleeves."""
     neckF = curve((0, -nf), (nw * .62, -nf * .74), (nw * .97, -nf * .2), (nw, 0)) if nf < .2 else [(0, -nf), (nw * .55, -nf * .5), (nw, 0)]
     neckB = curve((0, -nb), (nw * .6, -nb * .8), (nw, 0))
     side = [pit] + ([waist] if waist else []) + [hem]
@@ -557,15 +559,15 @@ def top(name, nw=.088, nf=.092, nb=.022, sh=(.235, -.05), co=(.42, -.205), ci=(.
         arm = [("shoulder", curve((nw, 0), ((nw + sh[0]) / 2, sh[1] * .42), sh)), ("seam", curve(sh, ((sh[0] * .45 + co[0] * .55), (sh[1] * .55 + co[1] * .45)), co)),
                ("cuff", [co, ci]), ("seam", [ci, pit]), ("seam", side)]
     else:
-        arm = [("shoulder", [(nw, 0), sh]), ("cuff", curve(sh, (sh[0] - .012, (sh[1] + pit[1]) / 2), pit)), ("seam", side)]
+        arm = [("shoulder", [(nw, 0), sh]), ("cuff", curve(sh, *(armhole or [(sh[0] - .012, (sh[1] + pit[1]) / 2)]), pit)), ("seam", side)]
     if hood:
         dome = [("dome", curve((0, .285), (.075, .272), (.128, .205), (.138, .10), (.112, .02), (.118, -.012)))]
         opening = curve((0, .235), (.05, .222), (.083, .16), (.085, .07), (.06, -.02), (0, -.095))
         arm[0] = ("shoulder", curve((.118, -.012), ((.118 + sh[0]) / 2, sh[1] * .55), sh))
-        g = Garment(name, dome + arm + [("hem", hemline)], dome + arm + [("hem", hemline)], front_hole=opening, seed=seed)
+        g = Garment(name, dome + arm + [("hem", hemF or hemline)], dome + arm + [("hem", hemline)], front_hole=opening, seed=seed, step=step)
         neckF = opening
     else:
-        g = Garment(name, [("neck", neckF)] + arm + [("hem", hemline)], [("neck", neckB)] + arm + [("hem", hemline)], seed=seed)
+        g = Garment(name, [("neck", neckF)] + arm + [("hem", hemF or hemline)], [("neck", neckB)] + arm + [("hem", hemline)], seed=seed, step=step)
     pins = g.sel(lambda p, l, s: l in ("shoulder", "neck", "dome") and abs(p[0]) <= hang and (s == 0 or l == "neck"))
     if hood:
         pins = g.sel(lambda p, l, s: (l == "shoulder" and abs(p[0]) <= hang) or (l == "dome" and p[1] > .16))
@@ -760,9 +762,10 @@ def dress():
 
 
 # ---------- bottoms ----------
-def pants(name, w=.205, hip=(.265, -.21), ho=(.255, -1.02), hi=(.05, -1.03), knee=None, crotch=-.32, seed=21, depth=.05, **sim):
+def pants(name, w=.205, hip=(.265, -.21), ho=(.255, -1.02), hi=(.05, -1.03), knee=None, crotch=-.32, seed=21, depth=.05, iknee=None, **sim):
+    """knee and iknee: extra points on the outer and inner leg seam."""
     outer = curve((w, 0), ((w + hip[0]) / 2 + .008, hip[1] * .5), hip, *([knee] if knee else []), ho)
-    half = [("waist", [(0, 0), (w, 0)]), ("seam", outer), ("cuff", [ho, hi]), ("seam", curve(hi, (hi[0] * .45, (hi[1] + crotch) / 2), (0, crotch)))]
+    half = [("waist", [(0, 0), (w, 0)]), ("seam", outer), ("cuff", [ho, hi]), ("seam", curve(hi, iknee or (hi[0] * .45, (hi[1] + crotch) / 2), (0, crotch)))]
     g = Garment(name, half, half, seed=seed)
     pins = g.sel(lambda p, l, s: l == "waist" or (s == 0 and p[1] > -.001))
     tg = [(g.flat[i][0] * .97, g.side[i] * (.004 + .022 * max(0, 1 - abs(abs(g.flat[i][0]) - .14) / .10)), g.flat[i][1] - .006 * math.cos(g.flat[i][0] * 22)) for i in pins]
