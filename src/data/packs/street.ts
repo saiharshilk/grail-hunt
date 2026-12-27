@@ -46,7 +46,7 @@ add('stussy', 'Tribe Varsity Jacket', 'bomber', 190, 'wool', cw('Black/Cream #1c
     p.text('INTERNATIONAL', 0, 27.6, { font: 'college', size: 1.9, color: c.b, arc: 9.6 });
     p.text('SS', 0, 34.3, { font: 'college', size: 9, color: c.b });
     p.text('STUSSY TRIBE', 0, 51, { font: 'college', size: 4, color: c.b });
-  }).onSleeves((k, L) => { if (k > 0) p.text('IST', -2, L * 0.4, { font: 'college', size: 4.2, color: c.b === '#1c1c1f' ? c.c : c.a }); });
+  });
 }, { ribs: (c) => [c.a, [c.b, c.c]], slots: () => ({ button: '#e9e0c9' }), era: 'early 90s', content: 'Wool body, leather sleeves', weight: 0.8, note: 'The first ones were handed out to friends, not sold.' });
 add('stussy', '8 Ball Sherpa Jacket', 'trackjacket', 260, 'wool', cw('Black #252528 #efe9da|Natural #e4d8bd #1b1b1d|Brown #6b4a33 #efe9da'), (p, c) => {
   p.fill(c.a);
@@ -55,7 +55,7 @@ add('stussy', '8 Ball Sherpa Jacket', 'trackjacket', 260, 'wool', cw('Black #252
     s.eightBall(p, 0, 28, 14);
     m.stussy(p, 0, 50, 10, c.b);
   });
-}, { ribs: false, slots: (c) => ({ metal: '#c3c6ca', cord: c.a }), era: 'FW20', content: '100% polyester sherpa', weight: 0.7 });
+}, { ribs: false, slots: (c) => ({ metal: '#c3c6ca', cord: c.a }), content: '100% polyester sherpa', weight: 0.7 });
 
 // =====================================================================  Supreme
 add('supreme', 'NBA Teams Jersey', 'hoops', 220, 'mesh', cw('White #f1efe9 #1b1b1d|Black #1b1b1d #f1efe9|Denim #3f618f #f1efe9'), (p, c) => {
@@ -232,7 +232,7 @@ add('kapital', 'Smilie Elbow Crewneck', 'crewneck', 210, 'fleece', cw('Heather #
   p.fill(c.a);
   p.front(() => { p.poly([[-3, 3.5], [3, 3.5], [0, 9]], shade(c.a, -0.1), shade(c.a, -0.4), 0.2); p.text('KAPITAL', 0, 22, { font: 'marker', size: 6.4, color: c.name === 'Navy' ? '#f1ead8' : '#22304f' }).text('KOUNTRY', 0, 28, { font: 'college', size: 3.2, color: c.name === 'Navy' ? '#f1ead8' : '#22304f' }); });
   p.back(() => { m.clipSquare(p, -9, 14, 18, 14, () => m.paisleyTile(p, '#22395f', '#f1ead8', 5)); p.poly([[-9, 14], [9, 14], [9, 28], [-9, 28]], undefined, '#f1ead8', 0.25); });
-  p.onSleeves((_, L) => s.smiley(p, 0, L * 0.56, 8.4, c.b));
+  p.onSleeves((k, L) => s.smiley(p, -k * 1.1, L * 0.56, 8.4, c.b));
 }, { weight: 0.8, note: 'The elbows are happier than you are.' });
 add('kapital', 'Village Gabbeh Scarf', 'scarf', 220, 'wool', cw('Red #7a1f24 #d8622e #2c6f73 #efe3c4|Turquoise #1f5f6b #d8622e #e0ab35 #efe3c4|Black #1f1f22 #b5302c #2c6f73 #efe3c4'), (p, c) => s.gabbeh(p, c.a, c.b, c.c, c.d), { content: '100% fulled wool, made in Japan', weight: 0.8 });
 add('cdg', 'Red Heart Cardigan', 'cardigan', 165, 'knit', cw('Navy #22304f|Grey #8f9194|Black #1f2023'), (p, c) => { p.fill(c.a); p.front(() => m.heartEyes(p, 11.5, 21, 7)); }, { slots: () => ({ button: '#1b1b1d' }), content: '100% lambswool' });
@@ -388,7 +388,7 @@ add('yeezy', '700 Wave Runner', 'runner', 230, 'suede', cw('Solid Grey #8aa0a6 #
     p.rect(3, 13, 3, 9, '#dfe6e8');
   });
 }, { slots: (c) => ({ sole: c.name === 'Salt' ? '#d3d2ca' : '#dcdad2', outsole: '#2b2b2d', lace: c.name === 'Solid Grey' ? '#c9e04a' : c.b }), weight: 0.9, note: 'Everyone laughed in 2017. Everyone bought them in 2018.' });
-add('yeezy', 'Slide', 'slide', 75, 'leather', cw('Bone #dcd3c0|Onyx #26272a|Pure #cdb79a|Glow Green #b9e08a'), (p, c) => {
+add('yeezy', 'Slide', 'slide', 75, 'satin', cw('Bone #dcd3c0|Onyx #26272a|Pure #cdb79a|Glow Green #b9e08a'), (p, c) => {
   p.fill(c.a);
   p.front(() => { for (let i = 0; i < 5; i++) p.rect(0, 34 + i * 1.7, 100, 0.5, shade(c.a, -0.16)); });
 }, { slots: (c) => ({ sole: c.a, outsole: shade(c.a, -0.08), trim: c.a, inner: shade(c.a, -0.06) }), content: 'Injected EVA foam', weight: 1.7, note: 'Order one size up. Nobody ever does.' });
@@ -432,7 +432,7 @@ add('birkenstock', 'Boston Clog', 'clog', 95, 'suede', cw('Taupe #a08d74|Black #
   p.fill(c.a);
   p.front(() => s.stitches(p, 'M34 2C36 16 44 28 58 40M100 30C86 34 70 38 56 41', shade(c.a, -0.4)));
 }, { slots: (c) => ({ sole: '#c39d6b', outsole: '#4a3626', metal: '#b7ab8c', trim: c.a, inner: '#cdb594', lace: c.a }), content: 'Suede, cork footbed', weight: 1.7, note: 'The cork already knows somebody else’s feet.' });
-add('crocs', 'Lightning McQueen Clog', 'clog', 65, 'leather', cw('Rust-eze Red #c8161e'), (p, c) => {
+add('crocs', 'Lightning McQueen Clog', 'clog', 65, 'satin', cw('Rust-eze Red #c8161e'), (p, c) => {
   p.fill(c.a);
   p.front(() => {
     p.path('M0 30L34 8L30 20L62 4L100 0L66 16L70 6L38 22L42 12Z', 32, 27, 58, [100, 30], '#f7c81e', '#e8702a', 2);
@@ -444,7 +444,7 @@ add('crocs', 'Lightning McQueen Clog', 'clog', 65, 'leather', cw('Rust-eze Red #
     p.text('Rust-eze', 58, 20, { font: 'script', size: 5, color: '#fff' });
     for (const [x, y] of [[70, 20], [76, 22], [82, 20]]) p.circle(x, y, 1.1, '#5e080c');
   });
-}, { slots: () => ({ sole: '#c8161e', outsole: '#8f0f14', trim: '#1b1b1d', metal: '#f7c81e', inner: '#8f0f14' }), content: 'Croslite foam', era: '2019', weight: 1.3, note: 'The soles light up. Strap back is sport mode, everyone knows that.' });
+}, { slots: () => ({ sole: '#c8161e', outsole: '#8f0f14', trim: '#1b1b1d', metal: '#f7c81e', inner: '#8f0f14' }), content: 'Croslite foam', era: '2021', weight: 1.3, note: 'Strap back is sport mode. Everyone knows that.' });
 add('ugg', 'Tazz Slipper', 'clog', 75, 'suede', cw('Chestnut #a8692f #f1e2c4 #3f6fa0|Black #232325 #6d6f74 #b9babd|Sand #cdb38c #f4ead4 #8a6a48'), (p, c) => {
   p.fill(c.a);
   p.front(() => {
@@ -467,7 +467,7 @@ add('supreme', 'Vanson Bones Leather Jacket', 'moto', 1900, 'leather', cw('Black
   p.fill(c.a);
   p.front(() => {
     s.ribcage(p, 0, 26, 38, c.b, 1.1, 2.4);
-    s.patchLabel(p, 14, 54, 8, 2.6, SUP, '#fff', ['Supreme'], 'futuraIt');
+    s.patchLabel(p, 14, 54, 8, 2.6, c.name === 'Red' ? '#fff' : SUP, c.name === 'Red' ? SUP : '#fff', ['Supreme'], 'futuraIt');
   }).back(() => {
     s.ribcage(p, 0, 27, 38, c.b, 1.2);
     s.pelvis(p, 0, 52, 24, c.b);
@@ -524,7 +524,7 @@ add('humanmade', 'Heart Varsity Jacket', 'bomber', 480, 'wool', cw('Navy/Cream #
     p.circle(0, 32, 12.6, c.b, c.c, 0.8);
     s.mallard(p, 0, 32, 19);
     p.text('THE FUTURE IS IN THE PAST', 0, 49.6, { font: 'heavy', size: 2.6, color: c.b });
-  }).onSleeves((k, L) => { if (k > 0) s.heart(p, 0, L * 0.3, 6, c.c); else p.text('83', 0, L * 0.3, { font: 'college', size: 7, color: c.c }); });
+  }).onSleeves((k, L) => { if (k > 0) s.heart(p, -1.4, L * 0.34, 6, c.c); else p.text('83', 1.4, L * 0.34, { font: 'college', size: 7, color: c.c }); });
 }, { ribs: (c) => [c.a, [c.b, c.c]], slots: () => ({ button: '#ece3cc' }), content: 'Wool body, cowhide sleeves', weight: 0.8, note: 'Made by Nigo, who has forgotten more jackets than you will own.' });
 add('kapital', 'Bone Denim', 'baggy', 450, 'denim', cw('Indigo #2f456f #f1ead8|Ecru #e4dcc6 #22304f|Black #26272b #e8e2d2'), (p, c) => {
   p.fill(c.a);

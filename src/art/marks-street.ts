@@ -224,7 +224,7 @@ export const koi = (p: P, x: number, y: number, h: number, a = '#e8702a', flip =
   for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) g(`M${36 + i * 8 + (j % 2) * 4 - j * 0.7} ${34 + j * 8}q4 6 8 0`, undefined, '#1a141288', 1.2);
   g('M40 14C34 14 30 10 27 5M64 12C70 12 74 8 76 3', undefined, K, 1.8);
   const s = flip ? -1 : 1;
-  for (const e of [-0.09, 0.09]) p.circle(x + s * (0.03 * w + e * w * 1.2), y - h * 0.385, w * 0.026, '#fff', K, w * 0.014);
+  for (const e of [-0.09, 0.09]) p.circle(x + s * (0.03 * w + e * w * 1.2), y - h * 0.385, w * 0.022, K).circle(x + s * (0.03 * w + e * w * 1.2) - w * 0.006, y - h * 0.389, w * 0.008, '#fff');
 };
 /** Rolling surf along the hem. */
 export const waves = (p: P, y: number, h: number, cols: string[], ink = '#eef4f8', s = 9) =>
