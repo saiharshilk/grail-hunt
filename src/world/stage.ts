@@ -47,6 +47,9 @@ export class Stage {
     this.scene.add(this.bg);
   }
 
+  /** Another store, another light. */
+  relight(env: THREE.Texture) { this.scene.environment = env; }
+
   open(it: Item, price: { now: number; was: number } | undefined, renderer: THREE.WebGLRenderer, world: THREE.Scene, cam: THREE.PerspectiveCamera, from?: From) {
     renderer.setRenderTarget(this.rt);
     renderer.render(world, cam);

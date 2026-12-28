@@ -1,0 +1,351 @@
+{
+ "room": {
+  "w": 15,
+  "d": 12,
+  "h": 3.7
+ },
+ "railY": 1.62,
+ "racks": [
+  {
+   "id": "encore-rack0",
+   "x": -3.8,
+   "z": -2.4,
+   "len": 2.5,
+   "slots": 9,
+   "section": "jackets",
+   "sections": [
+    "jackets"
+   ],
+   "sign": "COATS & JACKETS"
+  },
+  {
+   "id": "encore-rack1",
+   "x": 0.2,
+   "z": -2.4,
+   "len": 2.5,
+   "slots": 9,
+   "section": "womens",
+   "sections": [
+    "womens",
+    "sweats"
+   ],
+   "sign": "DRESSES & KNITS"
+  },
+  {
+   "id": "encore-rack2",
+   "x": -3.8,
+   "z": 0.5,
+   "len": 2.5,
+   "slots": 9,
+   "section": "tees",
+   "sections": [
+    "tees",
+    "hoodies",
+    "shirts"
+   ],
+   "sign": "SHIRTS & TOPS"
+  },
+  {
+   "id": "encore-rack3",
+   "x": 0.2,
+   "z": 0.5,
+   "len": 2.5,
+   "slots": 9,
+   "section": "denim",
+   "sections": [
+    "denim",
+    "pants",
+    "shorts"
+   ],
+   "sign": "TROUSERS & SKIRTS"
+  }
+ ],
+ "bins": [],
+ "shelves": [
+  {
+   "id": "encore-bags0",
+   "kind": "bags",
+   "x": -4.6,
+   "z": -5.7,
+   "rot": 0,
+   "w": 3.0,
+   "d": 0.46,
+   "levels": [
+    0.2,
+    0.81,
+    1.42
+   ],
+   "per": 4,
+   "sign": "HANDBAGS",
+   "top": 2.04
+  },
+  {
+   "id": "encore-bags1",
+   "kind": "bags",
+   "x": -1.2,
+   "z": -5.7,
+   "rot": 0,
+   "w": 3.0,
+   "d": 0.46,
+   "levels": [
+    0.2,
+    0.81,
+    1.42
+   ],
+   "per": 4,
+   "sign": "SHOULDER BAGS",
+   "top": 2.04
+  },
+  {
+   "id": "encore-shoes0",
+   "kind": "shoes",
+   "x": 2.2,
+   "z": -5.7,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.35,
+    0.9,
+    1.45
+   ],
+   "per": 5,
+   "sign": "SHOES",
+   "top": 1.95
+  },
+  {
+   "id": "encore-acc0",
+   "kind": "accessories",
+   "x": 7.2,
+   "z": -2.8,
+   "rot": -90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.5,
+    0.95,
+    1.4
+   ],
+   "per": 5,
+   "sign": "SILK & JEWELRY",
+   "top": 1.95
+  }
+ ],
+ "case": {
+  "id": "encore-case0",
+  "x": 6.85,
+  "z": 0.7,
+  "rot": -90,
+  "w": 2.6,
+  "d": 0.6,
+  "slots": 5,
+  "sign": "THE VAULT"
+ },
+ "counter": {
+  "x": -4.9,
+  "z": 3.6,
+  "w": 3.0,
+  "d": 0.8
+ },
+ "door": {
+  "x": 4.4,
+  "w": 2.0
+ },
+ "spawn": {
+  "x": 4.2,
+  "z": 4.7,
+  "yaw": 0.5
+ },
+ "windows": [
+  [
+   -6.8,
+   -3.6
+  ],
+  [
+   -2.4,
+   1.6
+  ]
+ ],
+ "aisles": [
+  -3.9,
+  -0.95,
+  2.0
+ ],
+ "links": [
+  2.4,
+  -6.2
+ ],
+ "walk": [
+  -5.0,
+  1.6
+ ],
+ "blocks": [
+  [
+   3.6,
+   -1.2,
+   1.0,
+   1.0
+  ],
+  [
+   6.7,
+   5.2,
+   0.8,
+   0.8
+  ],
+  [
+   -7.0,
+   -3.6,
+   0.7,
+   0.7
+  ],
+  [
+   5.4,
+   -5.3,
+   1.1,
+   1.0
+  ]
+ ],
+ "theme": {
+  "floor": "herring",
+  "floorBase": "#b08a5e",
+  "wall": [
+   "#f3ece0",
+   "#e6d9c4",
+   "#c9a45a",
+   "#c9a45a"
+  ],
+  "wallBase": "#efe6d6",
+  "ceiling": "plain",
+  "ceilingBase": "#f6f1e8",
+  "wood": "#5a3d2a",
+  "sign": "#1d1d20",
+  "sign2": "#1d1d20",
+  "ink": "#e3c27a",
+  "frame": "#1d1d20",
+  "skirt": "#e9dfcc",
+  "back": "#efe6d6",
+  "counter": "#f1ece2",
+  "tub": "#1f5ad0",
+  "light": "#fff4e6",
+  "gain": 0.92,
+  "tint": [
+   0.93,
+   1,
+   1.17
+  ],
+  "name": "ENCORE",
+  "tag": "consignment, by appointment or luck",
+  "font": "didone",
+  "nameBg": "#1d1d20",
+  "nameInk": "#e3c27a"
+ },
+ "decor": [
+  [
+   "pouf",
+   3.6,
+   -1.2,
+   0.42,
+   "#7a2f3a"
+  ],
+  [
+   "rug",
+   3.6,
+   -1.2,
+   2.4,
+   2.4,
+   "#c9a45a",
+   "#efe3cf"
+  ],
+  [
+   "rug",
+   4.4,
+   4.7,
+   2.2,
+   1.4,
+   "#1d1d20",
+   "#c9a45a"
+  ],
+  [
+   "plant",
+   6.7,
+   5.2,
+   1.1
+  ],
+  [
+   "plant",
+   -7.0,
+   -3.6,
+   1.1
+  ],
+  [
+   "form",
+   5.1,
+   -5.3
+  ],
+  [
+   "form",
+   5.9,
+   -5.1
+  ],
+  [
+   "poster",
+   "POSTER6",
+   -7.49,
+   1.95,
+   -1.6,
+   1.7,
+   0.85,
+   90
+  ],
+  [
+   "poster",
+   "POSTER6",
+   7.49,
+   1.95,
+   3.2,
+   1.7,
+   0.85,
+   -90
+  ],
+  [
+   "name",
+   -1.2,
+   3.0,
+   -5.99,
+   3.4,
+   0.62,
+   0
+  ],
+  [
+   "mirror",
+   -7.46,
+   0.8,
+   90
+  ],
+  [
+   "globe",
+   -3.8,
+   -1.0
+  ],
+  [
+   "globe",
+   0.2,
+   -1.0
+  ],
+  [
+   "globe",
+   3.6,
+   -1.2
+  ],
+  [
+   "globe",
+   -1.8,
+   2.6
+  ],
+  [
+   "globe",
+   3.6,
+   2.8
+  ]
+ ]
+}

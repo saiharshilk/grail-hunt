@@ -1,6 +1,7 @@
-"""Builds the thrift store from src/data/layout.json and bakes its lighting with Cycles.
+"""Builds a store from its floor plan and bakes its lighting with Cycles.
 
-  python tools/blender/store.py [--size 2048] [--samples 96]
+  python tools/blender/store.py [--store outlet|rewind|sole|encore] [--size 2048] [--samples 96]
+Without --store it builds Second Chances (src/data/layout.json).
 World axes here are the game's: x right, y up, z towards the entrance. They are
 converted to Blender's z-up when the mesh is made.
 """
@@ -22,9 +23,16 @@ from denoise import denoise_lightmap
 ap = argparse.ArgumentParser()
 ap.add_argument("--size", type=int, default=1024)
 ap.add_argument("--samples", type=int, default=48)
+ap.add_argument("--store", default="")
 ap.add_argument("--no-bake", action="store_true")
 A = ap.parse_args()
-L = json.load(open(os.path.join(HERE, "../../src/data/layout.json")))
+MAIN = not A.store
+L = json.load(open(os.path.join(HERE, "../../src/data", "layout.json" if MAIN else f"stores/{A.store}.json")))
+SUF = "" if MAIN else f"-{A.store}"
+T = {"floorBase": "#b9ab93", "wallBase": "#e6dcc6", "ceilingBase": "#f1efe8", "woodBase": "#a9764a", "light": "#fff6e4", "sign": "#7c2f24", "sign2": "#2f4d59",
+     "frame": "#3f5d50", "skirt": "#6d5138", "back": "#cdb994", "counter": "#3c6b64", "tub": "#1f5ad0", **L.get("theme", {})}
+if not MAIN:
+    T["woodBase"] = T["wood"]
 OUT = os.path.join(HERE, "../../public/models")
 reset()
 random.seed(7)
@@ -51,13 +59,13 @@ def nodemat(name, col, rough=.7, metal=0, vc=False, emit=0):
 
 M = {
     "vc": nodemat("vc", "#ffffff", vc=True),
-    "floor": nodemat("floor", "#b9ab93", .4),
-    "wall": nodemat("wall", "#e6dcc6"),
-    "ceiling": nodemat("ceiling", "#f1efe8"),
-    "wood": nodemat("wood", "#a9764a", .5),
+    "floor": nodemat("floor", T["floorBase"], .4),
+    "wall": nodemat("wall", T["wallBase"]),
+    "ceiling": nodemat("ceiling", T["ceilingBase"]),
+    "wood": nodemat("wood", T["woodBase"], .5),
     "chrome": nodemat("chrome", "#b9bcc0", .3, 0),
     "sign": nodemat("sign", "#d9cdb4"),
-    "light": nodemat("light", "#fff6e4", emit=7),
+    "light": nodemat("light", T["light"], emit=7),
     "glass": nodemat("glass", "#ffffff"),
     "sky": nodemat("sky", "#bcd8ee", emit=1.0),
 }
@@ -204,7 +212,7 @@ wall(hw, -hd, hw, hd)
 # front wall with windows and the door
 door = L["door"]
 dx0, dx1 = door["x"] - door["w"] / 2, door["x"] + door["w"] / 2
-wins = [(-9.2, -5.6), (-4.6, -.8), (.2, 4.6)]
+wins = [tuple(q) for q in L.get("windows", [(-9.2, -5.6), (-4.6, -.8), (.2, 4.6)])]
 edge = hw
 for a, b in [(dx0, dx1)] + wins[::-1]:
     wall(edge, hd, b, hd)
@@ -213,7 +221,7 @@ for a, b in [(dx0, dx1)] + wins[::-1]:
         wall(b, hd, a, hd, 0, .75)
     edge = a
 wall(edge, hd, -hw, hd)
-FR = "#3f5d50"
+FR = T["frame"]
 for a, b in wins:
     cx, w = (a + b) / 2, b - a
     for y in (.78, 2.72):
@@ -233,14 +241,15 @@ quad("sign", (door["x"], 2.98, hd - .02), 1.5, .36, 180, sign("EXIT"))
 quad("sky", (0, 2.6, hd + 5), 40, 9, 180)
 # skirting and picture rail
 for (c, s) in [((0, .06, -hd + .015), (W, .12, .03)), ((-hw + .015, .06, 0), (.03, .12, D)), ((hw - .015, .06, 0), (.03, .12, D))]:
-    box("vc", c, s, "#6d5138", bevel=.006)
+    box("vc", c, s, T["skirt"], bevel=.006)
 
 # ---------- ceiling lights ----------
-LIGHTS = [(x, z) for x in (-7, -2.4, 2.4, 7) for z in (-5.4, -1.1, 3.4)]
+spread = lambda w, n: [(-.5 + (i + .5) / n) * w for i in range(n)]
+LIGHTS = [(x, z) for x in (-7, -2.4, 2.4, 7) for z in (-5.4, -1.1, 3.4)] if MAIN else [(x, z) for x in spread(W - 1, round(W / 4.6)) for z in spread(D - 1, round(D / 4.4))]
 for x, z in LIGHTS:
     box("vc", (x, H - .03, z), (1.42, .07, .46), "#d8d5cc", bevel=.01)
     emit("light", [(x - .66, H - .068, z + .18), (x + .66, H - .068, z + .18), (x + .66, H - .068, z - .18), (x - .66, H - .068, z - .18)], [(3, 2, 1, 0)])
-for x in (-4.7, 0, 4.7):
+for x in (-4.7, 0, 4.7) if T.get("ceiling", "open") != "plain" else ():
     pipe("vc", [(x, H - .28, -hd + .2), (x, H - .28, hd - .2)], .10, "#c9c4b8", 12)
 
 # ---------- racks ----------
@@ -259,7 +268,7 @@ for r in L["racks"]:
     # topper sign on two stalks
     for s in (-1, 1):
         pipe("chrome", [(x + s * .35, RY, z), (x + s * .35, RY + .22, z)], .006, n=6)
-    box("vc", (x, RY + .33, z), (1.12, .30, .03), "#7c2f24", bevel=.008)
+    box("vc", (x, RY + .33, z), (1.12, .30, .03), T["sign"], bevel=.008)
     for f in (0, 180):
         quad("sign", (x, RY + .33, z + (.0165 if f == 0 else -.0165)), 1.06, .25, f, sign(r["sign"]))
     proxies.append(((x, 1.12, z), (r["len"] - .35, .72, .46)))
@@ -292,7 +301,7 @@ def tub(c, w, d, h, color):
 
 for b in L["bins"]:
     x, z, w, d, h = b["x"], b["z"], b["w"], b["d"], b["h"]
-    tub((x, 0, z), w, d, h, "#1f5ad0")
+    tub((x, 0, z), w, d, h, T["tub"])
     for i in range(5):  # moulded ribs
         for s in (-1, 1):
             box("vc", (x + (i - 2) * w * .19, .40, z + s * (d / 2 - .035)), (.035, .44, .03), "#1c50bb", bevel=.01)
@@ -315,33 +324,34 @@ for s in L["shelves"]:
     for q in (-1, 1):
         p = rot((q * (w / 2 + .02), top / 2, 0), c, r)
         box("wood", p, (.04, top, d), r=r, bevel=.006)
-    box("vc", rot((0, top / 2, -d / 2 + .012), c, r), (w, top, .02), "#cdb994", r=r, bevel=.004)
+    box("vc", rot((0, top / 2, -d / 2 + .012), c, r), (w, top, .02), T["back"], r=r, bevel=.004)
     for y in s["levels"] + [top]:
         box("wood", rot((0, y - .015, 0), c, r), (w, .03, d), r=r, bevel=.006)
     box("wood", rot((0, .05, .01), c, r), (w, .1, d - .04), r=r, bevel=.006)
-    box("vc", rot((0, top + .22, .10), c, r), (1.3, .34, .035), "#2f4d59", r=r, bevel=.008)
+    box("vc", rot((0, top + .22, .10), c, r), (1.3, .34, .035), T["sign2"], r=r, bevel=.008)
     quad("sign", rot((0, top + .22, .119), c, r), 1.22, .29, r, sign(s["sign"]))
 
 # ---------- designer case ----------
 c = L["case"]
-o, r = (c["x"], 0, c["z"]), c["rot"]
-w, d = c["w"], c["d"]
-box("wood", rot((0, .22, 0), o, r), (w, .44, d), r=r)
-box("vc", rot((0, .447, 0), o, r), (w - .06, .015, d - .06), "#23262b", r=r, bevel=.004)
-for a in (-1, 1):
-    for b in (-1, 1):
-        pipe("chrome", [rot((a * (w / 2 - .015), .44, b * (d / 2 - .015)), o, r), rot((a * (w / 2 - .015), 1.95, b * (d / 2 - .015)), o, r)], .012, n=8)
-box("wood", rot((0, 1.98, 0), o, r), (w, .07, d), r=r)
-quad("glass", rot((0, 1.2, d / 2 - .012), o, r), w - .04, 1.5, r)
-quad("glass", rot((0, 1.2, d / 2 - .014), o, r), w - .04, 1.5, r + 180)
-pipe("chrome", [rot((-w / 2 + .03, 1.80, -.02), o, r), rot((w / 2 - .03, 1.80, -.02), o, r)], .010, n=8)
-box("vc", rot((0, 2.22, .05), o, r), (1.6, .36, .04), "#1d1d20", r=r, bevel=.008)
-quad("sign", rot((0, 2.22, .072), o, r), 1.5, .31, r, sign(c["sign"]))
+if c:
+    o, r = (c["x"], 0, c["z"]), c["rot"]
+    w, d = c["w"], c["d"]
+    box("wood", rot((0, .22, 0), o, r), (w, .44, d), r=r)
+    box("vc", rot((0, .447, 0), o, r), (w - .06, .015, d - .06), "#23262b", r=r, bevel=.004)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            pipe("chrome", [rot((a * (w / 2 - .015), .44, b * (d / 2 - .015)), o, r), rot((a * (w / 2 - .015), 1.95, b * (d / 2 - .015)), o, r)], .012, n=8)
+    box("wood", rot((0, 1.98, 0), o, r), (w, .07, d), r=r)
+    quad("glass", rot((0, 1.2, d / 2 - .012), o, r), w - .04, 1.5, r)
+    quad("glass", rot((0, 1.2, d / 2 - .014), o, r), w - .04, 1.5, r + 180)
+    pipe("chrome", [rot((-w / 2 + .03, 1.80, -.02), o, r), rot((w / 2 - .03, 1.80, -.02), o, r)], .010, n=8)
+    box("vc", rot((0, 2.22, .05), o, r), (1.6, .36, .04), "#1d1d20", r=r, bevel=.008)
+    quad("sign", rot((0, 2.22, .072), o, r), 1.5, .31, r, sign(c["sign"]))
 
 # ---------- checkout ----------
 k = L["counter"]
 x, z, w, d = k["x"], k["z"], k["w"], k["d"]
-box("vc", (x, .47, z), (w, .94, d), "#3c6b64", bevel=.02)
+box("vc", (x, .47, z), (w, .94, d), T["counter"], bevel=.02)
 box("wood", (x, .965, z), (w + .12, .05, d + .12), bevel=.012)
 for i in range(6):
     box("wood", (x - w / 2 + .3 + i * (w - .6) / 5, .48, z - d / 2 - .008), (.30, .72, .02), bevel=.006)
@@ -356,7 +366,7 @@ quad("sign", (x - .55, 1.07, z - .165), .10, .07, 180, sign("TIPS :)"))
 box("vc", (x - 1.15, 1.01, z), (.36, .05, .28), "#a93f2d")
 box("vc", (x - 1.13, 1.055, z + .01), (.32, .04, .25), "#d8a13b", r=8)
 box("vc", (x - 1.16, 1.09, z - .01), (.30, .035, .24), "#3e6d8f", r=-6)
-box("vc", (x, 2.52, z + .1), (2.2, .46, .05), "#7c2f24", bevel=.012)
+box("vc", (x, 2.52, z + .1), (2.2, .46, .05), T["sign"], bevel=.012)
 for f in (0, 180):
     quad("sign", (x, 2.52, z + .1 + (.027 if f == 0 else -.027)), 2.1, .40, f, sign("CHECKOUT"))
 for s in (-1, 1):
@@ -405,68 +415,69 @@ def boombox(o, r, x):
     box("vc", rot((x, .12, .068), o, r), (.12, .09, .01), "#30343a", r=r, bevel=.004)
 
 
-for zc in (-1.6, 1.4):
-    o, r, w, d, top = (-hw + .26, 0, zc), 90, 2.6, .42, 1.95
-    for q in (-1, 1):
-        box("wood", rot((q * (w / 2 + .02), top / 2, 0), o, r), (.04, top, d), r=r, bevel=.006)
-    box("vc", rot((0, top / 2, -d / 2 + .012), o, r), (w, top, .02), "#cdb994", r=r, bevel=.004)
-    for li, y in enumerate((.15, .60, 1.05, 1.50, top)):
-        box("wood", rot((0, y - .015, 0), o, r), (w, .03, d), r=r, bevel=.006)
-        so = rot((0, y, 0), o, r)
-        if li == 4:
-            continue
-        kind = (li + (1 if zc > 0 else 0)) % 4
-        if kind == 0:
-            tv(so, r, -.85)
-            boombox(so, r, -.25)
-            tv(so, r, .42, .8)
-            boombox(so, r, .98)
-        elif kind == 1:
-            book_row(so, r, -1.25, .35)
-            for q in range(4):
-                vase(rot((.55 + q * .18, 0, random.uniform(-.06, .06)), so, r))
-        elif kind == 2:
-            for q in range(9):
-                vase(rot((-1.15 + q * .28, 0, random.uniform(-.08, .08)), so, r))
-        else:
-            lamp(rot((-1.0, 0, 0), so, r))
-            book_row(so, r, -.75, .1)
-            lamp(rot((.4, 0, 0), so, r))
-            vase(rot((.72, 0, 0), so, r))
-            lamp(rot((1.05, 0, 0), so, r))
-    box("vc", rot((0, top + .22, .10), o, r), (1.3, .34, .035), "#2f4d59", r=r, bevel=.008)
-    quad("sign", rot((0, top + .22, .119), o, r), 1.22, .29, r, sign("HOUSEWARES" if zc < 0 else "BOOKS & MEDIA"))
+if MAIN:
+    for zc in (-1.6, 1.4):
+        o, r, w, d, top = (-hw + .26, 0, zc), 90, 2.6, .42, 1.95
+        for q in (-1, 1):
+            box("wood", rot((q * (w / 2 + .02), top / 2, 0), o, r), (.04, top, d), r=r, bevel=.006)
+        box("vc", rot((0, top / 2, -d / 2 + .012), o, r), (w, top, .02), T["back"], r=r, bevel=.004)
+        for li, y in enumerate((.15, .60, 1.05, 1.50, top)):
+            box("wood", rot((0, y - .015, 0), o, r), (w, .03, d), r=r, bevel=.006)
+            so = rot((0, y, 0), o, r)
+            if li == 4:
+                continue
+            kind = (li + (1 if zc > 0 else 0)) % 4
+            if kind == 0:
+                tv(so, r, -.85)
+                boombox(so, r, -.25)
+                tv(so, r, .42, .8)
+                boombox(so, r, .98)
+            elif kind == 1:
+                book_row(so, r, -1.25, .35)
+                for q in range(4):
+                    vase(rot((.55 + q * .18, 0, random.uniform(-.06, .06)), so, r))
+            elif kind == 2:
+                for q in range(9):
+                    vase(rot((-1.15 + q * .28, 0, random.uniform(-.08, .08)), so, r))
+            else:
+                lamp(rot((-1.0, 0, 0), so, r))
+                book_row(so, r, -.75, .1)
+                lamp(rot((.4, 0, 0), so, r))
+                vase(rot((.72, 0, 0), so, r))
+                lamp(rot((1.05, 0, 0), so, r))
+        box("vc", rot((0, top + .22, .10), o, r), (1.3, .34, .035), "#2f4d59", r=r, bevel=.008)
+        quad("sign", rot((0, top + .22, .119), o, r), 1.22, .29, r, sign("HOUSEWARES" if zc < 0 else "BOOKS & MEDIA"))
 
-# fitting rooms, back left
-for i in range(2):
-    z0 = -6.6 + i * 1.35
-    box("vc", (-9.1, 1.15, z0 - .66), (1.7, 2.3, .06), "#d7c39a", bevel=.01)
-    pipe("chrome", [(-8.25, 2.15, z0 - .62), (-8.25, 2.15, z0 + .66)], .014)
-    V, F = [], []
-    n = 40
-    span = 1.15 if i == 0 else .62
-    for a in range(n + 1):
-        t = a / n
-        for y in (.10, 2.13):
-            V.append((-8.25 + .045 * math.sin(t * 46) * (1.15 if y < 1 else .8), y, z0 - .60 + span * t))
-    F = [(a * 2, a * 2 + 1, a * 2 + 3, a * 2 + 2) for a in range(n)]
-    emit("vc", V, F + [q[::-1] for q in []], "#8d3b2f", smooth=True)
-box("vc", (-9.1, 1.15, -6.6 + 2 * 1.35 - .66), (1.7, 2.3, .06), "#d7c39a", bevel=.01)
-quad("sign", (-8.21, 2.42, -5.95), 1.5, .30, 90, sign("FITTING ROOMS"))
+    # fitting rooms, back left
+    for i in range(2):
+        z0 = -6.6 + i * 1.35
+        box("vc", (-9.1, 1.15, z0 - .66), (1.7, 2.3, .06), "#d7c39a", bevel=.01)
+        pipe("chrome", [(-8.25, 2.15, z0 - .62), (-8.25, 2.15, z0 + .66)], .014)
+        V, F = [], []
+        n = 40
+        span = 1.15 if i == 0 else .62
+        for a in range(n + 1):
+            t = a / n
+            for y in (.10, 2.13):
+                V.append((-8.25 + .045 * math.sin(t * 46) * (1.15 if y < 1 else .8), y, z0 - .60 + span * t))
+        F = [(a * 2, a * 2 + 1, a * 2 + 3, a * 2 + 2) for a in range(n)]
+        emit("vc", V, F + [q[::-1] for q in []], "#8d3b2f", smooth=True)
+    box("vc", (-9.1, 1.15, -6.6 + 2 * 1.35 - .66), (1.7, 2.3, .06), "#d7c39a", bevel=.01)
+    quad("sign", (-8.21, 2.42, -5.95), 1.5, .30, 90, sign("FITTING ROOMS"))
 
-# mirror
-box("wood", (7.35, 1.1, -hd + .05), (.95, 1.9, .06), bevel=.015)
-box("chrome", (7.35, 1.1, -hd + .085), (.80, 1.74, .01), bevel=.003)
+if MAIN:
+    # mirror
+    box("wood", (7.35, 1.1, -hd + .05), (.95, 1.9, .06), bevel=.015)
+    box("chrome", (7.35, 1.1, -hd + .085), (.80, 1.74, .01), bevel=.003)
 
-# posters and wall signs
-for i, (px, py, pz, pw, ph, f) in enumerate([(8.5, 1.95, -hd + .012, .8, 1.1, 0), (-hw + .012, 2.55, 3.7, 1.7, .85, 90), (hw - .012, 2.2, 3.4, .8, 1.1, -90), (hw - .012, 2.2, 4.5, .8, 1.1, -90), (hw - .012, 2.0, 5.9, 1.0, .5, -90)]):
-    quad("sign", (px, py, pz), pw, ph, f, sign(f"POSTER{i}"))
-quad("sign", (-0.6, 2.95, -hd + .012), 3.4, .62, 0, sign("ALL SALES FINAL"))
+    # posters and wall signs
+    for i, (px, py, pz, pw, ph, f) in enumerate([(8.5, 1.95, -hd + .012, .8, 1.1, 0), (-hw + .012, 2.55, 3.7, 1.7, .85, 90), (hw - .012, 2.2, 3.4, .8, 1.1, -90), (hw - .012, 2.2, 4.5, .8, 1.1, -90), (hw - .012, 2.0, 5.9, 1.0, .5, -90)]):
+        quad("sign", (px, py, pz), pw, ph, f, sign(f"POSTER{i}"))
+    quad("sign", (-0.6, 2.95, -hd + .012), 3.4, .62, 0, sign("ALL SALES FINAL"))
 
-# front of house: rug, plants, baskets
-box("vc", (door["x"], .008, 6.3), (1.9, .016, 1.3), "#5a3d3a", bevel=.004)
-box("vc", (door["x"], .012, 6.3), (1.7, .016, 1.1), "#8b6a4f", bevel=.004)
-
+    # front of house: rug, plants, baskets
+    box("vc", (door["x"], .008, 6.3), (1.9, .016, 1.3), "#5a3d3a", bevel=.004)
+    box("vc", (door["x"], .012, 6.3), (1.7, .016, 1.1), "#8b6a4f", bevel=.004)
 
 def plant(x, z, s=1.0):
     lathe("vc", (x, 0, z), [(.13 * s, 0), (.17 * s, .26 * s), (.18 * s, .30 * s), (.15 * s, .30 * s), (.14 * s, .26 * s)], "#b5623e", 18)
@@ -484,11 +495,138 @@ def plant(x, z, s=1.0):
         emit("vc", V, F, random.choice(["#4e7a3c", "#5f8d46", "#3e6a37"]), smooth=True)
 
 
-plant(8.9, 6.7, 1.15)
-plant(4.95, 6.9, .8)
-plant(9.3, -6.8, 1.1)
-for i in range(6):
-    box("vc", (4.95, .10 + i * .055, 5.9), (.44, .05, .32), "#a13a2c", bevel=.012)
+if MAIN:
+    plant(8.9, 6.7, 1.15)
+    plant(4.95, 6.9, .8)
+    plant(9.3, -6.8, 1.1)
+    for i in range(6):
+        box("vc", (4.95, .10 + i * .055, 5.9), (.44, .05, .32), "#a13a2c", bevel=.012)
+
+# ---------- what makes the other stores themselves ----------
+def poster(cell, x, y, z, w, h, f):
+    a = math.radians(f)
+    box("vc", (x - .004 * math.sin(a), y, z - .004 * math.cos(a)), (w + .06, h + .06, .02), "#2a2420", r=f, bevel=.004)
+    quad("sign", (x + .009 * math.sin(a), y, z + .009 * math.cos(a)), w, h, f, sign(cell))
+
+
+def name(x, y, z, w, h, f):
+    box("vc", (x, y, z + .02), (w + .1, h + .1, .05), T["frame"], r=f, bevel=.012)
+    quad("sign", (x, y, z + .047), w, h, f, sign("ALL SALES FINAL"))
+
+
+def rug(x, z, w, d, a, b):
+    box("vc", (x, .008, z), (w, .016, d), a, bevel=.004)
+    box("vc", (x, .012, z), (w - .22, .016, d - .22), b, bevel=.004)
+    box("vc", (x, .014, z), (w - .5, .016, d - .5), a, bevel=.004)
+
+
+def pallet(x, z, n):
+    for k in (-.32, 0, .32):
+        box("vc", (x + k, .05, z), (.09, .1, .9), "#a98457", bevel=.004)
+    for k in range(5):
+        box("vc", (x, .11, z - .38 + k * .19), (.95, .02, .12), "#b8925e", bevel=.003)
+    for k in range(n):
+        s_ = .86 - k * .05
+        box("vc", (x + random.uniform(-.03, .03), .30 + k * .37, z + random.uniform(-.03, .03)), (s_, .36, s_ * .9), random.choice(["#b98c58", "#c39a68", "#ad8150"]), r=random.uniform(-7, 7), bevel=.008)
+        box("vc", (x, .30 + k * .37, z), (s_ + .012, .05, .06), "#d9c79a", bevel=.002)
+
+
+def cage(x, z):
+    for a in (-.38, .38):
+        for b in (-.32, .32):
+            pipe("chrome", [(x + a, .1, z + b), (x + a, 1.6, z + b)], .014, n=6)
+            lathe("vc", (x + a, 0, z + b), [(.02, 0), (.05, .02), (.05, .08), (.02, .1)], "#26282c", 10)
+    for y in (.14, .6, 1.1, 1.58):
+        pipe("chrome", [(x - .38, y, z - .32), (x + .38, y, z - .32), (x + .38, y, z + .32), (x - .38, y, z + .32), (x - .38, y, z - .32)], .009, n=6)
+    for k in range(7):
+        box("vc", (x + random.uniform(-.1, .1), .26 + k * .16, z + random.uniform(-.06, .06)), (.6, .15, .5), random.choice(PAL), r=random.uniform(-14, 14), bevel=.05)
+
+
+def crates(x, z):
+    for k in (-1, 0, 1):
+        o = (x + k * .92, 0, z)
+        box("wood", (o[0], .38, z), (.86, .76, .62), bevel=.01)
+        box("vc", (o[0], .765, z), (.78, .02, .54), "#2a1c14", bevel=.004)
+        for q in range(30):
+            box("vc", (o[0] - .36 + q * .025, .83 + random.uniform(-.02, .02), z), (.012, .28, .46), random.choice(PAL), bevel=.001, tilt=0)
+
+
+def arcade(x, z):
+    box("vc", (x, .55, z), (.68, 1.1, .7), "#2a1c4a", bevel=.03)
+    box("vc", (x, 1.45, z - .08 * (1 if z < 0 else -1)), (.68, .75, .5), "#2a1c4a", bevel=.03)
+    f = 1 if z < 0 else -1
+    box("vc", (x, 1.42, z + f * .18), (.54, .44, .03), "#101418", bevel=.01)
+    box("vc", (x, 1.42, z + f * .197), (.44, .34, .01), "#3fd0c0", bevel=.002)
+    box("vc", (x, 1.72, z + f * .19), (.6, .16, .03), "#ffb52a", bevel=.01)
+    box("vc", (x, 1.08, z + f * .24), (.62, .06, .28), "#d8305a", bevel=.01)
+    for k in (-.14, .02, .14):
+        lathe("vc", (x + k, 1.11, z + f * .24), [(.02, 0), (.02, .02), (.0, .024)], "#f2e14a", 10)
+
+
+def boxes(x, z):
+    for a, b, n in ((-.36, 0, 6), (0, .04, 8), (.36, -.03, 5)):
+        for k in range(n):
+            col = random.choice(["#d8501e", "#17181a", "#c9b48e", "#b5202c", "#e9e8e4", "#1f4fa0"])
+            box("vc", (x + a, .065 + k * .13, z + b), (.34, .115, .22), col, r=random.uniform(-5, 5), bevel=.004)
+            box("vc", (x + a, .118 + k * .13, z + b), (.35, .025, .23), col, r=random.uniform(-3, 3), bevel=.004)
+
+
+def bench(x, z, r, col):
+    box("vc", (x, .40, z), (1.6, .12, .46), col, r=r, bevel=.04)
+    for q in (-.62, .62):
+        p = rot((q, .17, 0), (x, 0, z), r)
+        box("chrome", p, (.05, .34, .40), r=r, bevel=.004)
+
+
+def pouf(x, z, rad, col):
+    lathe("vc", (x, 0, z), [(rad * .9, .02), (rad, .06), (rad, .34), (rad * .93, .40), (rad * .5, .43), (.03, .42)], col, 28)
+    lathe("vc", (x, 0, z), [(rad * .92, 0), (rad * .92, .03)], "#c9a45a", 28)
+
+
+def form(x, z):
+    """Dress form on a brass stand."""
+    lathe("vc", (x, 0, z), [(.16, 0), (.16, .02), (.02, .03), (.016, .8)], "#c9a45a", 18)
+    lathe("vc", (x, .78, z), [(.13, 0), (.165, .06), (.15, .2), (.115, .32), (.15, .47), (.165, .56), (.12, .66), (.05, .70), (.045, .78), (.05, .79), (.0, .82)], "#e9dcc4", 22)
+
+
+def bulbs(x, z):
+    for k in range(5):
+        px = x - 1.4 + k * .7
+        pipe("vc", [(px, H, z), (px, H - .55 - .12 * (k % 2), z)], .004, "#1d1510", 5)
+        lathe("vc", (px, H - .69 - .12 * (k % 2), z), [(.0, 0), (.04, .03), (.045, .07), (.02, .12), (.018, .15)], "#ffd890", 12)
+
+
+def globe(x, z):
+    pipe("vc", [(x, H, z), (x, H - .85, z)], .006, "#c9a45a", 6)
+    lathe("vc", (x, H - .9, z), [(.05, 0), (.05, .05), (.01, .06)], "#c9a45a", 14)
+    lathe("vc", (x, H - 1.2, z), [(.0, 0), (.09, .03), (.15, .10), (.165, .165), (.14, .24), (.07, .30), (.04, .31)], "#fff3dc", 20)
+
+
+def strip(x, z, ln):
+    box("vc", (x, H - .32, z), (ln, .05, .07), "#17181a", bevel=.004)
+    emit("light", [(x - ln / 2, H - .347, z + .025), (x + ln / 2, H - .347, z + .025), (x + ln / 2, H - .347, z - .025), (x - ln / 2, H - .347, z - .025)], [(3, 2, 1, 0)])
+
+
+def column(x, z):
+    box("vc", (x, H / 2, z), (.26, H, .26), "#c9cccb", bevel=.02)
+    box("vc", (x, .6, z), (.28, 1.2, .28), "#f0b52a", bevel=.02)
+    for k in range(4):
+        box("vc", (x, .18 + k * .3, z), (.284, .12, .284), "#26282c", bevel=.02)
+
+
+def mirror(x, z, f):
+    a = math.radians(f)
+    box("vc", (x + .02 * math.sin(a), 1.2, z + .02 * math.cos(a)), (1.1, 2.1, .06), "#c9a45a", r=f, bevel=.02)
+    box("chrome", (x + .055 * math.sin(a), 1.2, z + .055 * math.cos(a)), (.96, 1.96, .01), r=f, bevel=.003)
+
+
+def baskets(x, z):
+    for i in range(7):
+        box("vc", (x, .10 + i * .055, z), (.44, .05, .32), "#1c50bb", bevel=.012)
+
+
+for k_, *a_ in L.get("decor", []):
+    globals()[k_](*a_)
 
 # ---------- meshes ----------
 objs = []
@@ -538,7 +676,7 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0021, area_weight=0, correct_aspect=True, scale_to_bounds=False)
 bpy.ops.object.mode_set(mode="OBJECT")
-json.dump(SIGNS, open(os.path.join(HERE, "../../src/data/signs.json"), "w"))
+json.dump(SIGNS, open(os.path.join(HERE, f"../../src/data/signs{SUF}.json"), "w"))
 print("tris", sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs), "signs", len(SIGNS), flush=True)
 
 # ---------- bake ----------
@@ -571,7 +709,7 @@ if not A.no_bake:
         li_.shape = "RECTANGLE"
         li_.size, li_.size_y = 1.3, .36
         li_.energy = 74
-        li_.color = (1, .965, .90)
+        li_.color = (1, .965, .90) if MAIN else srgb(T["light"])
         lo_ = bpy.data.objects.new("a", li_)
         lo_.location = (x_, -z_, H - .085)
         sc.collection.objects.link(lo_)
@@ -623,7 +761,7 @@ if not A.no_bake:
     SCALE = 4.0
     e = np.clip(px / SCALE, 0, 1)
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e ** (1 / 2.4) - .055)
-    Image.fromarray((e * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, "lightmap.jpg"), quality=93)
+    Image.fromarray((e * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, f"lightmap{SUF}.jpg"), quality=93)
     print("lightmap mean", px.mean(), "p99", np.percentile(px, 99), flush=True)
     for m_ in bpy.data.materials:  # keep the bake image out of the export
         if m_.node_tree and m_.node_tree.nodes.get("LM"):
@@ -632,4 +770,4 @@ for o in objs:
     if o.name in nobake:
         o.data.uv_layers.new(name="Light")
     o.hide_render = False
-export(os.path.join(OUT, "store.glb"), objs)
+export(os.path.join(OUT, f"store{SUF}.glb"), objs)

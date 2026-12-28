@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import type { Layout } from '../data/shops';
 import { Rng } from '../sim/rng';
 
 interface Look { skin: string; hair: string; top: string; pants: string; shoes: string; apron?: string; long?: boolean; beanie?: string }
@@ -30,6 +31,7 @@ function face(skin: string, r: Rng) {
   return t;
 }
 
+let route = { aisles: [-5.75, -3.15, -0.85, 1.45, 3.8], links: [4.9, -7.4], walk: [-6.2, 3.6] };
 /** A chunky toy-proportioned person: rounder than a block figure, same charm. */
 export class Person {
   readonly group = new THREE.Group();
@@ -94,13 +96,20 @@ export class Person {
     this.group.add(sh);
   }
 
-  /** Aisles run along x between the racks; the wide gaps at x = -7.6 and 4.9 join them. */
+  /** Aisles run along x between the racks; two cross aisles join them. */
   private plan(r: Rng) {
-    const AISLES = [-5.75, -3.15, -0.85, 1.45, 3.8];
-    const p = this.group.position;
-    const to = r.pick(AISLES), x = r.range(-6.2, 3.6);
-    const link = Math.abs(p.x - 4.9) + Math.abs(x - 4.9) < Math.abs(p.x + 7.4) + Math.abs(x + 7.4) ? 4.9 : -7.4;
+    const p = this.group.position, { aisles, links: [A, B], walk } = route;
+    const to = r.pick(aisles), x = r.range(walk[0], walk[1]);
+    const link = Math.abs(p.x - A) + Math.abs(x - A) < Math.abs(p.x - B) + Math.abs(x - B) ? A : B;
     this.path = Math.abs(p.z - to) < 0.3 ? [new THREE.Vector3(x, 0, to)] : [new THREE.Vector3(link, 0, p.z), new THREE.Vector3(link, 0, to), new THREE.Vector3(x, 0, to)];
+  }
+  /** Start somewhere new, looking at the clothes. */
+  put(x: number, z: number) {
+    this.group.position.set(x, 0, z);
+    this.path = [];
+    this.wait = this.rng.range(4, 14);
+    this.browsing = true;
+    this.group.visible = true;
   }
   private rng = new Rng(Math.floor(Math.random() * 1e9));
 
@@ -164,5 +173,12 @@ export function makePeople() {
   const b = new Person({ skin: '#edc3a0', hair: '#a34a2a', top: '#5b7f78', pants: '#2a2a2e', shoes: '#b5452f', long: true }, 3);
   b.group.position.set(1.2, 0, 1.45);
   a.browsing = b.browsing = true;
-  return { cashier, shoppers: [a, b], all: [cashier, a, b] };
+  /** Everyone into another store. */
+  const enter = (l: Layout) => {
+    route = { aisles: l.aisles ?? [-5.75, -3.15, -0.85, 1.45, 3.8], links: l.links ?? [4.9, -7.4], walk: l.walk ?? [-6.2, 3.6] };
+    cashier.group.position.set(l.counter.x + 0.1, 0, l.counter.z + 1.05);
+    a.put(route.walk[0] * 0.6, route.aisles[1]);
+    b.put(route.walk[1] * 0.6, route.aisles[0]);
+  };
+  return { cashier, shoppers: [a, b], all: [cashier, a, b], enter };
 }

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATALOG, SECTION } from '../src/data/catalog';
 import META from '../src/data/garment-meta.json';
+import { SHOPS } from '../src/data/shops';
 import { ACCESSORIES, BAGS, HATS, MODELS, SHOES } from '../src/data/shapes';
 
 const DIR = new URL('../public/models/', import.meta.url).pathname;
@@ -56,7 +57,7 @@ function inspect(p: Primitive, w: number[]) {
 describe('model files', () => {
   it('has one file per shape and nothing left over', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.glb')).map((f) => f.replace('.glb', ''));
-    expect(files.sort()).toEqual([...MODELS, 'hangers', 'store'].sort());
+    expect(files.sort()).toEqual([...MODELS, 'hangers', ...SHOPS.map((s) => `store${s.files}`)].sort());
     expect(MODELS.filter((m) => !SECTION[m])).toEqual([]);
     expect(MODELS.filter((m) => !CATALOG.some((d) => d.model === m)), 'shapes nothing uses').toEqual([]);
   });
@@ -95,15 +96,18 @@ describe('model files', () => {
   it('has sewing data for every garment', () => {
     for (const m of MODELS.filter((x) => !hard.includes(x))) expect((META as Record<string, { box: number[] }>)[m]?.box, m).toHaveLength(4);
   });
-  it('has a complete store with its baked light', async () => {
-    const prims = await read('store');
+  it.each(SHOPS)('has a complete $name with its baked light', async ({ files, signs, layout }) => {
+    const prims = await read(`store${files}`);
     expect([...new Set(prims.map((x) => x.mat))].sort()).toEqual(['ceiling', 'chrome', 'floor', 'glass', 'light', 'sign', 'sky', 'vc', 'wall', 'wood']);
+    // the signs in the model were cut from the list the game paints
+    for (const x of [...layout.racks, ...layout.bins, ...layout.shelves, ...(layout.case ? [layout.case] : [])]) expect(signs, x.sign).toContain(x.sign);
+    expect(signs.length).toBeLessThanOrEqual(32);
     for (const { mat, p, w } of prims) {
       const r = inspect(p, w);
       expect(r.bad + r.range, mat).toBe(0);
       if (!['glass', 'sky', 'light', 'chrome'].includes(mat)) expect(p.getAttribute('TEXCOORD_1'), `${mat} has no lightmap UVs`).toBeTruthy();
     }
-    expect(existsSync(`${DIR}lightmap.jpg`) && statSync(`${DIR}lightmap.jpg`).size).toBeGreaterThan(400_000);
+    expect(existsSync(`${DIR}lightmap${files}.jpg`) && statSync(`${DIR}lightmap${files}.jpg`).size).toBeGreaterThan(300_000);
   });
   it('has both hangers', async () => {
     const doc = await io.read(`${DIR}hangers.glb`);

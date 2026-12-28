@@ -3,7 +3,7 @@ import { loadFonts } from './art/fonts';
 import { ItemFactory } from './art/items';
 import { BRANDS } from './data/brands';
 import { DESIGN } from './data/catalog';
-import LAYOUT from './data/layout.json';
+import { SHOP } from './data/shops';
 import { RARITY, rarityOf, type Item } from './data/item';
 import { brandName, type MarketEvent } from './sim/market';
 import { Game } from './sim/state';
@@ -13,7 +13,7 @@ import './ui/styles.css';
 import { UI, usd } from './ui/ui';
 import { Displays, type Target } from './world/displays';
 import { makePeople } from './world/people';
-import { EYE, Player } from './world/player';
+import { enter, EYE, Player } from './world/player';
 import { Stage, type From } from './world/stage';
 import { Store } from './world/store';
 
@@ -46,11 +46,14 @@ const saved = Game.load();
 let game = new Game(saved);
 const sfx = new Sfx();
 const factory = new ItemFactory(touch ? 256 : 512, touch ? 1024 : 2048);
-const store = new Store();
+let here = SHOP[game.s.at];
+let store = new Store(here);
+enter(here.layout);
 const player = new Player();
-const shelves = new Displays(factory, game, !touch);
+let shelves = new Displays(factory, game, here.layout, !touch);
 let stage: Stage;
 const people = makePeople();
+people.enter(here.layout);
 let mode: Mode = 'title';
 let target: Target | null = null;
 /** where the piece being looked at came from */
@@ -71,6 +74,7 @@ function setMode(m: Mode) {
   canvas.style.cursor = '';
   ui.hud(m !== 'title', m === 'look');
   ui.dot(m === 'roam' && !touch);
+  ui.mini.el.hidden = m !== 'roam';
   if (m !== 'roam') {
     target = null;
     ui.prompt(null);
@@ -107,7 +111,7 @@ document.addEventListener('pointerlockchange', () => {
   hint();
 });
 
-const signOf = (id: string) => LAYOUT.racks.find((r) => r.id === id)?.sign ?? LAYOUT.bins.find((b) => b.id === id)?.sign ?? '';
+const signOf = (id: string) => here.layout.racks.find((r) => r.id === id)?.sign ?? here.layout.bins.find((b) => b.id === id)?.sign ?? '';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawFlip() {
   const it = shelves.focused;
@@ -267,6 +271,34 @@ function announce(events: MarketEvent[]) {
     if (mode === 'modal' && ui.modal) ui.checkout(ui.modal === 'checkout');
   }
 }
+/** Swap the building, the stock and everyone in it for another store. */
+async function arrive() {
+  ready = false;
+  here = SHOP[game.s.at];
+  ui.ride(here);
+  await new Promise((f) => setTimeout(f, 40)); // let the curtain drop first
+  shelves.dispose();
+  store.dispose(scene);
+  factory.forgetHigh();
+  store = new Store(here);
+  enter(here.layout);
+  shelves = new Displays(factory, game, here.layout, !touch);
+  try {
+    await store.load(BASE, renderer, scene, saleColor(game.s.day), () => ui.progress(0.2));
+  } catch (e) { return ui.broken(String((e as Error).message ?? e)); }
+  stage.relight(store.env);
+  scene.add(shelves.group);
+  await shelves.build((d, t) => ui.progress(0.25 + (d / t) * 0.75));
+  people.enter(here.layout);
+  player.reset();
+  ui.mini.set(here);
+  glide = 0;
+  last = performance.now();
+  ready = true;
+  sfx.play('door');
+  save();
+  roam();
+}
 function restock() {
   factory.forgetHigh();
   for (const h of shelves.holders.values()) {
@@ -275,6 +307,7 @@ function restock() {
   }
   store.setSale(saleColor(game.s.day));
 }
+const whereabouts = () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw });
 
 function use() {
   if (mode !== 'roam' || !target) return;
@@ -325,6 +358,16 @@ function act(name: string, d: DOMStringMap) {
     case 'unlook': closeLook(); sfx.play('back'); break;
     case 'read': readLabel(); break;
     case 'bag': if (mode === 'roam' || mode === 'browse') { if (shelves.browse) shelves.close(); setMode('modal'); bagView(); } break;
+    case 'map': if (mode === 'roam' || mode === 'browse' || (mode === 'modal' && ready)) { if (shelves.browse) shelves.close(); setMode('modal'); sfx.play('tap'); ui.map(whereabouts(), d.view as 'town' | 'plan' | undefined); } break;
+    case 'pin': sfx.play('tap'); ui.map(whereabouts(), 'town', d.id); break;
+    case 'ride': {
+      const back = game.s.bag.map((b) => b.item);
+      if (!game.travel(d.id!)) { sfx.play('no'); break; }
+      sfx.play('cash');
+      if (back.length) ui.toast(`${back.length} unpaid ${back.length > 1 ? 'pieces' : 'piece'} went back on the rack.`);
+      void arrive();
+      break;
+    }
     case 'guide': if (mode === 'roam' || mode === 'browse') { if (shelves.browse) shelves.close(); setMode('modal'); sfx.play('tap'); ui.guide(); } break;
     case 'peek': case 'tint': {
       const x = name === 'peek' ? DESIGN[d.id!] : look && DESIGN[look.item.design];
@@ -423,9 +466,10 @@ function newGame() {
   ui.thumbs.clear();
   ui.tab = 'closet';
   shelves.close();
+  save();
+  if (here.id !== game.s.at) return void arrive();
   shelves.rebind(game);
   restock();
-  save();
 }
 
 // ---------- input ----------
@@ -440,6 +484,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'KeyP' || k === 'Tab') act('phone', {});
     else if (k === 'KeyB') act('bag', {});
     else if (k === 'KeyG') act('guide', {});
+    else if (k === 'KeyM') act('map', {});
     else player.keys.add(k);
   } else if (mode === 'browse') {
     if (k === 'KeyA' || k === 'ArrowLeft') flip(-1);
@@ -450,6 +495,7 @@ addEventListener('keydown', (e) => {
     else if (quit || k === 'KeyS' || k === 'ArrowDown') closeBrowse();
     else if (k === 'KeyB') act('bag', {});
     else if (k === 'KeyG') act('guide', {});
+    else if (k === 'KeyM') act('map', {});
     else if (k === 'KeyP' || k === 'Tab') act('phone', {});
   } else if (mode === 'look') {
     if (quit) act('unlook', {});
@@ -460,7 +506,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'ArrowRight' || k === 'KeyD') { stage.drag(26, 0); stage.release(); }
   } else if (mode === 'phone' && (quit || k === 'KeyP' || k === 'Tab')) roam();
   else if (mode === 'modal' && (k === 'Enter' || k === 'Space')) { e.preventDefault(); document.querySelector<HTMLButtonElement>('#slot .receipt .go:not(:disabled)')?.click(); }
-  else if (mode === 'modal' && (quit || (k === 'KeyG' && document.querySelector('#guide'))) && document.querySelector('[data-act=closemodal]')) roam();
+  else if (mode === 'modal' && (quit || (k === 'KeyG' && document.querySelector('#guide')) || (k === 'KeyM' && document.querySelector('#map'))) && document.querySelector('[data-act=closemodal]')) roam();
 });
 addEventListener('keyup', (e) => player.keys.delete(e.code));
 addEventListener('blur', () => player.keys.clear());
@@ -570,7 +616,7 @@ function aim() {
     bin: left ? `Dig through the ${signOf(best.id).toLowerCase()}` : 'Picked clean',
     item: held ? `${brandName(held)} ${DESIGN[held.design].name}, ${usd(game.price(held))}` : 'Take a look',
     counter: n ? `Check out ${n} ${n > 1 ? 'pieces' : 'piece'}` : 'Talk to the cashier',
-    door: 'Call it a day',
+    door: 'Leave',
   }[best.kind]);
 }
 
@@ -653,6 +699,7 @@ function frame(now: number) {
       camera.quaternion.copy(helper.quaternion);
     }
     aim();
+    ui.mini.draw(player.pos, player.yaw, people.shoppers.filter((p) => p.group.visible).map((p) => p.group.position));
   }
   camera.updateMatrixWorld();
   if (mode === 'browse') shelves.prepare((it, price) => stage.paint(it, price, renderer));
@@ -684,9 +731,10 @@ requestAnimationFrame(frame);
   stage = new Stage(factory, store.env);
   ui.thumb = (i) => stage.thumb(i, renderer);
   scene.add(shelves.group, ...people.all.map((p) => p.group));
+  ui.mini.set(here);
   await shelves.build((d, t) => ui.progress(0.6 + (d / t) * 0.4));
   // draw one of everything now so the first close-up does not stutter
-  const sample = Object.values(game.s.stock).flat().find(Boolean);
+  const sample = [...shelves.holders.keys()].flatMap((id) => game.s.stock[id]).find(Boolean);
   if (sample) stage.prime(sample, renderer);
   camera.position.set(0, EYE, 5);
   ready = true;
@@ -694,7 +742,7 @@ requestAnimationFrame(frame);
   ui.progress(1);
   ui.ready();
   document.title = 'Grail Hunt';
-  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get mode() { return mode; }, player, shelves, act, camera, renderer, factory, get look() { return look; }, get stage() { return stage; }, name: (i: Item) => `${brandName(i)} ${DESIGN[i.design].name}`, catalog: Object.keys(DESIGN).length, announce } });
+  if (import.meta.env.DEV) Object.assign(window, { G: { get game() { return game; }, get ready() { return ready; }, get here() { return here; }, get mode() { return mode; }, player, get shelves() { return shelves; }, act, camera, renderer, factory, get look() { return look; }, get stage() { return stage; }, name: (i: Item) => `${brandName(i)} ${DESIGN[i.design].name}`, catalog: Object.keys(DESIGN).length, announce } });
 })().catch((e) => {
   console.error(e);
   ui.broken(String((e as Error).message ?? e));

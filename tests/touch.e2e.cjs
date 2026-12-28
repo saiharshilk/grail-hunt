@@ -19,7 +19,7 @@ const serve = require('../dev/serve.cjs');
   // one tap opens the leaving dialog; it must not also press what appears under the finger
   for (const y of [250, 330, 400, 410, 430]) {
     await stand(6.6, 5.6, Math.PI);
-    await p.waitForFunction(() => /Call it/.test(document.querySelector('#prompt').textContent));
+    await p.waitForFunction(() => /^E?Leave/.test(document.querySelector('#prompt').textContent));
     await p.touchscreen.tap(150, y);
     await p.waitForTimeout(450);
     assert.equal(await g(() => G.game.s.day), 1, `one tap at y=${y} ended the day`);

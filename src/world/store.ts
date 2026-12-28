@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { F } from '../art/fonts';
-import SIGNS from '../data/signs.json';
+import type { Shop, Theme } from '../data/shops';
 import { TAG_HEX, type TagColor } from '../data/item';
 import { Rng } from '../sim/rng';
 
@@ -50,6 +50,82 @@ function floorTexture() {
     }
   });
 }
+/** The other stores' floors. One tile is 2.4 m. */
+const FLOORS: Record<string, () => THREE.CanvasTexture> = {
+  concrete: () => paint(1024, 1024, (g) => {
+    g.fillStyle = '#aaa69d';
+    g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 90; i++) {
+      const x = R.next() * 1024, y = R.next() * 1024, r = R.range(40, 190);
+      for (const [ox, oy] of [[0, 0], [1024, 0], [-1024, 0], [0, 1024], [0, -1024]]) {
+        const f = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r), c = R.chance(0.5) ? '90,86,78' : '214,210,200';
+        f.addColorStop(0, `rgba(${c},.12)`); f.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = f; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    }
+    speckle(g, 0, 0, 1024, 1024, 5000, ['rgba(60,58,52,.18)', 'rgba(235,232,224,.2)'], 2);
+    g.strokeStyle = 'rgba(60,58,54,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, 1024, 1024);
+    g.strokeStyle = 'rgba(70,66,60,.4)'; g.lineWidth = 1.5;
+    for (let k = 0; k < 4; k++) { let x = R.next() * 1024, y = R.next() * 1024; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 9; i++) { x += R.gauss() * 40; y += R.range(8, 46); g.lineTo(x, y); } g.stroke(); }
+  }),
+  planks: () => paint(1024, 1024, (g) => {
+    for (let i = 0; i < 12; i++) {
+      const h = 1024 / 12;
+      let x = -R.next() * 400;
+      while (x < 1024) {
+        const w = R.range(300, 520), l = R.range(26, 37);
+        g.fillStyle = `hsl(${R.range(20, 27)} 42% ${l}%)`;
+        g.fillRect(x, i * h, w, h);
+        for (let k = 0; k < 12; k++) { g.strokeStyle = `rgba(${R.chance(0.6) ? '40,20,8' : '190,130,80'},${R.range(0.05, 0.2)})`; g.lineWidth = R.range(0.7, 2.6); const y = i * h + R.next() * h; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + w / 3, y + R.gauss() * 5, x + w / 1.5, y + R.gauss() * 5, x + w, y); g.stroke(); }
+        g.fillStyle = 'rgba(20,10,4,.6)'; g.fillRect(x, i * h, 2.5, h);
+        x += w;
+      }
+      g.fillStyle = 'rgba(20,10,4,.55)'; g.fillRect(0, i * h, 1024, 2.5);
+    }
+  }),
+  terrazzo: () => paint(1024, 1024, (g) => {
+    g.fillStyle = '#d6d6d4';
+    g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 2600; i++) {
+      const x = R.next() * 1024, y = R.next() * 1024, r = R.range(2, 9), a = R.next() * 6;
+      g.fillStyle = R.pick(['#a9acad', '#8a8d90', '#efefed', '#c4bfb4', '#55585c', '#d8a08a']);
+      g.beginPath(); for (let k = 0; k < 5; k++) { const t = a + (k / 5) * 6.283, q = r * R.range(0.6, 1.1); g[k ? 'lineTo' : 'moveTo'](x + Math.cos(t) * q, y + Math.sin(t) * q); } g.fill();
+    }
+    g.strokeStyle = 'rgba(120,122,124,.8)'; g.lineWidth = 3; g.strokeRect(0, 0, 1024, 1024); g.beginPath(); g.moveTo(512, 0); g.lineTo(512, 1024); g.moveTo(0, 512); g.lineTo(1024, 512); g.stroke();
+  }),
+  herring: () => paint(1024, 1024, (g) => {
+    g.fillStyle = '#a9824f';
+    g.fillRect(0, 0, 1024, 1024);
+    const w = 64, l = 256;
+    for (let j = -6; j < 22; j++) for (let i = -6; i < 10; i++) for (const k of [0, 1]) {
+      g.save();
+      g.translate(i * 256 + (j % 4) * 64, j * 64);
+      if (k) { g.translate(l, 0); g.rotate(Math.PI / 2); g.translate(0, 0); }
+      g.fillStyle = `hsl(${32 + ((i * 7 + j * 3 + 90) % 4)} 38% ${46 + ((i * 5 + j * 11 + 200) % 9) * 1.3}%)`;
+      g.fillRect(0, 0, l, w);
+      g.fillStyle = 'rgba(70,42,16,.12)'; for (let q = 1; q < 5; q++) g.fillRect(6, q * 13 + ((i + j) % 3) * 2, l - 12, 1.6);
+      g.strokeStyle = 'rgba(66,40,16,.55)'; g.lineWidth = 2; g.strokeRect(0, 0, l, w);
+      g.restore();
+    }
+  }),
+};
+/** Walls: upper colour, lower colour and the two stripes between them. */
+function plainWall([up, low, s1, s2]: string[], h: number, luxe: boolean) {
+  return paint(512, 1024, (g) => {
+    const y = (m: number) => 1024 * (1 - m / h);
+    g.fillStyle = up;
+    g.fillRect(0, 0, 512, 1024);
+    g.fillStyle = low;
+    g.fillRect(0, y(1.05), 512, 1024);
+    if (luxe) {
+      // panelling with a thin gold line
+      g.strokeStyle = 'rgba(120,96,56,.35)'; g.lineWidth = 3;
+      g.strokeRect(36, y(2.9), 440, y(1.25) - y(2.9)); g.strokeRect(36, y(0.93), 440, y(0.2) - y(0.93));
+      g.fillStyle = s1; g.fillRect(0, y(1.08), 512, 7);
+    } else if (s1 !== up) { g.fillStyle = s1; g.fillRect(0, y(1.17), 512, y(1.05) - y(1.17)); g.fillStyle = s2; g.fillRect(0, y(1.2), 512, y(1.17) - y(1.2)); }
+    speckle(g, 0, 0, 512, 1024, 2600, ['rgba(255,255,255,.06)', 'rgba(0,0,0,.035)'], 3);
+  });
+}
 function wallTexture() {
   return paint(512, 1024, (g) => {
     const y = (m: number) => 1024 * (1 - m / 3.4);
@@ -64,9 +140,9 @@ function wallTexture() {
     speckle(g, 0, 0, 512, 1024, 2600, ['rgba(255,255,255,.07)', 'rgba(0,0,0,.035)'], 3);
   });
 }
-function woodTexture() {
+function woodTexture(base = '#b5814f') {
   return paint(512, 512, (g) => {
-    g.fillStyle = '#b5814f';
+    g.fillStyle = base;
     g.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 170; i++) {
       const y = R.next() * 512;
@@ -140,7 +216,7 @@ function streetTexture() {
 }
 
 /** 4x8 cells of 512x256. Wide signs only show the middle band of their cell. */
-function drawSigns(g: CanvasRenderingContext2D, sale: TagColor) {
+function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[], theme?: Theme) {
   const text = (s: string, font: keyof typeof F, size: number, col: string, x: number, y: number, max = 470) => {
     g.font = F[font].replace('$', String(size));
     const w = g.measureText(s).width;
@@ -179,6 +255,25 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor) {
         g.fillStyle = '#7c2f24';
         g.beginPath(); g.moveTo(cx - 30, cy + 90); g.lineTo(cx + 45, cy); g.lineTo(cx + 100, cy + 90); g.fill();
         text('GET OUTSIDE', 'narrow', 30, '#f2dcae', cx, y0 + 232, 170);
+      } else if (k === 5) {
+        bg('#f0b52a');
+        text('NO RETURNS', 'heavy', 74, '#26282c', cx, cy - 58);
+        text('NO REFUNDS', 'heavy', 74, '#26282c', cx, cy + 14);
+        text('no idea what is in there either', 'narrow', 34, '#26282c', cx, cy + 82);
+      } else if (k === 6) {
+        bg('#1d1d20');
+        g.strokeStyle = '#e3c27a'; g.lineWidth = 3; g.strokeRect(x0 + 20, y0 + 20, 472, 216);
+        text('Loved once,', 'didone', 58, '#e3c27a', cx, cy - 32);
+        text('worth it twice.', 'didone', 58, '#e3c27a', cx, cy + 36);
+      } else if (k === 7) {
+        bg('#1b1430');
+        for (let r = 0; r < 26; r++) { g.fillStyle = `hsl(${270 + r * 4} 70% ${40 + r}%)`; g.beginPath(); g.moveTo(cx - 90 + r * 7, y0 + 60); g.lineTo(cx - 84 + r * 7, y0 + 60); g.lineTo(cx - 4 + (r - 13) * 1.2, cy + 60); g.fill(); }
+        text('WORLD TOUR', 'cond', 40, '#ffd24a', cx, y0 + 34, 180);
+        text('1994', 'cond', 70, '#ffd24a', cx, y0 + 214, 180);
+      } else if (k === 8) {
+        bg('#d8301f');
+        text('DEADSTOCK', 'futuraIt', 84, '#ffffff', cx, cy - 34);
+        text('OR DEAD WRONG', 'futuraIt', 54, '#17181a', cx, cy + 44);
       } else {
         bg('#b5452f');
         for (let r = 0; r < 12; r++) { g.fillStyle = r % 2 ? '#e8c48a' : '#d97a3a'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 190, (r / 12) * 6.283, ((r + 1) / 12) * 6.283); g.fill(); }
@@ -196,10 +291,10 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor) {
       text(s.split(' ')[0], 'cond', 150, '#7c2f24', cx - 85, cy + 6);
       text('BIN', 'cond', 92, '#7c2f24', cx + 125, cy + 8);
     } else if (s === 'ALL SALES FINAL') {
-      bg('#efe3c6');
-      text('SECOND CHANCES', 'western', 58, '#7c2f24', cx, cy - 6, 490);
-      text('thrift store · est. 1978', 'script', 30, '#5b7f78', cx, cy + 36);
-    } else if (s === 'DESIGNER CASE') {
+      bg(theme?.nameBg ?? '#efe3c6');
+      text(theme?.name ?? 'SECOND CHANCES', (theme?.font ?? 'western') as keyof typeof F, theme ? 62 : 58, theme?.nameInk ?? '#7c2f24', cx, cy - 6, 490);
+      text(theme?.tag ?? 'thrift store · est. 1978', 'script', 30, theme?.nameInk ?? '#5b7f78', cx, cy + 36);
+    } else if (['DESIGNER CASE', 'THE VAULT', 'HOLY GRAILS', 'DEADSTOCK'].includes(s)) {
       bg('#1d1d20');
       text(s, 'didone', 60, '#e3c27a', cx, cy);
     } else if (s === 'EXIT') {
@@ -209,9 +304,9 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor) {
       bg('#fff8e6');
       text(s, 'marker', 110, '#3a2b16', cx, cy);
     } else {
-      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS'].includes(s);
-      bg(teal ? '#2f4d59' : '#7c2f24');
-      text(s, 'narrow', 80, '#f8ecd0', cx, cy + 4, 480);
+      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS', 'KICKS', 'BELTS & BITS', 'HANDBAGS', 'SHOULDER BAGS', 'SILK & JEWELRY', 'FRESH IN', 'USED PAIRS'].includes(s);
+      bg(theme ? (teal ? theme.sign2 : theme.sign) : teal ? '#2f4d59' : '#7c2f24');
+      text(s, theme?.font === 'didone' ? 'didone' : 'narrow', theme?.font === 'didone' ? 58 : 80, theme?.ink ?? '#f8ecd0', cx, cy + 4, 480);
     }
     g.restore();
   });
@@ -221,26 +316,35 @@ export class Store {
   readonly group = new THREE.Group();
   private signs!: THREE.CanvasTexture;
   env!: THREE.Texture;
+  private junk: { dispose(): void }[] = [];
+  constructor(readonly shop: Shop) {}
+  /** Off to another store: give the memory back. */
+  dispose(scene: THREE.Scene) {
+    scene.remove(this.group);
+    this.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    for (const j of this.junk) j.dispose();
+  }
 
   async load(base: string, renderer: THREE.WebGLRenderer, scene: THREE.Scene, sale: TagColor, tick: () => void) {
     const [glb, lm] = await Promise.all([
-      new GLTFLoader().loadAsync(`${base}models/store.glb`).then((g) => (tick(), g)),
-      new THREE.TextureLoader().loadAsync(`${base}models/lightmap.jpg`).then((t) => (tick(), t)),
+      new GLTFLoader().loadAsync(`${base}models/store${this.shop.files}.glb`).then((g) => (tick(), g)),
+      new THREE.TextureLoader().loadAsync(`${base}models/lightmap${this.shop.files}.jpg`).then((t) => (tick(), t)),
     ]);
     lm.flipY = false;
     lm.colorSpace = THREE.SRGBColorSpace;
     lm.channel = 1;
     lm.anisotropy = 4;
-    this.signs = paint(2048, 2048, (g) => drawSigns(g, sale), false);
+    const theme = this.shop.layout.theme, H = this.shop.layout.room.h;
+    this.signs = paint(2048, 2048, (g) => drawSigns(g, sale, this.shop.signs, theme), false);
     this.signs.flipY = false;
-    const lit = { lightMap: lm, lightMapIntensity: 4 * Math.PI * 1.12 };
+    const lit = { lightMap: lm, lightMapIntensity: 4 * Math.PI * 1.12 * (theme?.gain ?? 1) };
     const tex = (t: THREE.Texture, sx: number, sy = sx) => (t.repeat.set(sx, sy), t);
     // glTF flips v, so world-space UVs come back as 1 - y
-    const wall = wallTexture();
+    const wall = theme ? plainWall(theme.wall, H, theme.font === 'didone') : wallTexture();
     wall.flipY = false;
-    wall.repeat.set(1 / 1.7, 1 / 3.4);
-    wall.offset.y = 1 - 1 / 3.4;
-    const floor = new THREE.MeshStandardMaterial({ map: tex(floorTexture(), 1 / 2.4), roughness: 0.32, ...lit, envMapIntensity: 0.5 });
+    wall.repeat.set(1 / 1.7, 1 / H);
+    wall.offset.y = 1 - 1 / H;
+    const floor = new THREE.MeshStandardMaterial({ map: tex(theme ? FLOORS[theme.floor]() : floorTexture(), 1 / 2.4), roughness: 0.32, ...lit, envMapIntensity: 0.5 });
     // the floor is lit by the bake alone; it only borrows reflections from the environment
     floor.onBeforeCompile = (s) => {
       s.fragmentShader = s.fragmentShader
@@ -251,14 +355,17 @@ export class Store {
       vc: new THREE.MeshBasicMaterial({ vertexColors: true, ...lit }),
       floor,
       wall: new THREE.MeshBasicMaterial({ map: wall, ...lit }),
-      ceiling: new THREE.MeshBasicMaterial({ map: tex(ceilingTexture(), 1 / 1.2), ...lit }),
-      wood: new THREE.MeshBasicMaterial({ map: tex(woodTexture(), 1 / 0.9), ...lit }),
+      ceiling: new THREE.MeshBasicMaterial({ ...(theme && theme.ceiling !== 'tiles' ? { color: theme.ceiling === 'open' ? '#b9bcbd' : '#f6f1e8' } : { map: tex(ceilingTexture(), 1 / 1.2) }), ...lit }),
+      wood: new THREE.MeshBasicMaterial({ map: tex(woodTexture(theme?.wood), 1 / 0.9), ...lit }),
       chrome: new THREE.MeshStandardMaterial({ color: '#d5d8dc', metalness: 1, roughness: 0.22, envMapIntensity: 1.25 }),
       sign: new THREE.MeshBasicMaterial({ map: this.signs, ...lit }),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.3, 2.1) }),
       sky: new THREE.MeshBasicMaterial({ map: streetTexture(), color: new THREE.Color(1.5, 1.45, 1.35) }),
       glass: new THREE.MeshStandardMaterial({ color: '#dfeef2', transparent: true, opacity: 0.13, roughness: 0.02, depthWrite: false }),
     };
+    for (const m of Object.values(M)) { this.junk.push(m); const t = (m as THREE.MeshBasicMaterial).map; if (t) this.junk.push(t); }
+    this.junk.push(lm);
+    if (theme?.tint) for (const k of ['vc', 'floor', 'wall', 'ceiling', 'wood']) (M[k] as THREE.MeshBasicMaterial).color.multiply(new THREE.Color(...(theme.tint as [number, number, number])));
     glb.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const name = (o.material as THREE.Material).name;
@@ -282,14 +389,16 @@ export class Store {
     renderer.toneMapping = tone;
     scene.remove(cube);
     const pm = new THREE.PMREMGenerator(renderer);
-    this.env = pm.fromCubemap(rt.texture).texture;
+    const baked = pm.fromCubemap(rt.texture);
+    this.env = baked.texture;
+    this.junk.push(baked);
     rt.dispose();
     pm.dispose();
     scene.environment = this.env;
   }
 
   setSale(c: TagColor) {
-    drawSigns((this.signs.image as HTMLCanvasElement).getContext('2d')!, c);
+    drawSigns((this.signs.image as HTMLCanvasElement).getContext('2d')!, c, this.shop.signs, this.shop.layout.theme);
     this.signs.needsUpdate = true;
   }
 }

@@ -178,6 +178,47 @@ input[type=range] { width: 100%; height: 34px; accent-color: var(--brick); }
 .empty { text-align: center; padding: 50px 14px; }
 .empty b { font: 700 21px/1.2 var(--sign); color: var(--ink); display: block; margin-bottom: 6px; }
 
+/* ---- maps ---- */
+#mini { position: absolute; right: 14px; bottom: 14px; width: 188px; min-height: 0; padding: 0; border-radius: 10px; overflow: hidden; border: 3px solid rgba(34, 26, 21, .82); background: rgba(34, 26, 21, .82); }
+#mini canvas { width: 100%; display: block; }
+#mini span { display: block; min-height: 22px; font: 700 14px/22px var(--sign); color: #f6edd6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+#mini:hover { border-color: var(--mustard); }
+#map { position: absolute; inset: 0; margin: auto; width: min(1040px, calc(100vw - 28px)); height: max-content; max-height: calc(100dvh - 28px); background: #fbf7ee; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 8, 3, .55); overflow: hidden; display: flex; flex-direction: column; animation: up .25s ease-out; }
+#map header { display: flex; gap: 6px; padding: 12px 12px 10px 16px; flex: none; }
+#map header span { flex: 1; }
+#map header button { font: 700 18px/1 var(--sign); }
+#map header button.on { background: var(--brick); color: #fff6e6; }
+.town { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr); min-height: 0; overflow-y: auto; }
+.town svg { width: 100%; height: 100%; max-height: calc(100dvh - 100px); display: block; background: #e9ddbf; }
+.pin { cursor: pointer; }
+.pin .h { transition: transform .15s; }
+.pin:hover .h, .pin.on .h { transform: scale(1.18); }
+.pin text { font: 700 3.5px var(--sign); text-anchor: middle; fill: #2a211b; paint-order: stroke; stroke: #fffaf0; stroke-width: 1; }
+.pin.on text { fill: #9c3a2a; }
+.about { padding: 4px 20px 20px; }
+.about p { margin: 0 0 10px; font-size: 15px; color: var(--soft); }
+.about .kind { display: flex; justify-content: space-between; font: 700 15px/1.2 var(--sign); margin: 6px 0 2px; }
+.about .kind span { color: var(--green); font-size: 18px; } .about .kind i { font-style: normal; color: #d6c9ab; }
+.about h3 { font: 400 32px/1.05 var(--big); margin: 0 0 8px; color: var(--ink); }
+.about .known { color: var(--ink); } .about .known b { display: block; font: 700 15px/1.3 var(--sign); color: var(--soft); }
+.about ul { list-style: none; padding: 0; margin: 0 0 14px; }
+.about li { display: grid; grid-template-columns: 74px 1fr 122px; gap: 8px; align-items: center; font-size: 14px; padding: 3px 0; }
+.about li b { font: 700 15px/1 var(--sign); } .about li span { text-align: right; color: var(--soft); }
+.about li i { height: 9px; border-radius: 5px; background: #e9dcc0; position: relative; overflow: hidden; }
+.about li i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); border-radius: 5px; }
+.about > button { width: 100%; height: 52px; font-size: 17px; }
+.about .warn { margin: 10px 0 0; color: #9c3a2a; font-weight: 600; }
+.plan { overflow: auto; padding: 0 14px; } .plan svg { width: 100%; min-width: 720px; max-height: calc(100dvh - 150px); display: block; }
+.plan text { font-family: var(--sign); font-weight: 700; text-anchor: middle; fill: #3a2d23; } .plan .n { fill: #fff; }
+.key { margin: 8px 18px 14px; font-size: 14px; color: var(--soft); }
+#ride { position: absolute; inset: 0; background: #2a1d15; color: #fbf1da; display: grid; align-content: center; justify-items: start; padding: clamp(24px, 8vw, 110px); }
+#ride h2 { font: 400 clamp(52px, 10vw, 120px)/.95 var(--big); margin: 4px 0 14px; } #ride p { margin: 0 0 22px; font-size: 18px; max-width: 30em; } #ride p:first-child { margin: 0; font: 700 20px/1.2 var(--sign); color: var(--mustard); }
+.touch #mini { top: 84px; bottom: auto; right: 10px; width: 118px; }
+@media (max-width: 760px) {
+  #map { inset: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .town { display: block; } .town svg { height: auto; max-height: 52vh; }
+}
+
 /* ---- the guide ---- */
 #guide { position: absolute; inset: 14px 14px 14px auto; width: min(620px, calc(100vw - 28px)); background: #fbf7ee; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 8, 3, .55); display: flex; flex-direction: column; overflow: hidden; animation: up .25s ease-out; }
 #guide header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 20px; }

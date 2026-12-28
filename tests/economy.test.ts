@@ -3,10 +3,13 @@ import { BRANDS } from '../src/data/brands';
 import { CATALOG, DESIGN, SECTION } from '../src/data/catalog';
 import SIGNS from '../src/data/signs.json';
 import { counterOffer, payout, worth } from '../src/sim/market';
+import { containersOf, SHOPS } from '../src/data/shops';
 import { Rng } from '../src/sim/rng';
-import { CONTAINERS, Game } from '../src/sim/state';
+import { CONTAINERS, Game, type Save } from '../src/sim/state';
 import { rarityOf } from '../src/data/item';
 import { perDay, priceToday, saleColor } from '../src/sim/stock';
+
+const inStore = (shop: string, s: Save) => containersOf(shop).flatMap((c) => s.stock[c.id]);
 
 describe('catalogue', () => {
   it('has unique ids, real brands and sane values', () => {
@@ -29,7 +32,7 @@ describe('catalogue', () => {
 describe('stock', () => {
   it('is mostly junk with the odd grail', () => {
     const n = { filler: 0, mid: 0, hype: 0, grail: 0 };
-    for (let s = 1; s <= 60; s++) for (const c of CONTAINERS) if (c.kind !== 'case') for (const i of Game.fresh(s).stock[c.id]) if (i) n[DESIGN[i.design].tier]++;
+    for (let s = 1; s <= 60; s++) for (const c of containersOf('second')) if (c.kind !== 'case') for (const i of Game.fresh(s).stock[c.id]) if (i) n[DESIGN[i.design].tier]++;
     const all = n.filler + n.mid + n.hype + n.grail;
     expect(n.filler / all).toBeGreaterThan(0.68);
     expect(n.hype / all).toBeLessThan(0.06);
@@ -149,13 +152,13 @@ describe('selling', () => {
   it('never lets one label take over the shop', () => {
     for (let k = 0; k < 30; k++) {
       const n: Record<string, number> = {};
-      for (const i of Object.values(Game.fresh(k * 31 + 2).stock).flat()) if (i && DESIGN[i.design].tier !== 'filler') n[i.brand] = (n[i.brand] ?? 0) + 1;
+      for (const i of inStore('second', Game.fresh(k * 31 + 2))) if (i && DESIGN[i.design].tier !== 'filler') n[i.brand] = (n[i.brand] ?? 0) + 1;
       expect(Math.max(...Object.values(n)), JSON.stringify(n)).toBeLessThanOrEqual(7);
     }
   });
   it('makes every rarity as rare as it says', () => {
     const N = 250, seen: Record<string, number> = {};
-    for (let k = 0; k < N; k++) for (const i of Object.values(Game.fresh(k * 613 + 9).stock).flat()) if (i) seen[i.design] = (seen[i.design] ?? 0) + 1;
+    for (let k = 0; k < N; k++) for (const i of inStore('second', Game.fresh(k * 613 + 9))) if (i) seen[i.design] = (seen[i.design] ?? 0) + 1;
     const group = (r: string) => CATALOG.filter((d) => rarityOf(d) === r), mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
     const total = (r: string) => group(r).reduce((t, d) => t + perDay(d), 0);
     for (const r of ['common', 'rare', 'epic', 'legendary']) {
@@ -165,11 +168,51 @@ describe('selling', () => {
       expect(real / total(r), `${r}: ${real} against ${total(r)}`).toBeLessThan(1.15);
     }
     // a typical piece gets scarcer with every step up, and nothing is out of reach
-    const typical = ['common', 'rare', 'epic', 'legendary', 'grail'].map((r) => mid(group(r).map(perDay)));
+    const typical = ['common', 'rare', 'epic', 'legendary', 'grail'].map((r) => mid(group(r).map((d) => perDay(d))));
     for (let i = 1; i < typical.length; i++) expect(typical[i], typical.join(' > ')).toBeLessThan(typical[i - 1]);
     // no single rare or epic piece is everywhere
-    expect(Math.max(...group('rare').map(perDay))).toBeLessThan(0.8);
-    expect(Math.max(...group('epic').map(perDay))).toBeLessThan(0.2);
-    expect(Math.min(...CATALOG.map(perDay))).toBeGreaterThan(0.0003);
+    expect(Math.max(...group('rare').map((d) => perDay(d)))).toBeLessThan(0.8);
+    expect(Math.max(...group('epic').map((d) => perDay(d)))).toBeLessThan(0.2);
+    expect(Math.min(...CATALOG.map((d) => perDay(d)))).toBeGreaterThan(0.0003);
+  });
+  it('gives every store its own character', () => {
+    const N = 60, n: Record<string, Record<string, number>> = {}, ask: Record<string, number[]> = {}, brands: Record<string, Set<string>> = {};
+    for (let k = 0; k < N; k++) {
+      const s = Game.fresh(k * 97 + 4);
+      for (const { id } of SHOPS) for (const i of inStore(id, s)) if (i) {
+        const d = DESIGN[i.design], r = rarityOf(d);
+        (n[id] ??= {})[r] = (n[id][r] ?? 0) + 1 / N;
+        if (r !== 'common') (ask[id] ??= []).push(i.price / d.value);
+        if (r === 'grail') (brands[id] ??= new Set()).add(d.brands[0]);
+      }
+    }
+    const named = (id: string) => (n[id].epic ?? 0) + (n[id].legendary ?? 0) + (n[id].grail ?? 0), mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
+    // cheap bins almost never pay off, the boutique always has something and charges for it
+    expect(named('outlet')).toBeLessThan(1.2);
+    expect(named('encore')).toBeGreaterThan(40);
+    expect(n.encore.common ?? 0).toBe(0);
+    expect(mid(ask.outlet)).toBeLessThan(0.1);
+    expect(mid(ask.second)).toBeLessThan(mid(ask.rewind));
+    expect(mid(ask.rewind)).toBeLessThan(mid(ask.encore));
+    // and they hunt different grails
+    expect(brands.encore.has('hermes') || brands.encore.has('chanel') || brands.encore.has('dior')).toBe(true);
+    expect([...brands.rewind].some((b) => ['hermes', 'chanel', 'dior'].includes(b))).toBe(false);
+    expect([...brands.sole].every((b) => ['nike', 'offwhite', 'cactusjack'].includes(b))).toBe(true);
+    // every piece can be found somewhere, and the case and shelves are never short of candidates
+    expect(CATALOG.filter((d) => !SHOPS.some((s) => perDay(d, s.id) > 0))).toEqual([]);
+  });
+  it('charges the bus fare and leaves unpaid things behind', () => {
+    const g = new Game(Game.fresh(5)), c = containersOf('second')[0], k = g.s.stock[c.id].findIndex(Boolean);
+    g.take(c.id, k);
+    expect(g.travel('encore')).toBe(true);
+    expect([g.s.at, g.s.cash, g.s.bag.length]).toEqual(['encore', 35, 0]);
+    expect(g.s.stock[c.id][k]).toBeTruthy();
+    expect(g.travel('encore')).toBe(false);
+    g.s.cash = 1;
+    expect(g.travel('rewind')).toBe(false);
+    // there is always a way back
+    expect(g.travel('second')).toBe(true);
+    const firm = inStore('encore', g.s).find(Boolean)!;
+    expect([1, 2, 3, 4, 5].map((d) => priceToday(firm, d))).toEqual(Array(5).fill(firm.price));
   });
 });

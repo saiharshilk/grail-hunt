@@ -1,11 +1,10 @@
-import LAYOUT from '../data/layout.json';
 import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
 import { CONDITION, FLAW_TEXT, rarityOf, TAG_HEX, type Item } from '../data/item';
-import type { Design, Section } from '../data/types';
+import { CONTAINERS, containersOf, SHOP, SHOPS, type Container } from '../data/shops';
 import { counterOffer, newTrends, payout, stepTrends, tickListing, type Listing, type MarketEvent, type Offer, type Trends } from './market';
 import { Rng } from './rng';
-import { BIN_LUCK, BIN_SECTIONS, crowd, FILL, priceToday, rollCase, rollFor } from './stock';
+import { crowd, priceToday, roll } from './stock';
 
 export interface Owned { item: Item; paid: number; day: number }
 export interface Save {
@@ -13,6 +12,8 @@ export interface Save {
   seed: number;
   day: number;
   cash: number;
+  /** the store you are in */
+  at: string;
   capacity: number;
   stock: Record<string, (Item | null)[]>;
   /** in hand, not paid for yet */
@@ -36,13 +37,7 @@ export const BAGS = [
 const KEY = 'grail-hunt-save';
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export interface Container { id: string; kind: 'rack' | 'bin' | 'shelf' | 'case'; slots: number; sections: Section[]; price?: number; fill: number }
-export const CONTAINERS: Container[] = [
-  ...LAYOUT.racks.map((r): Container => ({ id: r.id, kind: 'rack', slots: r.slots, sections: [r.section as Section], fill: FILL.rack })),
-  ...LAYOUT.bins.map((b): Container => ({ id: b.id, kind: 'bin', slots: b.slots, sections: BIN_SECTIONS, price: b.price, fill: 1 })),
-  ...LAYOUT.shelves.map((s): Container => ({ id: s.id, kind: 'shelf', slots: s.levels.length * s.per, sections: [s.kind as Section], fill: FILL.shelf })),
-  { id: LAYOUT.case.id, kind: 'case', slots: LAYOUT.case.slots, sections: [], fill: 1 },
-];
+export { CONTAINERS, type Container };
 
 const num = (v: unknown, or: number, lo = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, v) : or);
 const list = <T>(v: unknown): T[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []) as T[];
@@ -78,7 +73,7 @@ export function repair(x: unknown): Save | undefined {
   const stock: Save['stock'] = {};
   for (const c of CONTAINERS) {
     const a = old[c.id];
-    stock[c.id] = Array.isArray(a) && a.length === c.slots ? a.map((i) => once(piece(i))) : Array.from({ length: c.slots }, () => (r.chance(c.fill) ? Game.roll(c, r) : null));
+    stock[c.id] = Array.isArray(a) && a.length === c.slots ? a.map((i) => once(piece(i))) : Array.from({ length: c.slots }, () => (r.chance(c.fill) ? roll(r, c) : null));
   }
   // bag pieces go back to an empty slot on checkout regret, so they need one that exists
   const bag = list<Save['bag'][number]>(o.bag).flatMap((b) => { const item = stock[b.from] && b.slot >= 0 && b.slot < stock[b.from].length && !stock[b.from][b.slot] ? once(piece(b.item)) : null; return item ? [{ item, from: b.from, slot: b.slot }] : []; });
@@ -86,7 +81,7 @@ export function repair(x: unknown): Save | undefined {
   for (const k of Object.keys(fresh)) fresh[k] = Math.min(1.6, num(t[k], fresh[k], 0.65));
   const st = (o.stats && typeof o.stats === 'object' ? o.stats : {}) as Partial<Save['stats']>;
   return {
-    v: 1, seed, day, cash: r2(num(o.cash, 40)), capacity: [6, ...BAGS.map((b) => b.capacity)].includes(o.capacity as number) ? o.capacity! : 6, stock, bag, closet, listings, trends: fresh,
+    v: 1, seed, day, cash: r2(num(o.cash, 40)), at: SHOP[o.at as string] ? o.at! : 'second', capacity: [6, ...BAGS.map((b) => b.capacity)].includes(o.capacity as number) ? o.capacity! : 6, stock, bag, closet, listings, trends: fresh,
     news: o.news && BRANDS[o.news.brand] ? { brand: o.news.brand, up: !!o.news.up } : undefined, read: words(o.read), found: [...new Set(Array.isArray(o.found) ? words(o.found) : [...closet, ...listings].map((c) => c.item.design))].filter((d) => DESIGN[d]), loose: words(o.loose),
     stats: { spent: num(st.spent, 0), earned: num(st.earned, 0), sold: num(st.sold, 0), bought: num(st.bought, 0), grails: num(st.grails, 0), best: st.best && typeof st.best.name === 'string' ? { name: st.best.name, profit: typeof st.best.profit === 'number' ? st.best.profit : 0 } : undefined },
   };
@@ -101,14 +96,9 @@ export class Game {
   }
   static fresh(seed = Math.floor(Math.random() * 1e9)): Save {
     const r = new Rng(seed);
-    const s: Save = { v: 1, seed, day: 1, cash: 40, capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], found: [], loose: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
-    const mix = crowd({});
-    for (const c of CONTAINERS) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? mix.add(Game.roll(c, r, mix.odds)) : null));
+    const s: Save = { v: 1, seed, day: 1, cash: 40, at: 'second', capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], found: [], loose: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
+    for (const { id } of SHOPS) { const mix = crowd(id, {}); for (const c of containersOf(id)) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? mix.add(roll(r, c, mix.odds)) : null)); }
     return s;
-  }
-  static roll(c: Container, r: Rng, odds?: (d: Design) => number) {
-    // bins are what the racks did not want, so less good stuff, but nobody checked the price
-    return c.kind === 'case' ? rollCase(r, odds) : rollFor(r, c.sections, { crowd: odds, price: c.price, luck: c.kind === 'bin' ? BIN_LUCK : 1 });
   }
   static load(): Save | undefined {
     try {
@@ -218,6 +208,16 @@ export class Game {
     return out;
   }
 
+  /** Take the bus. Anything not paid for stays behind. */
+  travel(id: string) {
+    const to = SHOP[id];
+    if (!to || id === this.s.at || this.s.cash < to.fare) return false;
+    for (const b of [...this.s.bag]) this.putBack(b.item.uid);
+    this.s.cash = r2(this.s.cash - to.fare);
+    this.s.at = id;
+    return true;
+  }
+
   // ---- the day ----
   endDay() {
     for (const b of [...this.s.bag]) this.putBack(b.item.uid);
@@ -231,8 +231,7 @@ export class Game {
     s.news = t.news;
     // first decide what stays, so the new pieces fit in around it
     for (const c of CONTAINERS) s.stock[c.id] = s.stock[c.id].map((i) => (i && this.rng.chance(c.kind === 'case' ? 0.7 : 0.42) ? i : null));
-    const mix = crowd(s.stock);
-    for (const c of CONTAINERS) s.stock[c.id] = s.stock[c.id].map((i) => i ?? (this.rng.chance(c.fill) ? mix.add(Game.roll(c, this.rng, mix.odds)) : null));
+    for (const { id } of SHOPS) { const mix = crowd(id, s.stock); for (const c of containersOf(id)) s.stock[c.id] = s.stock[c.id].map((i) => i ?? (this.rng.chance(c.fill) ? mix.add(roll(this.rng, c, mix.odds)) : null)); }
     const here = new Set(Object.values(s.stock).flatMap((a) => a.map((i) => i?.uid)));
     s.read = s.read.filter((u) => here.has(u));
     s.loose = s.loose.filter((u) => here.has(u));

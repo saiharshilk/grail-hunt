@@ -1,0 +1,345 @@
+{
+ "room": {
+  "w": 15,
+  "d": 13,
+  "h": 3.2
+ },
+ "railY": 1.62,
+ "racks": [
+  {
+   "id": "rewind-rack0",
+   "x": -4.4,
+   "z": -3.3,
+   "len": 2.7,
+   "slots": 13,
+   "section": "jackets",
+   "sections": [
+    "jackets"
+   ],
+   "sign": "JACKETS"
+  },
+  {
+   "id": "rewind-rack1",
+   "x": -0.6,
+   "z": -3.3,
+   "len": 2.7,
+   "slots": 13,
+   "section": "hoodies",
+   "sections": [
+    "hoodies",
+    "sweats"
+   ],
+   "sign": "SWEATS & HOODIES"
+  },
+  {
+   "id": "rewind-rack2",
+   "x": -4.4,
+   "z": -1.0,
+   "len": 2.7,
+   "slots": 13,
+   "section": "tees",
+   "sections": [
+    "tees"
+   ],
+   "sign": "BAND & TOUR TEES"
+  },
+  {
+   "id": "rewind-rack3",
+   "x": -0.6,
+   "z": -1.0,
+   "len": 2.7,
+   "slots": 13,
+   "section": "tees",
+   "sections": [
+    "tees",
+    "shirts2"
+   ],
+   "sign": "JERSEYS & TEES"
+  },
+  {
+   "id": "rewind-rack4",
+   "x": -4.4,
+   "z": 1.3,
+   "len": 2.7,
+   "slots": 13,
+   "section": "denim",
+   "sections": [
+    "denim",
+    "shorts"
+   ],
+   "sign": "DENIM"
+  },
+  {
+   "id": "rewind-rack5",
+   "x": -0.6,
+   "z": 1.3,
+   "len": 2.7,
+   "slots": 13,
+   "section": "pants",
+   "sections": [
+    "pants",
+    "shirts"
+   ],
+   "sign": "WORKWEAR"
+  }
+ ],
+ "bins": [],
+ "shelves": [
+  {
+   "id": "rewind-shoes0",
+   "kind": "shoes",
+   "x": -1.0,
+   "z": -6.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "KICKS",
+   "top": 1.95
+  },
+  {
+   "id": "rewind-hats0",
+   "kind": "hats",
+   "x": 2.0,
+   "z": -6.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.55,
+    1.0,
+    1.45
+   ],
+   "per": 6,
+   "sign": "HATS",
+   "top": 1.95
+  },
+  {
+   "id": "rewind-acc0",
+   "kind": "accessories",
+   "x": 7.2,
+   "z": -3.0,
+   "rot": -90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.5,
+    0.95,
+    1.4
+   ],
+   "per": 5,
+   "sign": "BELTS & BITS",
+   "top": 1.95
+  }
+ ],
+ "case": {
+  "id": "rewind-case0",
+  "x": 6.9,
+  "z": 0.6,
+  "rot": -90,
+  "w": 2.6,
+  "d": 0.6,
+  "slots": 5,
+  "sign": "HOLY GRAILS"
+ },
+ "counter": {
+  "x": -4.7,
+  "z": 3.9,
+  "w": 3.0,
+  "d": 0.8
+ },
+ "door": {
+  "x": 4.4,
+  "w": 1.8
+ },
+ "spawn": {
+  "x": 4.2,
+  "z": 5.1,
+  "yaw": 0.5
+ },
+ "windows": [
+  [
+   -6.8,
+   -3.6
+  ],
+  [
+   -2.6,
+   1.6
+  ]
+ ],
+ "aisles": [
+  -4.6,
+  -2.15,
+  0.15,
+  2.6
+ ],
+ "links": [
+  1.9,
+  -6.6
+ ],
+ "walk": [
+  -5.6,
+  0.9
+ ],
+ "blocks": [
+  [
+   -5.0,
+   -6.05,
+   2.8,
+   0.8
+  ],
+  [
+   6.3,
+   5.6,
+   0.9,
+   0.9
+  ],
+  [
+   5.6,
+   -5.9,
+   1.7,
+   0.9
+  ]
+ ],
+ "theme": {
+  "floor": "planks",
+  "floorBase": "#8a5a38",
+  "wall": [
+   "#d9883a",
+   "#7a4a2c",
+   "#5e3620",
+   "#f0d49a"
+  ],
+  "wallBase": "#c98a4e",
+  "ceiling": "tiles",
+  "ceilingBase": "#e6dcc6",
+  "wood": "#8a5632",
+  "sign": "#5a2a6a",
+  "sign2": "#1f7a78",
+  "ink": "#ffe9a8",
+  "frame": "#5e3620",
+  "skirt": "#3f2616",
+  "back": "#a9764a",
+  "counter": "#5a2a6a",
+  "tub": "#1f5ad0",
+  "light": "#fff0d8",
+  "gain": 1.3,
+  "name": "REWIND VINTAGE",
+  "tag": "if it was cool in 1994",
+  "font": "bubbly",
+  "nameBg": "#5a2a6a",
+  "nameInk": "#ffd24a"
+ },
+ "decor": [
+  [
+   "crates",
+   -5.0,
+   -6.05
+  ],
+  [
+   "arcade",
+   6.3,
+   5.6
+  ],
+  [
+   "arcade",
+   5.2,
+   -5.95
+  ],
+  [
+   "arcade",
+   6.0,
+   -5.95
+  ],
+  [
+   "poster",
+   "POSTER0",
+   -7.49,
+   1.9,
+   -2.8,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "poster",
+   "POSTER3",
+   -7.49,
+   1.9,
+   -1.6,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "poster",
+   "POSTER7",
+   -7.49,
+   1.9,
+   -0.4,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "poster",
+   "POSTER2",
+   -7.49,
+   1.9,
+   0.8,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "poster",
+   "POSTER7",
+   7.49,
+   1.9,
+   3.2,
+   0.9,
+   1.2,
+   -90
+  ],
+  [
+   "name",
+   -5.0,
+   2.5,
+   -6.49,
+   3.2,
+   0.58,
+   0
+  ],
+  [
+   "rug",
+   4.2,
+   2.6,
+   2.6,
+   1.9,
+   "#7a2430",
+   "#d99f3a"
+  ],
+  [
+   "plant",
+   -7.0,
+   2.6,
+   0.8
+  ],
+  [
+   "bulbs",
+   -4.4,
+   -0.6
+  ],
+  [
+   "bulbs",
+   -0.6,
+   -0.6
+  ]
+ ]
+}

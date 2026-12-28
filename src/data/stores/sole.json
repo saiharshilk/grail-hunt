@@ -1,0 +1,308 @@
+{
+ "room": {
+  "w": 13,
+  "d": 11,
+  "h": 3.3
+ },
+ "railY": 1.62,
+ "racks": [
+  {
+   "id": "sole-rack0",
+   "x": -0.4,
+   "z": -1.4,
+   "len": 2.7,
+   "slots": 12,
+   "section": "hoodies",
+   "sections": [
+    "hoodies",
+    "sweats"
+   ],
+   "sign": "HOODIES"
+  },
+  {
+   "id": "sole-rack1",
+   "x": -0.4,
+   "z": 1.0,
+   "len": 2.7,
+   "slots": 12,
+   "section": "tees",
+   "sections": [
+    "tees"
+   ],
+   "sign": "TEES"
+  }
+ ],
+ "bins": [],
+ "shelves": [
+  {
+   "id": "sole-shoes0",
+   "kind": "shoes",
+   "x": -3.6,
+   "z": -5.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "RETROS",
+   "top": 1.95
+  },
+  {
+   "id": "sole-shoes1",
+   "kind": "shoes",
+   "x": -0.6,
+   "z": -5.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "RUNNERS",
+   "top": 1.95
+  },
+  {
+   "id": "sole-shoes2",
+   "kind": "shoes",
+   "x": 2.4,
+   "z": -5.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "SLIMS & SLIDES",
+   "top": 1.95
+  },
+  {
+   "id": "sole-shoes3",
+   "kind": "shoes",
+   "x": -6.2,
+   "z": -2.6,
+   "rot": 90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "FRESH IN",
+   "top": 1.95
+  },
+  {
+   "id": "sole-shoes4",
+   "kind": "shoes",
+   "x": -6.2,
+   "z": 0.5,
+   "rot": 90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "USED PAIRS",
+   "top": 1.95
+  },
+  {
+   "id": "sole-hats0",
+   "kind": "hats",
+   "x": 6.2,
+   "z": -2.8,
+   "rot": -90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.55,
+    1.0,
+    1.45
+   ],
+   "per": 6,
+   "sign": "HATS",
+   "top": 1.95
+  }
+ ],
+ "case": {
+  "id": "sole-case0",
+  "x": 5.95,
+  "z": 0.4,
+  "rot": -90,
+  "w": 2.6,
+  "d": 0.6,
+  "slots": 5,
+  "sign": "DEADSTOCK"
+ },
+ "counter": {
+  "x": -3.6,
+  "z": 3.4,
+  "w": 2.8,
+  "d": 0.8
+ },
+ "door": {
+  "x": 3.8,
+  "w": 1.8
+ },
+ "spawn": {
+  "x": 3.7,
+  "z": 4.2,
+  "yaw": 0.45
+ },
+ "windows": [
+  [
+   -5.8,
+   -2.8
+  ],
+  [
+   -1.8,
+   1.8
+  ]
+ ],
+ "aisles": [
+  -3.4,
+  -0.2,
+  2.2
+ ],
+ "links": [
+  3.4,
+  -4.2
+ ],
+ "walk": [
+  -1.6,
+  1.0
+ ],
+ "blocks": [
+  [
+   3.4,
+   -1.9,
+   0.6,
+   1.7
+  ],
+  [
+   5.9,
+   4.7,
+   0.9,
+   0.9
+  ],
+  [
+   5.4,
+   -5.0,
+   1.4,
+   0.9
+  ]
+ ],
+ "theme": {
+  "floor": "terrazzo",
+  "floorBase": "#cfd0cf",
+  "wall": [
+   "#eceded",
+   "#1f2124",
+   "#d8301f",
+   "#1f2124"
+  ],
+  "wallBase": "#d5d6d6",
+  "ceiling": "open",
+  "ceilingBase": "#8f9295",
+  "wood": "#d9d2c4",
+  "sign": "#17181a",
+  "sign2": "#d8301f",
+  "ink": "#ffffff",
+  "frame": "#17181a",
+  "skirt": "#17181a",
+  "back": "#f4f4f2",
+  "counter": "#17181a",
+  "tub": "#1f5ad0",
+  "light": "#f6f9ff",
+  "gain": 0.82,
+  "name": "SOLE EXCHANGE",
+  "tag": "buy. sell. crease.",
+  "font": "futuraIt",
+  "nameBg": "#d8301f",
+  "nameInk": "#ffffff"
+ },
+ "decor": [
+  [
+   "bench",
+   3.4,
+   -1.9,
+   90,
+   "#17181a"
+  ],
+  [
+   "boxes",
+   5.4,
+   -5.0
+  ],
+  [
+   "boxes",
+   5.9,
+   4.7
+  ],
+  [
+   "poster",
+   "POSTER8",
+   -6.49,
+   2.55,
+   3.6,
+   1.7,
+   0.85,
+   90
+  ],
+  [
+   "poster",
+   "POSTER8",
+   6.49,
+   1.9,
+   2.9,
+   1.7,
+   0.85,
+   -90
+  ],
+  [
+   "name",
+   -0.6,
+   2.85,
+   -5.49,
+   3.6,
+   0.6,
+   0
+  ],
+  [
+   "strip",
+   -0.6,
+   -3.6,
+   9
+  ],
+  [
+   "strip",
+   -0.6,
+   -0.2,
+   9
+  ],
+  [
+   "strip",
+   -0.6,
+   3.0,
+   9
+  ]
+ ]
+}

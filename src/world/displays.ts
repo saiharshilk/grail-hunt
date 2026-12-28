@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { hookOf, isGarment, type ItemFactory } from '../art/items';
 import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
-import LAYOUT from '../data/layout.json';
+import { CONTAINERS, type Container, type Layout } from '../data/shops';
 import type { Model } from '../data/types';
 import { Rng } from '../sim/rng';
-import { CONTAINERS, type Container, type Game } from '../sim/state';
+import type { Game } from '../sim/state';
 import { Pile, PileKit } from './pile';
 
-const RY = LAYOUT.railY;
+const RY = 1.62;
 /** top of a rail the hooks hang on */
 const RAIL = 0.015;
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -33,7 +33,8 @@ export class Displays {
   readonly holders = new Map<string, Holder>();
   readonly targets: Target[] = [];
   readonly piles = new Map<string, Pile>();
-  private kit?: PileKit;
+  /** the junk is the same in every store, so it is only made once */
+  private static kit?: PileKit;
   private riser = new THREE.BoxGeometry(0.34, 0.35, 0.26);
   private riserMat = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.8 });
   browse: { h: Holder; side: number; focus: number; t: number } | null = null;
@@ -41,7 +42,7 @@ export class Displays {
   /** something moved: the shadow map needs a redraw */
   dirty = true;
 
-  constructor(private f: ItemFactory, private game: Game, private detailed = true) {
+  constructor(private f: ItemFactory, private game: Game, LAYOUT: Layout, private detailed = true) {
     const r = new Rng(3);
     const slot = (pos: THREE.Vector3, rot: THREE.Euler): Slot => ({ item: null, obj: null, pos, rot, x: pos.x, out: 0, yaw: rot.y, sway: 0, swayV: 0 });
     const by = (id: string) => CONTAINERS.find((c) => c.id === id)!;
@@ -69,29 +70,39 @@ export class Displays {
       this.holders.set(s.id, { c: by(s.id), slots, x: s.x, z: s.z, w: s.w, d: s.d });
     }
     const c = LAYOUT.case;
-    this.holders.set(c.id, {
+    if (c) this.holders.set(c.id, {
       c: by(c.id), x: c.x, z: c.z, w: c.w, d: c.d,
       slots: Array.from({ length: c.slots }, (_, i) => slot(place(c, ((i + 0.5) / c.slots - 0.5) * (c.w - 0.1), 1.81, -0.02), new THREE.Euler(0, (c.rot * Math.PI) / 180 + 0.75, 0))),
     });
     const k = LAYOUT.counter;
     this.targets.push({ kind: 'counter', id: 'counter', box: box(k.x, 0, 1.75, k.z, k.w + 0.2, k.d + 0.5) });
-    this.targets.push({ kind: 'door', id: 'door', box: box(LAYOUT.door.x, 0, 2.7, 7.5, LAYOUT.door.w, 0.4) });
+    this.targets.push({ kind: 'door', id: 'door', box: box(LAYOUT.door.x, 0, 2.7, LAYOUT.room.d / 2, LAYOUT.door.w, 0.4) });
   }
 
+  /** Leaving: hand every painted piece back. */
+  dispose() {
+    this.dropHi();
+    this.browse = null;
+    for (const h of this.holders.values()) for (const s of h.slots) if (s.obj) this.f.dispose(s.obj as THREE.Mesh);
+    for (const p of this.piles.values()) p.clear();
+    this.group.removeFromParent();
+  }
   rebind(g: Game) { this.game = g; }
 
   /** Fill everything from the save, yielding so the loading bar can move. */
   async build(tick: (done: number, total: number) => void) {
     let n = 0;
-    const total = CONTAINERS.reduce((t, c) => t + c.slots, 0);
+    const total = [...this.holders.values()].reduce((t, h) => t + h.slots.length, 0);
     let last = performance.now();
-    this.kit = new PileKit(this.f, this.detailed);
+    const kit = (Displays.kit ??= new PileKit(this.f, this.detailed)), lite = [...this.holders.values()].filter((h) => h.c.kind === 'bin').length > 3;
     for (const h of this.holders.values()) if (h.c.kind === 'bin') {
-      const p = new Pile(this.f, this.kit, h, h.slots.length);
+      const p = new Pile(this.f, kit, h, h.slots.length, lite);
       this.piles.set(h.c.id, p);
       this.group.add(p.group);
       this.refill(h.c.id);
       n += h.slots.length;
+      tick(n, total);
+      await new Promise((r) => setTimeout(r));
     }
     for (const h of this.holders.values()) if (h.c.kind !== 'bin') for (let i = 0; i < h.slots.length; i++) {
       this.set(h.c.id, i, this.game.s.stock[h.c.id][i]);
@@ -109,7 +120,7 @@ export class Displays {
   refill(id: string) {
     const h = this.holders.get(id)!, stock = this.game.s.stock[id];
     h.slots.forEach((s, i) => { s.item = stock[i] ?? null; });
-    this.piles.get(id)!.rebuild(stock, new Set(this.game.s.read), new Set(this.game.s.loose), this.game.s.day * 97 + this.game.s.seed + id.charCodeAt(3));
+    this.piles.get(id)!.rebuild(stock, new Set(this.game.s.read), new Set(this.game.s.loose), this.game.s.day * 97 + this.game.s.seed + [...id].reduce((t, x) => t * 31 + x.charCodeAt(0), 7) % 9973);
     this.dirty = true;
   }
 

@@ -4,7 +4,9 @@ import { CATALOG, DESIGN, SECTION } from '../data/catalog';
 import { FLAW_TEXT, RARITY, rarityOf, TAG_HEX, type Item, type Rarity } from '../data/item';
 import { brandName, comps, FEE, payout, type Listing, type MarketEvent, type Offer } from '../sim/market';
 import type { Game, Owned } from '../sim/state';
-import { perDay, saleColor } from '../sim/stock';
+import { SHOP, type Shop } from '../data/shops';
+import { saleColor } from '../sim/stock';
+import { bestShop, MiniMap, mix, often, storePlan, townMap } from './map';
 
 export const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
@@ -17,9 +19,7 @@ const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants', vest: 'Puffer vest', moto: 'Biker jacket', quarterzip: 'Quarter-zip', trackjacket: 'Track jacket', hoops: 'Basketball jersey', sweatervest: 'Sweater vest', cami: 'Top', flares: 'Flared pants', jorts: 'Long shorts', maxiskirt: 'Maxi skirt', slide: 'Slides', clog: 'Clogs', pump: 'Heels', cowboyboot: 'Western boots', tabi: 'Ankle boots', saddle: 'Saddle bag', messenger: 'Messenger bag', beltbag: 'Belt bag', bucketbag: 'Bucket bag', cowboyhat: 'Western hat', trapper: 'Trapper hat', shades: 'Sunglasses', chain: 'Necklace', airmax: 'Sneakers', shox: 'Sneakers', foamposite: 'Basketball shoes', pods: 'Chunky sneakers', cushion: 'Running shoes', slim: 'Low-top shoes', platform: 'Platform sneakers', wallabee: 'Moccasins', sheepskin: 'Sheepskin boots', chelsea: 'Chelsea boots', boatshoe: 'Boat shoes', foamrunner: 'Foam clogs', maryjane: 'Mary Janes', sandal: 'Sandals' };
 const ORDER: Rarity[] = ['grail', 'legendary', 'epic', 'rare', 'common'];
 /** Straight from the stock rules, so the guide is never wrong about its own odds. */
-const nice = (n: number) => (n >= 10 ? Math.round(n) : +n.toFixed(n < 1 ? 2 : 1));
-const oddsOf = (n: number) => (n >= 0.75 ? `about ${nice(n)} in the store a day` : `about 1 day in ${Math.round(1 / n)}`);
-const ODDS = Object.fromEntries(ORDER.map((r) => [r, oddsOf(CATALOG.filter((d) => rarityOf(d) === r).reduce((t, d) => t + perDay(d), 0))])) as Record<Rarity, string>;
+const ODDS = Object.fromEntries(ORDER.map((r) => [r, `${often(mix('second')[r])} at Second Chances`])) as Record<Rarity, string>;
 const KINDS: Record<string, string[]> = { All: [], Tops: ['tees', 'hoodies', 'sweats', 'shirts', 'shirts2', 'womens'], Jackets: ['jackets'], Bottoms: ['denim', 'pants', 'shorts'], Shoes: ['shoes'], Bags: ['bags'], Hats: ['hats'], Accessories: ['accessories'] };
 /** lower case, no accents or punctuation, so "arcteryx" finds Arc'teryx */
 const plain = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
@@ -43,6 +43,7 @@ export class UI {
   thumbs = new Map<string, string>();
   thumb: (i: Item) => string = () => '';
   muted = false;
+  readonly mini = new MiniMap();
 
   constructor(private g: Game, act: Act) {
     this.root.innerHTML = `
@@ -56,6 +57,7 @@ export class UI {
       <div id="dot" hidden></div><button id="prompt" data-act="use" hidden></button><div id="hint" hidden></div>
       <div id="stick" hidden><i></i></div>
       <div id="marks" hidden></div><div id="seen" hidden></div><div id="flip" hidden></div><div id="slot"></div><div id="toasts" role="status"></div>`;
+    $('#hint').before(this.mini.el);
     // A tap must start and end on the same button. Without this, the click a browser sends
     // after a tap on the store lands on whatever dialog just opened under the finger.
     // Touches act on finger-up: browsers send no click for a second finger, and the first
@@ -105,6 +107,7 @@ export class UI {
     $('.wallet b', h).textContent = usd(s.cash);
     $('.wallet span', h).textContent = `Day ${s.day}`;
     const c = saleColor(s.day);
+    $('.sale', h).hidden = !!SHOP[s.at].fixed;
     $('.sale i', h).style.background = TAG_HEX[c];
     $('.sale span', h).textContent = innerWidth > 760 ? `${cap(c)} tags half off` : innerWidth > 420 ? `${cap(c)} ½ off` : '½ off';
     $('[data-act=bag] span', h).textContent = `${s.bag.length}/${s.capacity}`;
@@ -204,7 +207,7 @@ export class UI {
       : o.read
         ? `<div class="comps"><div><span>Sells for<b>${usd(c.low)} to ${usd(c.high)}</b></span><span>Est. profit<b class="${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : ''}${usd(gain)}</b></span></div><div class="dots">${c.sold.map((v) => `<i style="left:${at(v)}%"></i>`).join('')}${o.own === undefined ? `<u style="left:${at(now)}%"></u>` : ''}</div></div>`
         : '<button class="alt check" data-act="read"><kbd>E</kbd>Check resale price</button>';
-    const facts: [string, string][] = o.guide ? [['In the store', oddsOf(perDay(d))]] : [['Condition', `${it.cond}${it.flaw ? `. ${FLAW_TEXT[it.flaw]}` : ''}`], ['Size', it.size === 'OS' ? 'One size' : it.size]];
+    const facts: [string, string][] = o.guide ? [['Best place', bestShop(d.id).s.name], ['There', often(bestShop(d.id).n)]] : [['Condition', `${it.cond}${it.flaw ? `. ${FLAW_TEXT[it.flaw]}` : ''}`], ['Size', it.size === 'OS' ? 'One size' : it.size]];
     facts.push(['Made in', it.made], ['Fabric', d.content]);
     const known = o.read || o.guide;
     const body = `<div class="label"><img alt="${brandName(it)} label" src="${drawLabel(it).toDataURL()}"></div>
@@ -214,7 +217,7 @@ export class UI {
       ? `<button class="go" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag is full' : 'Put in bag'}</button><button class="plain" data-act="unlook"><kbd>Q</kbd>${o.bin ? 'Set aside' : 'Put back'}</button>`
       : `<button class="plain wide" data-act="unlook">Done</button>`;
     this.slot(`<div id="card" class="${known ? 'read ' + rar : ''}" style="--tag:${known ? rv.color : TAG_HEX[it.tag]};--dark:${known ? rv.dark : '#3a2d23'}"><div class="top"></div><div class="in">
-      ${o.guide ? '' : `<div class="price">${o.own === undefined ? `${half ? `<s>${usd(it.price)}</s>` : ''}${usd(now)}` : `<small style="margin:0">You paid</small>${usd(o.own)}`}<small>${o.own === undefined ? `<i class="dot" style="background:${TAG_HEX[it.tag]}"></i>${half ? 'half off today' : `${it.tag} tag`}` : ''}</small></div>`}
+      ${o.guide ? '' : `<div class="price">${o.own === undefined ? `${half ? `<s>${usd(it.price)}</s>` : ''}${usd(now)}` : `<small style="margin:0">You paid</small>${usd(o.own)}`}<small>${o.own === undefined ? `${it.fixed ? 'firm price' : `<i class="dot" style="background:${TAG_HEX[it.tag]}"></i>${half ? 'half off today' : `${it.tag} tag`}`}` : ''}</small></div>`}
       ${body}<div class="acts">${acts}</div></div></div>`);
     if (o.fresh) this.burst(it);
   }
@@ -327,6 +330,22 @@ export class UI {
   askReset() { if (this.confirmReset) return true; this.confirmReset = true; this.phone(); return false; }
   setTab(t: Tab) { this.tab = t; this.listing = this.countering = null; this.confirmReset = false; this.phone(); }
 
+  // ---------- maps ----------
+  private view: 'town' | 'plan' = 'town';
+  map(you: { x: number; z: number; yaw: number }, view = this.view, pick = this.g.s.at) {
+    this.modal = null;
+    this.view = view;
+    const s = this.g.s, again = !!$('#map');
+    this.slot(`<div id="map" role="dialog" aria-label="Map"><header><button data-act="map" data-view="town" class="${view === 'town' ? 'on' : ''}">Town</button><button data-act="map" data-view="plan" class="${view === 'plan' ? 'on' : ''}">${SHOP[s.at].name}</button><span></span><button class="plain" data-act="closemodal" aria-label="Close map">✕</button></header>${view === 'town' ? townMap(s, pick, usd) : storePlan(SHOP[s.at], s, you)}</div>`);
+    if (again) $('#map').style.animation = 'none';
+  }
+  /** The curtain while another store loads. */
+  ride(to: Shop) {
+    this.mini.el.hidden = true;
+    this.hud(false);
+    this.slot(`<div id="ride"><p>${to.kind}</p><h2>${to.name}</h2><p>${to.blurb}</p><div id="load"><i></i></div></div>`);
+  }
+
   // ---------- the guide: every piece there is ----------
   private find = { q: '', rarity: '' as Rarity | '', kind: 'All' };
   private watch?: IntersectionObserver;
@@ -372,8 +391,8 @@ export class UI {
   checkout(register = true) {
     this.modal = register ? 'checkout' : 'bag';
     const s = this.g.s, total = this.g.total, short = total > s.cash, up = this.g.nextBag;
-    const lines = s.bag.map(({ item: i }) => { const n = this.g.price(i); return `<div class="line">${this.img(i)}<div>${brandName(i)} ${DESIGN[i.design].name}<small>${n < i.price ? `was ${usd(i.price)}` : `${cap(i.tag)} tag`}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
-    this.slot(`<div class="veil"><div class="receipt"><h2>Second Chances</h2><p>${s.bag.length ? 'All sales final. No refunds, no exceptions.' : 'Nothing in your bag yet. Take your time.'}</p>
+    const lines = s.bag.map(({ item: i }) => { const n = this.g.price(i); return `<div class="line">${this.img(i)}<div>${brandName(i)} ${DESIGN[i.design].name}<small>${n < i.price ? `was ${usd(i.price)}` : i.fixed ? `size ${i.size}` : `${cap(i.tag)} tag`}</small></div><b>${usd(n)}</b><button class="plain" data-act="unbag" data-id="${i.uid}">Put back</button></div>`; }).join('');
+    this.slot(`<div class="veil"><div class="receipt"><h2>${SHOP[s.at].name}</h2><p>${s.bag.length ? 'All sales final. No refunds, no exceptions.' : 'Nothing in your bag yet. Take your time.'}</p>
       ${s.bag.length ? `<div class="lines">${lines}</div><div class="total"><span>Total</span><span class="${short ? 'down' : ''}">${usd(total)}</span></div>` : ''}
       ${short ? `<p class="down">You have ${usd(s.cash)}. Something has to go back.</p>` : ''}
       <div class="acts2">${s.bag.length ? (register ? `<button class="go" data-act="pay" ${short ? 'disabled' : ''}>Pay ${usd(total)}</button>` : '<button class="go" disabled>Pay at the checkout</button>') : ''}<button class="plain" data-act="closemodal">Keep looking</button></div>
@@ -381,8 +400,8 @@ export class UI {
   }
   leave() {
     const n = this.g.s.bag.length;
-    this.slot(`<div class="veil"><div class="receipt"><h2>Call it a day?</h2><p>${n ? `You still have ${n} unpaid ${n > 1 ? 'pieces' : 'piece'} in your bag. They go back on the rack if you leave.` : 'New stock goes out overnight and your listings keep running.'}</p>
-      <div class="acts2"><button class="go" data-act="sleep">Head home</button><button class="plain" data-act="closemodal">Stay</button></div></div></div>`);
+    this.slot(`<div class="veil"><div class="receipt"><h2>Where to?</h2><p>${n ? `You still have ${n} unpaid ${n > 1 ? 'pieces' : 'piece'} in your bag. ${n > 1 ? 'They go' : 'It goes'} back on the rack if you leave.` : 'Try another store, or head home. New stock goes out overnight and your listings keep running.'}</p>
+      <div class="acts2"><button class="go" data-act="map" data-view="town">Another store</button><button class="alt" data-act="sleep">Call it a day</button><button class="plain" data-act="closemodal">Stay</button></div></div></div>`);
   }
   morning(r: { events: MarketEvent[]; broke: boolean }) {
     const s = this.g.s, sold = r.events.filter((e) => e.kind === 'sold'), offers = r.events.filter((e) => e.kind === 'offer' && s.listings.some((l) => l.offers.includes(e.offer))), n = s.news, c = saleColor(s.day);
@@ -390,13 +409,13 @@ export class UI {
     this.slot(`<div class="veil"><div class="receipt"><h2>Day ${s.day}</h2><p>${cap(c)} tags are half off today.${n ? ` ${BRANDS[n.brand].name} is ${n.up ? 'heating up' : 'cooling off'}.` : ''}</p>
       ${r.events.length ? `<div class="lines">${sold.map((e) => (e.kind === 'sold' ? `<div class="line"><div>${DESIGN[e.listing.item.design].name}<small>sold to @${e.buyer}</small></div><b class="up">+${usd(payout(e.amount))}</b></div>` : '')).join('')}${offers.length ? `<div class="line"><div>${offers.length} new offer${offers.length > 1 ? 's' : ''}<small>waiting on your phone</small></div></div>` : ''}</div>${made ? `<div class="total"><span>Overnight</span><span class="up">+${usd(Math.round(made * 100) / 100)}</span></div>` : ''}` : `<p>${s.listings.length ? 'Quiet night. No bites on your listings.' : 'Your shop is empty. List something and it can sell while you sleep.'}</p>`}
       ${r.broke ? '<p>You found $15 in an old coat. Lucky.</p>' : ''}
-      <div class="acts2" style="margin-top:12px"><button class="go" data-act="morning">Back to the racks</button></div></div></div>`);
+      <div class="acts2" style="margin-top:12px"><button class="go" data-act="morning">Back to the racks</button><button class="alt" data-act="map" data-view="town">Town map</button></div></div></div>`);
   }
 
   title(day: number | null, touch: boolean) {
-    this.slot(`<div id="title"><h1>Grail <br>Hunt</h1><p>Forty dollars, one thrift store, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
+    this.slot(`<div id="title"><h1>Grail <br>Hunt</h1><p>Forty dollars, five stores across town, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
       <div id="load"><i></i></div><div class="acts2" id="start" hidden><button class="go" data-act="start">${day ? `Continue, day ${day}` : 'Start thrifting'}</button>${day ? '<button class="plain" data-act="fresh">New game</button>' : ''}</div>
-      <p class="keys">${touch ? 'Drag on the left to walk and on the right to look. Tap to dig in.' : 'WASD to walk, mouse to look, E to dig in, G for the guide, P for your phone.'}</p></div>`);
+      <p class="keys">${touch ? 'Drag on the left to walk and on the right to look. Tap to dig in.' : 'WASD to walk, mouse to look, E to dig in, M for the map, G for the guide, P for your phone.'}</p></div>`);
   }
   /** New game wipes a save, so it takes two presses. */
   confirmFresh() {

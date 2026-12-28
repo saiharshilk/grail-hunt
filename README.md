@@ -19,6 +19,7 @@ Then open http://localhost:5173.
 | Dig in, look closer | E |
 | Flip hangers | A / D, arrows or scroll |
 | Check resale price (close up) | E or R |
+| Map: the town and this store | M |
 | Guide: every piece and its rarity | G |
 | Pull at the heap (bins) | E or click a spot |
 | Put in bag | F |
@@ -32,6 +33,18 @@ On a phone: drag on the left to walk, on the right to look, tap to dig in. Swipe
 The blue bins are the main event. Pull clothes off the heap until something comes loose, then look closer. The label tells you what it is. A price check tells you what it sells for, and it takes longer and hits harder the better the piece is: common, rare, epic, legendary, grail. Racks and shelves work the same way.
 
 You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, list pieces in the `flipt` app, and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
+
+## The stores
+
+| Store | What it is | Bus |
+|---|---|---|
+| Second Chances | A bit of everything | free |
+| Last Stop Outlet | Nine $1 bins, almost all junk | $2 |
+| Rewind Vintage | Streetwear, band tees, archive grails | $3 |
+| Sole Exchange | Sneakers and sneaker grails | $3 |
+| Encore | Luxury consignment | $5 |
+
+`src/data/shops.ts` sets what each one stocks and charges. Floor plans are in `src/data/stores/`; `python tools/blender/store.py --store rewind --size 1536 --samples 64` rebuilds a building and its lighting. `node tools/odds.mjs 1000 rewind` shows what really turns up.
 
 ## Where things are
 

@@ -12,6 +12,8 @@ export interface Item {
   /** thrift store price before today's tag sale */
   price: number;
   tag: TagColor;
+  /** from a store that has no tag sales */
+  fixed?: boolean;
 }
 export type Condition = 'Deadstock' | 'Excellent' | 'Good' | 'Worn' | 'Rough';
 export type Flaw = 'stain' | 'hole' | 'fade' | 'crack' | 'pill';

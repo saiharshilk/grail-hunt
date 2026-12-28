@@ -48,7 +48,7 @@ export class PileKit {
     return g;
   }
   /** Sharp enough to read a print from the edge of the bin. */
-  item(it: Item) { return this.f.low(it, false, this.detailed ? 1024 : 512); }
+  item(it: Item, lite = false) { return this.f.low(it, false, this.detailed && !lite ? 1024 : 512); }
 }
 
 /**
@@ -67,7 +67,7 @@ export class Pile {
   private hz: number;
   private sphere: THREE.Sphere;
 
-  constructor(private f: ItemFactory, private kit: PileKit, b: BinBox, private n: number) {
+  constructor(private f: ItemFactory, private kit: PileKit, b: BinBox, private n: number, private lite = false) {
     this.group.position.set(b.x, 0, b.z);
     // the tub narrows downwards; this is how wide it is where the clothes lie
     this.hx = b.w / 2 - 0.065;
@@ -105,7 +105,9 @@ export class Pile {
   }
   private junk(r: Rng, x: number, z: number) {
     const j = r.pick(this.kit.junk);
-    return this.make(new THREE.Mesh(undefined, j.mat), this.kit.shape(j.model, r.int(0, 99), false), x, z, r.next() * 6.283);
+    const p = this.make(new THREE.Mesh(undefined, j.mat), this.kit.shape(j.model, r.int(0, 99), false), x, z, r.next() * 6.283);
+    if (this.lite) p.mesh.castShadow = false;
+    return p;
   }
   /** Slide a piece inwards until it is clear of the walls. */
   private within(p: Piece) {
@@ -175,18 +177,24 @@ export class Pile {
     p.anim = { from, phase, t: 0, len, arc };
   }
 
-  /** Fresh heap for the day. Pieces already checked sit on top. */
-  rebuild(items: (Item | null)[], read: Set<string>, loose: Set<string>, seed: number) {
+  clear() {
     for (const s of this.spots) if (s.mesh) this.f.dispose(s.mesh);
     for (const p of [...this.stack, ...this.flying]) this.drop(p);
+    this.spots = [];
+  }
+
+  /** Fresh heap for the day. Pieces already checked sit on top. */
+  rebuild(items: (Item | null)[], read: Set<string>, loose: Set<string>, seed: number) {
+    this.clear();
     this.group.clear();
     this.stack = [];
     this.strays = [];
     const r = new Rng(seed), { hx, hz } = this;
     // the depths, then a ring banked up around the sides
-    for (let i = 0; i < 10; i++) this.stack.push(this.junk(r, (((i % 5) + 0.5) / 5 - 0.5) * hx * 1.7 + r.gauss() * 0.04, (i < 5 ? -0.5 : 0.5) * hz + r.gauss() * 0.04));
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * 6.283 + r.gauss() * 0.1;
+    const deep = this.lite ? 3 : 5, ring = this.lite ? 6 : 9;
+    for (let i = 0; i < deep * 2; i++) this.stack.push(this.junk(r, (((i % deep) + 0.5) / deep - 0.5) * hx * 1.7 + r.gauss() * 0.04, (i < deep ? -0.5 : 0.5) * hz + r.gauss() * 0.04));
+    for (let i = 0; i < ring; i++) {
+      const a = (i / ring) * 6.283 + r.gauss() * 0.1;
       this.stack.push(this.junk(r, Math.cos(a) * hx, Math.sin(a) * hz));
     }
     const top: Piece[] = [];
@@ -217,7 +225,7 @@ export class Pile {
   }
   private fill(s: Spot, it: Item, yaw: number) {
     s.item = it;
-    s.mesh = this.kit.item(it);
+    s.mesh = this.kit.item(it, this.lite);
     s.piece = this.make(s.mesh, this.kit.shape(DESIGN[it.design].model, it.seed, true), s.pos.x, s.pos.z, yaw);
   }
   /** Turn it so whoever is digging can read the front. */

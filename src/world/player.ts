@@ -1,28 +1,33 @@
 import * as THREE from 'three';
-import LAYOUT from '../data/layout.json';
+import { SHOP, type Layout } from '../data/shops';
 
 interface Block { x0: number; x1: number; z0: number; z1: number }
 const RADIUS = 0.24;
 export const EYE = 1.6;
 
-/** Walls and furniture as flat rectangles; the player is a circle. */
-export const BLOCKS: Block[] = (() => {
+let LAYOUT: Layout = SHOP.second.layout;
+let BLOCKS: Block[] = [];
+/** Walls and furniture of a store as flat rectangles; the player is a circle. */
+export function enter(l: Layout) {
   const b = (x: number, z: number, w: number, d: number): Block => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   const turned = (o: { x: number; z: number; rot: number; w: number; d: number }) => (Math.abs(o.rot) === 90 ? b(o.x, o.z, o.d, o.w) : b(o.x, o.z, o.w, o.d));
-  return [
-    ...LAYOUT.racks.map((r) => b(r.x, r.z, r.len, 0.5)),
-    ...LAYOUT.bins.map((x) => b(x.x, x.z, x.w, x.d)),
-    ...LAYOUT.shelves.map(turned),
+  const { w, d } = l.room, c = l.counter, k = l.case;
+  LAYOUT = l;
+  BLOCKS = [
+    ...l.racks.map((r) => b(r.x, r.z, r.len, 0.5)),
+    ...l.bins.map((x) => b(x.x, x.z, x.w, x.d)),
+    ...l.shelves.map(turned),
     // flush with the wall: the gap behind it is too narrow to stand in
-    b((LAYOUT.case.x - LAYOUT.case.d / 2 + LAYOUT.room.w / 2) / 2, LAYOUT.case.z, LAYOUT.room.w / 2 - LAYOUT.case.x + LAYOUT.case.d / 2, LAYOUT.case.w),
-    // staff side of the counter
-    b(-7.85, 6.4, 4.3, 2.2), b(-9.5, 4.9, 1, 0.9),
-    b(LAYOUT.counter.x, LAYOUT.counter.z, LAYOUT.counter.w + 0.1, LAYOUT.counter.d + 0.1),
-    b(-9.75, -1.6, 0.5, 2.7), b(-9.75, 1.4, 0.5, 2.7),
-    b(-9.1, -5.9, 1.75, 2.8),
-    b(8.9, 6.7, 0.5, 0.5), b(4.95, 6.9, 0.4, 0.4), b(9.3, -6.8, 0.5, 0.5), b(4.95, 5.9, 0.46, 0.34),
+    ...(k ? [k.x > 0 ? { x0: k.x - k.d / 2, x1: w / 2, z0: k.z - k.w / 2, z1: k.z + k.w / 2 } : turned(k)] : []),
+    b(c.x, c.z, c.w + 0.1, c.d + 0.1),
+    ...(l.theme
+      // staff side: everything between the counter, the side wall and the front windows
+      ? [{ x0: -w / 2, x1: c.x + c.w / 2, z0: c.z + c.d / 2 + 0.3, z1: d / 2 }, { x0: -w / 2, x1: c.x - c.w / 2, z0: c.z - c.d / 2, z1: d / 2 }, ...(l.blocks ?? []).map(([x, z, bw, bd]) => b(x, z, bw, bd))]
+      : [b(-7.85, 6.4, 4.3, 2.2), b(-9.5, 4.9, 1, 0.9), b(-9.75, -1.6, 0.5, 2.7), b(-9.75, 1.4, 0.5, 2.7), b(-9.1, -5.9, 1.75, 2.8),
+        b(8.9, 6.7, 0.5, 0.5), b(4.95, 6.9, 0.4, 0.4), b(9.3, -6.8, 0.5, 0.5), b(4.95, 5.9, 0.46, 0.34)]),
   ];
-})();
+}
+enter(LAYOUT);
 export function collide(p: { x: number; z: number }, r = RADIUS) {
   for (const b of BLOCKS) {
     const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1));

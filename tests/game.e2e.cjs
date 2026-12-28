@@ -98,7 +98,7 @@ const serve = require('../dev/serve.cjs');
   await p.click('[data-act=closephone]');
   for (let d = 0; d < 12 && (await state(() => G.game.s.listings.length)); d++) {
     await stand(6.6, 5.6, Math.PI);
-    await p.waitForFunction(() => /Call it/.test(document.querySelector('#prompt').textContent));
+    await p.waitForFunction(() => /^E?Leave/.test(document.querySelector('#prompt').textContent));
     await p.keyboard.press('e');
     await p.click('[data-act=sleep]');
     await p.click('[data-act=morning]');
@@ -154,11 +154,32 @@ const serve = require('../dev/serve.cjs');
   await p.click('#guide [data-act=closemodal]');
   assert.equal(await mode(), 'roam');
 
+  // take the bus: map, fare, another building with its own racks, and back
+  await p.evaluate(() => { G.game.s.cash += 20; });
+  const purse = await state(() => G.game.s.cash);
+  await p.keyboard.press('m');
+  await p.click('.pin[data-id=rewind]');
+  await p.waitForTimeout(400);
+  await p.click('[data-act=ride]');
+  await p.waitForFunction(() => G.ready && G.here.id === 'rewind' && G.mode === 'roam', null, { timeout: 60000 });
+  assert.equal(await state(() => G.game.s.cash), Math.round((purse - 3) * 100) / 100);
+  assert(await state(() => G.shelves.holders.has('rewind-rack0') && !G.shelves.holders.has('rack0')), 'still the old racks');
+  await p.keyboard.press('m');
+  await p.click('#map [data-view=plan]');
+  assert(await p.isVisible('.plan svg'), 'no floor plan');
+  await p.keyboard.press('m');
+  assert.equal(await mode(), 'roam');
+  await stand(-4.4, -2.1, 0);
+  await p.waitForFunction(() => /Flip through/.test(document.querySelector('#prompt').textContent));
+  await p.keyboard.press('e');
+  assert.equal(await mode(), 'browse');
+  await p.keyboard.press('q');
+
   // progress survives a reload
-  const want = await state(() => [G.game.s.day, G.game.s.cash]);
+  const want = await state(() => [G.game.s.day, G.game.s.cash, G.here.id]);
   await p.reload();
   await go();
-  assert.deepEqual(await state(() => [G.game.s.day, G.game.s.cash]), want);
+  assert.deepEqual(await state(() => [G.game.s.day, G.game.s.cash, G.here.id]), want);
   assert.deepEqual(errors, []);
   await b.close();
   await site.close();
