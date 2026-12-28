@@ -198,6 +198,12 @@ describe('selling', () => {
     expect(brands.encore.has('hermes') || brands.encore.has('chanel') || brands.encore.has('dior')).toBe(true);
     expect([...brands.rewind].some((b) => ['hermes', 'chanel', 'dior'].includes(b))).toBe(false);
     expect([...brands.sole].every((b) => ['nike', 'offwhite', 'cactusjack'].includes(b))).toBe(true);
+    const only = (id: string, list: string) => [...(brands[id] ?? [])].filter((b) => !list.split(' ').includes(b));
+    expect(only('summit', 'moncler stoneisland supreme')).toEqual([]);
+    expect(only('kura', 'undercover numbernine yohji issey junya kapital visvim humanmade')).toEqual([]);
+    // nobody at the church looks anything up
+    expect(mid(ask.rummage)).toBeLessThan(mid(ask.second));
+    expect(named('rummage')).toBeLessThan(2);
     // every piece can be found somewhere, and the case and shelves are never short of candidates
     expect(CATALOG.filter((d) => !SHOPS.some((s) => perDay(d, s.id) > 0))).toEqual([]);
   });

@@ -43,8 +43,11 @@ You start with $40 and room for 6 pieces. Each day one tag colour is half off. P
 | Rewind Vintage | Streetwear, band tees, archive grails | $3 |
 | Sole Exchange | Sneakers and sneaker grails | $3 |
 | Encore | Luxury consignment | $5 |
+| St. Brenda's Rummage | Church basement, nobody looks anything up | $2 |
+| Summit Exchange | Outdoor gear | $3 |
+| Kura Tokyo | Japanese imports | $4 |
 
-`src/data/shops.ts` sets what each one stocks and charges. Floor plans are in `src/data/stores/`; `python tools/blender/store.py --store rewind --size 1536 --samples 64` rebuilds a building and its lighting. `node tools/odds.mjs 1000 rewind` shows what really turns up.
+`src/data/shops.ts` sets what each one stocks and charges. Floor plans come from `tools/layouts.py`; `python tools/blender/store.py --store rewind --size 1536 --samples 64` rebuilds a building and its lighting. `node tools/odds.mjs 1000 rewind` shows what really turns up.
 
 ## Where things are
 

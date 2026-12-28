@@ -1,14 +1,20 @@
-/** The five stores in town: floor plan, what they stock, how they price it and what makes each worth the bus. */
+/** The stores in town: floor plan, what they stock, how they price it and what makes each worth the bus. */
 import MAIN from './layout.json';
 import SIGNS from './signs.json';
 import SIGNS_ENCORE from './signs-encore.json';
+import SIGNS_KURA from './signs-kura.json';
 import SIGNS_OUTLET from './signs-outlet.json';
 import SIGNS_REWIND from './signs-rewind.json';
+import SIGNS_RUMMAGE from './signs-rummage.json';
 import SIGNS_SOLE from './signs-sole.json';
+import SIGNS_SUMMIT from './signs-summit.json';
 import ENCORE from './stores/encore.json';
+import KURA from './stores/kura.json';
 import OUTLET from './stores/outlet.json';
 import REWIND from './stores/rewind.json';
+import RUMMAGE from './stores/rummage.json';
 import SOLE from './stores/sole.json';
+import SUMMIT from './stores/summit.json';
 import type { Design, Section, Tier } from './types';
 
 export interface Rack { id: string; x: number; z: number; len: number; slots: number; section: string; sections?: string[]; sign: string }
@@ -30,6 +36,8 @@ type Range = [number, number];
 export interface Shop {
   id: string;
   name: string;
+  /** shorter name under the pin on the town map */
+  short?: string;
   kind: string;
   /** one line on the town map */
   blurb: string;
@@ -64,6 +72,15 @@ const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects gan
 const LUXE_MID = set('coach katespade toryburch marcjacobs michaelkors longchamp dooney theory allsaints reformation hugoboss brooksbrothers armaniex samedelman barbour frye freepeople lululemon aritzia dale pendleton rayban juicy');
 const PREPPY = set('jcrew brooksbrothers uniqlo zara theory toryburch katespade michaelkors longchamp verabradley dansko lululemon aritzia hugoboss reformation samedelman llbean dooney veja brandy');
 const DRESSY = set('pump maryjane loafer cowboyboot sheepskin tabi boatshoe sandal chelsea');
+/** What the congregation has in its closets. */
+const ATTIC_GRAIL = set('chanel hermes dior burberry gucci versace louisvuitton missoni celine fendi westwood dolce issey');
+const ATTIC = set('pendleton woolrich llbean eddiebauer dale stetson coach dooney brooksbrothers jcrew levis wrangler lacoste polo columbia harley wilsons tonylama frye longchamp verabradley katespade dansko nautica starter champion lee toryburch barbour hardrock rayban docmartens redwing majestic guess');
+const TRAIL_GRAIL = set('moncler stoneisland supreme');
+const TRAIL_HYPE = set('arcteryx salomon snowpeak marmot northface stoneisland visvim birkenstock ugg carharttwip');
+const TRAIL = set('patagonia northface columbia llbean eddiebauer woolrich carhartt timberland redwing fjallraven cotopaxi gramicci barbour jansport timbuk2 hoka oncloud brooks saucony blundstone sperry birkenstock dickies burton oakley dansko pendleton');
+const TOKYO_GRAIL = set('undercover numbernine yohji issey junya kapital visvim humanmade');
+const TOKYO = set('bape evisu cdg kapital humanmade neighborhood wtaps onitsuka mizuno hysteric needles issey visvim mihara snowpeak undercover');
+const TOKYO_MID = set('asics onitsuka uniqlo levis champion schott polo redwing carhartt dickies coogi converse vans newbalance harley wrangler vintage oakley rayban jansport');
 const GARMENT: Section[] = ['tees', 'womens', 'shorts', 'sweats', 'shirts2', 'hoodies'];
 
 export const SHOPS: Shop[] = [
@@ -104,6 +121,30 @@ export const SHOPS: Shop[] = [
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.65, 1] }, hype: { chance: 0.92, ask: [0.62, 0.98] }, grail: { chance: 0.92, ask: [0.6, 0.95] } },
     slip: [0.3, 0.5], fixed: true, sections: GARMENT, luck: 1, glass: { grail: 1, from: 1400, to: 20000, ask: [0.66, 0.9] },
     wants: (d) => (d.tier === 'filler' ? 0 : d.tier === 'grail' ? (['supreme', 'nike', 'offwhite', 'cactusjack', 'humanmade', 'kapital', 'stoneisland'].includes(d.brands[0]) ? 0 : ARCHIVE.has(d.brands[0]) ? 0.35 : 1) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0) : LUXE_MID.has(d.brands[0]) ? 1 : 0),
+  },
+  {
+    id: 'rummage', name: 'St. Brenda’s Rummage', short: 'St. Brenda’s', kind: 'Church basement sale', blurb: 'Everything was donated, nothing was looked up. Marjorie prices by how nice the color is.', known: 'Somebody’s grandmother’s Chanel, for what the coat rack paid', cost: 1, fare: 2,
+    layout: RUMMAGE as Layout, signs: SIGNS_RUMMAGE, files: '-rummage', at: { x: 10, y: 17 },
+    odds: { grail: 0.0032, hype: 0.004, mid: 0.085, filler: 0.9078 },
+    spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.12, ask: [0.3, 0.6] }, hype: { chance: 0.12, ask: [0.2, 0.5] }, grail: { chance: 0.12, ask: [0.05, 0.25] } },
+    sections: GARMENT, luck: 0.8, glass: { grail: 0, from: 0, to: 0, ask: [0, 0] },
+    wants: (d) => (d.tier === 'grail' ? (ATTIC_GRAIL.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0.1) : d.tier === 'mid' ? (ATTIC.has(d.brands[0]) ? 1 : 0.1) : 1),
+  },
+  {
+    id: 'summit', name: 'Summit Exchange', kind: 'Outdoor gear', blurb: 'Shells, fleece and boots that have seen weather. Staff can tell a real zipper by the sound.', known: 'Arc’teryx Alpha SV, Moncler, Stone Island, the Leopard Nuptse', cost: 2, fare: 3,
+    layout: SUMMIT as Layout, signs: SIGNS_SUMMIT, files: '-summit', at: { x: 114, y: 22 },
+    odds: { grail: 0.009, hype: 0.15, mid: 0.541, filler: 0.3 },
+    spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.52, 0.92] }, hype: { chance: 0.92, ask: [0.52, 0.9] }, grail: { chance: 0.88, ask: [0.5, 0.85] } },
+    slip: [0.2, 0.4], fixed: true, sections: GARMENT, luck: 1, glass: { grail: 0.35, from: 150, to: 10000, ask: [0.58, 0.84] },
+    wants: (d) => (d.tier === 'grail' ? (TRAIL_GRAIL.has(d.brands[0]) && ['puffer', 'vest', 'parka', 'trackjacket', 'trucker'].includes(d.model) ? 1 : 0) : d.tier === 'hype' ? (TRAIL_HYPE.has(d.brands[0]) || /ACG/.test(d.name) ? 1 : 0) : d.tier === 'mid' ? (TRAIL.has(d.brands[0]) ? 1 : 0) : 1),
+  },
+  {
+    id: 'kura', name: 'Kura Tokyo', kind: 'Japanese imports', blurb: 'Two suitcases a week from Harajuku and Koenji. Small, dense and priced in someone’s head in yen.', known: 'Undercover, Number (N)ine, Yohji, Junya, Kapital, Visvim', cost: 3, fare: 4,
+    layout: KURA as Layout, signs: SIGNS_KURA, files: '-kura', at: { x: 114, y: 58 },
+    odds: { grail: 0.03, hype: 0.36, mid: 0.46, filler: 0.15 },
+    spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.55, 0.95] }, hype: { chance: 0.92, ask: [0.55, 0.93] }, grail: { chance: 0.9, ask: [0.5, 0.88] } },
+    slip: [0.22, 0.42], fixed: true, sections: GARMENT, luck: 1, glass: { grail: 1, from: 200, to: 10000, ask: [0.6, 0.86] },
+    wants: (d) => (d.tier === 'grail' ? (TOKYO_GRAIL.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (TOKYO.has(d.brands[0]) ? 1 : 0) : d.tier === 'mid' ? (TOKYO_MID.has(d.brands[0]) ? 1 : 0) : 1),
   },
 ];
 export const SHOP = Object.fromEntries(SHOPS.map((s) => [s.id, s])) as Record<string, Shop>;

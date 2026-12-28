@@ -625,6 +625,182 @@ def baskets(x, z):
         box("vc", (x, .10 + i * .055, z), (.44, .05, .32), "#1c50bb", bevel=.012)
 
 
+def piano(x, z):
+    """Upright, back against the right wall."""
+    box("vc", (x + .28, .62, z), (.34, 1.24, 1.5), "#4a2c1a", bevel=.02)
+    box("vc", (x + .28, 1.255, z), (.40, .04, 1.56), "#3a2012", bevel=.01)
+    box("vc", (x + .0, .68, z), (.34, .10, 1.46), "#4a2c1a", bevel=.015)
+    box("vc", (x - .02, .735, z), (.20, .015, 1.26), "#f3eee0", bevel=.002)
+    for k in range(25):
+        if k % 7 not in (2, 6):
+            box("vc", (x + .03, .75, z - .60 + k * .05), (.11, .02, .022), "#1b1614", bevel=.002)
+    for q in (-.66, .66):
+        box("vc", (x - .10, .32, z + q), (.07, .64, .07), "#3a2012", bevel=.01)
+    box("vc", (x - .52, .46, z), (.34, .08, .74), "#6b2a26", bevel=.02)
+    for a in (-.12, .12):
+        for b in (-.3, .3):
+            box("vc", (x - .52 + a, .21, z + b), (.04, .42, .04), "#3a2012", bevel=.004)
+
+
+def chairs(x, z):
+    """Folding chairs leaning in a stack."""
+    for k in range(7):
+        px = x - .3 + k * .085
+        box("vc", (px, .62, z), (.022, .34, .44), "#7c8a72", bevel=.006)
+        box("vc", (px + .02, .28, z), (.022, .36, .42), "#7c8a72", bevel=.006)
+        for q in (-.2, .2):
+            pipe("chrome", [(px - .05, 0, z + q), (px + .05, .84, z + q)], .009, n=6)
+
+
+def urn(x, z):
+    """Coffee and cookies on a folding table."""
+    box("vc", (x, .72, z), (1.0, .04, .62), "#efe8d4", bevel=.008)
+    box("vc", (x, .56, z + .30), (1.0, .30, .01), "#efe8d4", bevel=.002)
+    for a in (-.42, .42):
+        pipe("chrome", [(x + a, 0, z - .22), (x + a, .72, z - .22)], .013, n=6)
+        pipe("chrome", [(x + a, 0, z + .22), (x + a, .72, z + .22)], .013, n=6)
+    lathe("vc", (x - .24, .74, z), [(.13, 0), (.14, .03), (.14, .34), (.12, .38), (.03, .41), (.03, .45), (0, .46)], "#b9bcc0", 20)
+    for k in range(4):
+        lathe("vc", (x + .06 + (k % 2) * .1, .74, z - .1 + (k // 2) * .12), [(.03, 0), (.038, .09), (.034, .09), (.028, .01)], "#f6f1e4", 12)
+    lathe("vc", (x + .33, .74, z + .02), [(.13, 0), (.15, .02), (.0, .021)], "#d8dfe4", 18)
+    for k in range(7):
+        a = k * .9
+        lathe("vc", (x + .33 + .07 * math.cos(a), .762, z + .02 + .07 * math.sin(a)), [(.035, 0), (.03, .014), (0, .016)], "#a8703c", 10)
+
+
+def bunting(x0, x1, z):
+    n = 26
+    for k in range(n):
+        a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n
+        sag = lambda q: H - .16 - .34 * (1 - (2 * ((q - x0) / (x1 - x0) * 2 % 1) - 1) ** 2)
+        c_ = ["#b5452f", "#e0a13a", "#3c6b64", "#f3ead2"][k % 4]
+        P = [(a + .03, sag(a), z), (b - .03, sag(b), z), ((a + b) / 2, sag((a + b) / 2) - .24, z)]
+        # two faces a little apart: sharing the same spot they would shade each other black
+        emit("vc", [(p[0], p[1], p[2] + .006) for p in P] + [(p[0], p[1], p[2] - .006) for p in P], [(1, 0, 2), (3, 4, 5)], c_)
+
+
+def tent(x, z):
+    w, d, h = 1.15, .95, 1.35
+    P = [(x - w, .02, z - d), (x + w, .02, z - d), (x + w, .02, z + d), (x - w, .02, z + d), (x - .1, h, z), (x + .1, h, z)]
+    for a, b, c, col in ((0, 1, None, "#e08a2a"), (3, 2, None, "#e08a2a")):
+        q = [P[a], P[b], P[5], P[4]]
+        emit("vc", q + q, [(0, 1, 2, 3), (7, 6, 5, 4)], col)
+    for a, b, t in ((0, 3, 4), (1, 2, 5)):
+        q = [P[a], P[b], P[t]]
+        emit("vc", q + q, [(0, 1, 2), (5, 4, 3)], "#c8701c")
+    q = [(x - .34, .025, z + d + .004), (x + .34, .025, z + d + .004), (x + .02, .95, z + .30)]
+    emit("vc", q + q, [(0, 1, 2), (5, 4, 3)], "#3a2a1e")
+    box("vc", (x, .008, z), (2.5, .016, 2.1), "#5f7f56", bevel=.004)
+    for a, b in ((0, 5), (2, 4)):
+        pipe("chrome", [P[a], tuple(np.array(P[a]) * .5 + np.array(P[b]) * .5 + (0, .06, 0)), P[b]], .010, n=6)
+
+
+def pine(x, z):
+    lathe("vc", (x, 0, z), [(.20, 0), (.24, .28), (.22, .28), (.05, .27), (.04, .5)], "#8a5a34", 14)
+    for k, (r_, y) in enumerate(((.52, .42), (.44, .78), (.34, 1.14), (.22, 1.48))):
+        lathe("vc", (x, y, z), [(.05, .04), (r_, 0), (r_ * .55, .26), (.02, .56)], "#3f6a48" if k % 2 else "#4a7752", 14)
+
+
+def log(x, z):
+    pipe("vc", [(x - .8, .24, z), (x + .8, .24, z)], .21, "#7a5232", 14)
+    for q in (-1, 1):
+        lathe("vc", (x + q * .5, 0, z), [(.12, 0), (.12, .1)], "#5a3a22", 10)
+        pipe("vc", [(x + q * .8, .24, z), (x + q * .815, .24, z)], .18, "#d9b27a", 14)
+
+
+def fire(x, z):
+    """Stone ring with a pretend fire."""
+    for k in range(9):
+        a = k / 9 * 2 * math.pi
+        lathe("vc", (x + .36 * math.cos(a), 0, z + .36 * math.sin(a)), [(.11, 0), (.13, .06), (.09, .14), (0, .16)], ["#8a8a86", "#77766f", "#9c9b94"][k % 3], 9)
+    for k in range(4):
+        a = k * math.pi / 4
+        pipe("vc", [(x - .24 * math.cos(a), .06, z - .24 * math.sin(a)), (x + .24 * math.cos(a), .14, z + .24 * math.sin(a))], .035, "#5a3a22", 8)
+    for k, (r_, h_, c_) in enumerate(((.13, .42, "#e8622a"), (.09, .32, "#f2a83a"), (.05, .22, "#ffe08a"))):
+        lathe("vc", (x, .12, z), [(r_ * .6, 0), (r_, h_ * .3), (r_ * .5, h_ * .7), (0, h_)], c_, 10)
+
+
+def kayak(x, z):
+    """Standing on end against the right wall."""
+    for q, col in ((-.7, "#d8302a"), (.5, "#e8b02a")):
+        V, F = [], []
+        n, m_ = 16, 12
+        for i in range(n):
+            t = i / (n - 1)
+            r_ = .30 * math.sin(math.pi * min(.985, max(.015, t))) ** .6
+            for k in range(m_):
+                a = 2 * math.pi * k / m_
+                V.append((x + r_ * .55 * math.cos(a), .02 + t * 3.0, z + q + r_ * math.sin(a)))
+        for i in range(n - 1):
+            for k in range(m_):
+                a, b = i * m_ + k, i * m_ + (k + 1) % m_
+                F.append((a, a + m_, b + m_, b))
+        emit("vc", V, F, col, smooth=True)
+        box("vc", (x - .155, 1.45, z + q), (.03, .62, .30), "#1f2224", bevel=.012)
+
+
+def climb(x, z0, z1):
+    """Coloured holds up the right wall behind everything."""
+    r_ = random.Random(4)
+    for _ in range(46):
+        z = r_.uniform(-6.1, -5.0) if r_.random() < .4 else r_.uniform(2.6, 6.0)
+        y = r_.uniform(.3, 3.4)
+        s_ = r_.uniform(.05, .10)
+        box("vc", (x - .03, y, z), (.08, s_, s_ * r_.uniform(.9, 1.7)), r_.choice(["#d8302a", "#e8b02a", "#2f7fb8", "#5f9a4a", "#8a4fa0"]), bevel=.02)
+
+
+def tatami(x, z):
+    box("wood", (x, .12, z), (1.9, .24, 1.3), bevel=.012)
+    for q in (-.46, .46):
+        box("vc", (x + q, .25, z), (.88, .03, 1.24), "#b9b27a", bevel=.004)
+        for e in (-.42, .42):
+            box("vc", (x + q + e, .267, z), (.04, .004, 1.24), "#2a3a2c", bevel=.001)
+
+
+def bonsai(x, z):
+    y = .265
+    box("vc", (x, y + .17, z), (.62, .05, .38), "#3a2418", bevel=.01)
+    for a in (-.26, .26):
+        box("vc", (x + a, y + .07, z), (.04, .15, .32), "#3a2418", bevel=.005)
+    box("vc", (x, y + .25, z), (.40, .11, .26), "#2f4f6a", bevel=.02)
+    pipe("vc", [(x - .02, y + .30, z), (x + .06, y + .44, z), (x - .04, y + .56, z), (x + .10, y + .68, z)], .022, "#5a3c26", 8)
+    for dx, dy, r_ in ((.10, .70, .17), (-.14, .58, .13), (.24, .56, .11), (.0, .80, .11)):
+        lathe("vc", (x + dx, y + dy, z), [(0, -.01), (r_, .02), (r_ * .8, .09), (0, .13)], "#3f6a3c", 14)
+
+
+def vending(x, z):
+    """Faces the room from the right wall."""
+    col = "#d8262f" if z < 3 else "#1f5fb0"
+    box("vc", (x + .08, .95, z), (.66, 1.9, .78), col, bevel=.02)
+    box("vc", (x - .255, 1.28, z), (.02, .92, .66), "#f4f8fa", bevel=.006)
+    for r_ in range(3):
+        for k in range(6):
+            lathe("vc", (x - .285, 1.52 - r_ * .29, z - .26 + k * .104), [(.03, 0), (.032, .02), (.032, .13), (.024, .155), (0, .156)], random.choice(["#d8262f", "#f0b52a", "#3f8f5a", "#2f6fb8", "#e9e6dc", "#8a5a34"]), 10)
+        box("vc", (x - .28, 1.505 - r_ * .29, z), (.05, .012, .64), "#a9b0b4", bevel=.002)
+    box("vc", (x - .26, .42, z), (.02, .16, .5), "#17181a", bevel=.006)
+
+
+def noren(x, z):
+    """Split curtain over the door, on the inside."""
+    pipe("wood", [(x - 1.05, 2.52, z - .1), (x + 1.05, 2.52, z - .1)], .02, n=8)
+    for k in range(4):
+        a = x - 1.0 + k * .5
+        V, n = [], 8
+        for i in range(n + 1):
+            for y in (2.5, 1.98):
+                V.append((a + .47 * i / n, y, z - .1 + .012 * math.sin(i * 1.7 + k)))
+        F = [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(n)]
+        emit("vc", [(p[0], p[1], p[2] + .006) for p in V] + [(p[0], p[1], p[2] - .006) for p in V], F + [tuple(len(V) + q for q in f[::-1]) for f in F], "#1d2c55", smooth=True)
+
+
+def lantern(x, z):
+    pipe("vc", [(x, H, z), (x, H - .42, z)], .005, "#1d1510", 5)
+    lathe("vc", (x, H - .50, z), [(.10, 0), (.10, .07), (.0, .08)], "#1b1614", 18)
+    prof = [(.10, 0)] + [(.10 + .10 * math.sin(math.pi * (i + .5) / 12) + (.006 if i % 2 else 0), .02 + i * .034) for i in range(12)] + [(.10, .44)]
+    lathe("vc", (x, H - .94, z), prof, "#ffe2b0", 22)
+    lathe("vc", (x, H - .99, z), [(.0, 0), (.10, .0), (.10, .06)], "#1b1614", 18)
+
+
 for k_, *a_ in L.get("decor", []):
     globals()[k_](*a_)
 

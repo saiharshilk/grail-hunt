@@ -1,0 +1,320 @@
+{
+ "room": {
+  "w": 16,
+  "d": 13,
+  "h": 3.9
+ },
+ "railY": 1.62,
+ "racks": [
+  {
+   "id": "summit-rack0",
+   "x": -4.6,
+   "z": -3.4,
+   "len": 2.7,
+   "slots": 13,
+   "section": "jackets",
+   "sections": [
+    "jackets"
+   ],
+   "sign": "SHELLS"
+  },
+  {
+   "id": "summit-rack1",
+   "x": -0.8,
+   "z": -3.4,
+   "len": 2.7,
+   "slots": 13,
+   "section": "jackets",
+   "sections": [
+    "jackets"
+   ],
+   "sign": "DOWN & FLEECE"
+  },
+  {
+   "id": "summit-rack2",
+   "x": -4.6,
+   "z": -0.9,
+   "len": 2.7,
+   "slots": 13,
+   "section": "sweats",
+   "sections": [
+    "sweats",
+    "hoodies"
+   ],
+   "sign": "MIDLAYERS"
+  },
+  {
+   "id": "summit-rack3",
+   "x": -0.8,
+   "z": -0.9,
+   "len": 2.7,
+   "slots": 13,
+   "section": "tees",
+   "sections": [
+    "tees",
+    "shirts"
+   ],
+   "sign": "TEES & FLANNEL"
+  },
+  {
+   "id": "summit-rack4",
+   "x": -4.6,
+   "z": 1.6,
+   "len": 2.7,
+   "slots": 13,
+   "section": "pants",
+   "sections": [
+    "pants",
+    "shorts"
+   ],
+   "sign": "TRAIL PANTS"
+  }
+ ],
+ "bins": [],
+ "shelves": [
+  {
+   "id": "summit-shoes0",
+   "kind": "shoes",
+   "x": -3.6,
+   "z": -6.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.18,
+    0.6,
+    1.02,
+    1.44
+   ],
+   "per": 6,
+   "sign": "BOOTS & TRAIL",
+   "top": 1.95
+  },
+  {
+   "id": "summit-bags0",
+   "kind": "bags",
+   "x": -0.5,
+   "z": -6.2,
+   "rot": 0,
+   "w": 2.6,
+   "d": 0.46,
+   "levels": [
+    0.2,
+    0.81,
+    1.42
+   ],
+   "per": 4,
+   "sign": "PACKS",
+   "top": 2.04
+  },
+  {
+   "id": "summit-hats0",
+   "kind": "hats",
+   "x": 7.7,
+   "z": -3.2,
+   "rot": -90,
+   "w": 2.6,
+   "d": 0.42,
+   "levels": [
+    0.55,
+    1.0,
+    1.45
+   ],
+   "per": 6,
+   "sign": "CAPS & BEANIES",
+   "top": 1.95
+  }
+ ],
+ "case": {
+  "id": "summit-case0",
+  "x": 7.35,
+  "z": 0.4,
+  "rot": -90,
+  "w": 2.6,
+  "d": 0.6,
+  "slots": 5,
+  "sign": "HIGH CAMP"
+ },
+ "counter": {
+  "x": -5.3,
+  "z": 4.0,
+  "w": 3.0,
+  "d": 0.8
+ },
+ "door": {
+  "x": 4.6,
+  "w": 2.0
+ },
+ "spawn": {
+  "x": 4.4,
+  "z": 5.1,
+  "yaw": 0.5
+ },
+ "windows": [
+  [
+   -7.2,
+   -4.0
+  ],
+  [
+   -2.6,
+   1.8
+  ]
+ ],
+ "aisles": [
+  -4.7,
+  -2.15,
+  0.35,
+  2.9
+ ],
+ "links": [
+  2.0,
+  -6.9
+ ],
+ "walk": [
+  -5.8,
+  0.8
+ ],
+ "blocks": [
+  [
+   3.9,
+   -4.6,
+   2.5,
+   2.0
+  ],
+  [
+   -0.4,
+   1.7,
+   1.7,
+   0.6
+  ],
+  [
+   7.2,
+   4.6,
+   1.0,
+   2.6
+  ],
+  [
+   4.6,
+   -1.0,
+   0.9,
+   0.9
+  ]
+ ],
+ "theme": {
+  "floor": "ply",
+  "floorBase": "#c9a673",
+  "wall": [
+   "#e6dcc4",
+   "#3f5a46",
+   "#d8702a",
+   "#2c3f32"
+  ],
+  "wallBase": "#cdc4a8",
+  "ceiling": "open",
+  "ceilingBase": "#c4b898",
+  "wood": "#c29a62",
+  "sign": "#2c3f32",
+  "sign2": "#d8702a",
+  "ink": "#fff4dc",
+  "frame": "#2c3f32",
+  "skirt": "#2c3f32",
+  "back": "#d9b985",
+  "counter": "#3f5a46",
+  "tub": "#1f5ad0",
+  "light": "#fff6e8",
+  "name": "SUMMIT EXCHANGE",
+  "tag": "used up there. sold down here.",
+  "font": "narrow",
+  "nameBg": "#2c3f32",
+  "nameInk": "#f2b04a",
+  "gain": 0.9
+ },
+ "decor": [
+  [
+   "tent",
+   3.9,
+   -4.6
+  ],
+  [
+   "log",
+   -0.4,
+   1.7
+  ],
+  [
+   "kayak",
+   7.55,
+   4.6
+  ],
+  [
+   "fire",
+   4.6,
+   -1.0
+  ],
+  [
+   "climb",
+   7.97,
+   -6.2,
+   5.6
+  ],
+  [
+   "poster",
+   "POSTER2",
+   -7.99,
+   2.1,
+   -3.4,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "poster",
+   "POSTER11",
+   -7.99,
+   2.1,
+   -1.2,
+   1.7,
+   0.85,
+   90
+  ],
+  [
+   "poster",
+   "POSTER2",
+   -7.99,
+   2.1,
+   1.0,
+   0.9,
+   1.2,
+   90
+  ],
+  [
+   "name",
+   -2.0,
+   3.0,
+   -6.49,
+   4.0,
+   0.68,
+   0
+  ],
+  [
+   "plant",
+   3.0,
+   5.9,
+   0.9
+  ],
+  [
+   "pine",
+   2.2,
+   -6.0
+  ],
+  [
+   "pine",
+   6.2,
+   -6.0
+  ],
+  [
+   "pine",
+   5.9,
+   2.6
+  ]
+ ]
+}

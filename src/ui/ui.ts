@@ -413,7 +413,7 @@ export class UI {
   }
 
   title(day: number | null, touch: boolean) {
-    this.slot(`<div id="title"><h1>Grail <br>Hunt</h1><p>Forty dollars, five stores across town, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
+    this.slot(`<div id="title"><h1>Grail <br>Hunt</h1><p>Forty dollars, eight stores across town, and somewhere between the family reunion tees there might be a Chrome Hearts long sleeve.</p>
       <div id="load"><i></i></div><div class="acts2" id="start" hidden><button class="go" data-act="start">${day ? `Continue, day ${day}` : 'Start thrifting'}</button>${day ? '<button class="plain" data-act="fresh">New game</button>' : ''}</div>
       <p class="keys">${touch ? 'Drag on the left to walk and on the right to look. Tap to dig in.' : 'WASD to walk, mouse to look, E to dig in, M for the map, G for the guide, P for your phone.'}</p></div>`);
   }

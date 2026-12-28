@@ -83,6 +83,33 @@ const FLOORS: Record<string, () => THREE.CanvasTexture> = {
       g.fillStyle = 'rgba(20,10,4,.55)'; g.fillRect(0, i * h, 1024, 2.5);
     }
   }),
+  carpet: () => paint(1024, 1024, (g) => {
+    g.fillStyle = '#5f7059';
+    g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) { g.fillStyle = 'rgba(30,44,30,.12)'; g.fillRect(i * 128, j * 128, 128, 128); }
+    speckle(g, 0, 0, 1024, 1024, 26000, ['rgba(30,42,28,.28)', 'rgba(170,186,150,.2)', 'rgba(190,160,90,.16)'], 2);
+    for (let i = 0; i < 7; i++) { const x = R.range(120, 900), y = R.range(120, 900), r = R.range(30, 90), f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, 'rgba(50,40,26,.2)'); f.addColorStop(1, 'rgba(50,40,26,0)'); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  }),
+  ply: () => paint(1024, 1024, (g) => {
+    for (const [x, y, w, h] of [[0, 0, 1024, 512], [0, 512, 512, 512], [512, 512, 512, 512]] as const) {
+      g.fillStyle = R.pick(['#cfae7a', '#c9a673', '#d4b482']);
+      g.fillRect(x, y, w, h);
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(${R.chance(0.6) ? '140,98,52' : '236,208,160'},${R.range(0.08, 0.26)})`; g.lineWidth = R.range(1, 5); const q = y + R.next() * h, b = R.gauss() * 50; g.beginPath(); g.moveTo(x, q); g.bezierCurveTo(x + w * 0.3, q + b, x + w * 0.6, q - b, x + w, q + b * 0.4); g.stroke(); }
+      g.restore();
+      g.strokeStyle = 'rgba(80,52,24,.6)'; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+      g.fillStyle = 'rgba(70,64,58,.7)'; for (let k = 0; k < 6; k++) for (const e of [16, h - 16]) { g.beginPath(); g.arc(x + 20 + (k * (w - 40)) / 5, y + e, 4, 0, 7); g.fill(); }
+    }
+  }),
+  slate: () => paint(1024, 1024, (g) => {
+    g.fillStyle = '#47474a';
+    g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) {
+      const x = i * 256 + (j % 2) * 128;
+      for (const o of [0, -1024]) { g.fillStyle = `hsl(${R.range(200, 230)} 4% ${32 + ((i * 7 + j * 5) % 9)}%)`; g.fillRect(x + o + 3, j * 128 + 3, 250, 122); }
+    }
+    speckle(g, 0, 0, 1024, 1024, 7000, ['rgba(20,20,24,.2)', 'rgba(210,210,220,.1)'], 3);
+  }),
   terrazzo: () => paint(1024, 1024, (g) => {
     g.fillStyle = '#d6d6d4';
     g.fillRect(0, 0, 1024, 1024);
@@ -270,6 +297,32 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[],
         for (let r = 0; r < 26; r++) { g.fillStyle = `hsl(${270 + r * 4} 70% ${40 + r}%)`; g.beginPath(); g.moveTo(cx - 90 + r * 7, y0 + 60); g.lineTo(cx - 84 + r * 7, y0 + 60); g.lineTo(cx - 4 + (r - 13) * 1.2, cy + 60); g.fill(); }
         text('WORLD TOUR', 'cond', 40, '#ffd24a', cx, y0 + 34, 180);
         text('1994', 'cond', 70, '#ffd24a', cx, y0 + 214, 180);
+      } else if (k === 9) {
+        bg('#ece2c8');
+        text('BAKE SALE', 'serif', 72, '#8a3a2e', cx, cy - 62);
+        text('after the ten o’clock service', 'script', 38, '#3c5a48', cx, cy + 6);
+        text('PLEASE LABEL YOUR DISHES', 'narrow', 34, '#6d4f30', cx, cy + 74);
+      } else if (k === 10) {
+        // a bit of stained glass
+        bg('#2a2320');
+        const C = ['#b5303a', '#2f6fb8', '#e0a93a', '#3f8a5a', '#7a4fa0', '#8fc1d4'];
+        for (let r = 0; r < 12; r++) for (let q = 0; q < 3; q++) { g.fillStyle = C[(r * 5 + q * 2) % 6]; g.beginPath(); g.arc(cx, cy, 104 - q * 32, (r / 12) * 6.283 + 0.03, ((r + 1) / 12) * 6.283 - 0.03); g.arc(cx, cy, 78 - q * 32 + (q === 2 ? 0 : 0), ((r + 1) / 12) * 6.283 - 0.05, (r / 12) * 6.283 + 0.05, true); g.fill(); }
+      } else if (k === 11) {
+        bg('#2c3f32');
+        g.fillStyle = '#f2b04a'; g.beginPath(); g.arc(cx + 120, cy - 40, 34, 0, 7); g.fill();
+        g.fillStyle = '#8fa894'; g.beginPath(); g.moveTo(x0, y0 + 256); g.lineTo(cx - 110, cy - 50); g.lineTo(cx - 20, cy + 50); g.lineTo(cx + 60, cy - 24); g.lineTo(x0 + 512, y0 + 256); g.fill();
+        g.fillStyle = '#f4f4ee'; g.beginPath(); g.moveTo(cx - 110, cy - 50); g.lineTo(cx - 146, cy - 6); g.lineTo(cx - 112, cy - 16); g.lineTo(cx - 76, cy); g.fill();
+        text('LEAVE NO TRACE. TAKE NO POLYESTER.', 'narrow', 34, '#fff4dc', cx, y0 + 228);
+      } else if (k === 12) {
+        bg('#efe8da');
+        g.fillStyle = '#b5202c'; g.beginPath(); g.arc(cx, cy - 24, 62, 0, 7); g.fill();
+        g.strokeStyle = '#1d2436'; g.lineWidth = 6;
+        for (let r = 0; r < 4; r++) { g.beginPath(); for (let q = -4; q < 5; q++) { g.moveTo(cx + q * 44 + 22, cy + 50 + r * 15); g.arc(cx + q * 44, cy + 50 + r * 15, 22, 0, Math.PI, true); } g.stroke(); }
+      } else if (k === 13) {
+        bg('#1d2436');
+        text('KOENJI', 'heavy', 46, '#efe8da', cx, cy - 66, 180);
+        text('古着', 'heavy', 96, '#b5202c', cx, cy + 6, 180);
+        text('1977', 'cond', 46, '#efe8da', cx, cy + 84, 180);
       } else if (k === 8) {
         bg('#d8301f');
         text('DEADSTOCK', 'futuraIt', 84, '#ffffff', cx, cy - 34);
@@ -294,7 +347,7 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[],
       bg(theme?.nameBg ?? '#efe3c6');
       text(theme?.name ?? 'SECOND CHANCES', (theme?.font ?? 'western') as keyof typeof F, theme ? 62 : 58, theme?.nameInk ?? '#7c2f24', cx, cy - 6, 490);
       text(theme?.tag ?? 'thrift store · est. 1978', 'script', 30, theme?.nameInk ?? '#5b7f78', cx, cy + 36);
-    } else if (['DESIGNER CASE', 'THE VAULT', 'HOLY GRAILS', 'DEADSTOCK'].includes(s)) {
+    } else if (['DESIGNER CASE', 'THE VAULT', 'HOLY GRAILS', 'DEADSTOCK', 'HIGH CAMP', 'THE ARCHIVE'].includes(s)) {
       bg('#1d1d20');
       text(s, 'didone', 60, '#e3c27a', cx, cy);
     } else if (s === 'EXIT') {
@@ -304,7 +357,7 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[],
       bg('#fff8e6');
       text(s, 'marker', 110, '#3a2b16', cx, cy);
     } else {
-      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS', 'KICKS', 'BELTS & BITS', 'HANDBAGS', 'SHOULDER BAGS', 'SILK & JEWELRY', 'FRESH IN', 'USED PAIRS'].includes(s);
+      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS', 'KICKS', 'BELTS & BITS', 'HANDBAGS', 'SHOULDER BAGS', 'SILK & JEWELRY', 'FRESH IN', 'USED PAIRS', 'JEWELRY & SCARVES', 'PURSES', 'BOOTS & TRAIL', 'PACKS', 'CAPS & BEANIES', 'KUTSU', 'CAPS', 'KOMONO'].includes(s);
       bg(theme ? (teal ? theme.sign2 : theme.sign) : teal ? '#2f4d59' : '#7c2f24');
       text(s, theme?.font === 'didone' ? 'didone' : 'narrow', theme?.font === 'didone' ? 58 : 80, theme?.ink ?? '#f8ecd0', cx, cy + 4, 480);
     }
