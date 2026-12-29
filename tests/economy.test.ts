@@ -199,8 +199,8 @@ describe('selling', () => {
     expect([...brands.rewind].some((b) => ['hermes', 'chanel', 'dior'].includes(b))).toBe(false);
     expect([...brands.sole].every((b) => ['nike', 'offwhite', 'cactusjack'].includes(b))).toBe(true);
     const only = (id: string, list: string) => [...(brands[id] ?? [])].filter((b) => !list.split(' ').includes(b));
-    expect(only('summit', 'moncler stoneisland supreme')).toEqual([]);
-    expect(only('kura', 'undercover numbernine yohji issey junya kapital visvim humanmade')).toEqual([]);
+    expect(only('summit', 'moncler stoneisland supreme descente')).toEqual([]);
+    expect(only('kura', 'undercover numbernine yohji issey junya kapital visvim humanmade sacai mastermind acne')).toEqual([]);
     // nobody at the church looks anything up
     expect(mid(ask.rummage)).toBeLessThan(mid(ask.second));
     expect(named('rummage')).toBeLessThan(2);

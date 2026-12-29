@@ -66,21 +66,21 @@ export interface Shop {
 }
 const set = (s: string) => new Set(s.split(' '));
 /** Runway and archive names people hunt for in vintage shops, not on a consignment floor. */
-const ARCHIVE = set('raf numbernine undercover supreme stoneisland kapital chromehearts westwood rick helmutlang humanmade cactusjack junya margiela yohji issey gaultier visvim');
+const ARCHIVE = set('raf numbernine undercover supreme stoneisland kapital chromehearts westwood rick helmutlang humanmade cactusjack junya margiela yohji issey gaultier visvim sacai mastermind acne');
 const SNEAKER = set('nike offwhite cactusjack jordan');
-const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus');
-const LUXE_MID = set('coach katespade toryburch marcjacobs michaelkors longchamp dooney theory allsaints reformation hugoboss brooksbrothers armaniex samedelman barbour frye freepeople lululemon aritzia dale pendleton rayban juicy');
+const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus sacai auralee veilance');
+const LUXE_MID = set('coach katespade toryburch marcjacobs michaelkors longchamp dooney theory allsaints reformation hugoboss brooksbrothers armaniex samedelman barbour frye freepeople lululemon aritzia dale pendleton rayban juicy ferragamo escada stjohn aquascutum brunomagli');
 const PREPPY = set('jcrew brooksbrothers uniqlo zara theory toryburch katespade michaelkors longchamp verabradley dansko lululemon aritzia hugoboss reformation samedelman llbean dooney veja brandy');
 const DRESSY = set('pump maryjane loafer cowboyboot sheepskin tabi boatshoe sandal chelsea');
 /** What the congregation has in its closets. */
-const ATTIC_GRAIL = set('chanel hermes dior burberry gucci versace louisvuitton missoni celine fendi westwood dolce issey');
-const ATTIC = set('pendleton woolrich llbean eddiebauer dale stetson coach dooney brooksbrothers jcrew levis wrangler lacoste polo columbia harley wilsons tonylama frye longchamp verabradley katespade dansko nautica starter champion lee toryburch barbour hardrock rayban docmartens redwing majestic guess');
-const TRAIL_GRAIL = set('moncler stoneisland supreme');
-const TRAIL_HYPE = set('arcteryx salomon snowpeak marmot northface stoneisland visvim birkenstock ugg carharttwip');
-const TRAIL = set('patagonia northface columbia llbean eddiebauer woolrich carhartt timberland redwing fjallraven cotopaxi gramicci barbour jansport timbuk2 hoka oncloud brooks saucony blundstone sperry birkenstock dickies burton oakley dansko pendleton');
-const TOKYO_GRAIL = set('undercover numbernine yohji issey junya kapital visvim humanmade');
-const TOKYO = set('bape evisu cdg kapital humanmade neighborhood wtaps onitsuka mizuno hysteric needles issey visvim mihara snowpeak undercover');
-const TOKYO_MID = set('asics onitsuka uniqlo levis champion schott polo redwing carhartt dickies coogi converse vans newbalance harley wrangler vintage oakley rayban jansport');
+const ATTIC_GRAIL = set('chanel hermes dior burberry gucci versace louisvuitton missoni celine fendi westwood dolce issey acne');
+const ATTIC = set('pendleton woolrich llbean eddiebauer dale stetson coach dooney brooksbrothers jcrew levis wrangler lacoste polo columbia harley wilsons tonylama frye longchamp verabradley katespade dansko nautica starter champion lee toryburch barbour hardrock rayban docmartens redwing majestic guess ferragamo gunnesax lauraashley escada stjohn aquascutum londonfog aigner vera lanz membersonly brunomagli bobmackie');
+const TRAIL_GRAIL = set('moncler stoneisland supreme descente');
+const TRAIL_HYPE = set('arcteryx salomon snowpeak marmot northface stoneisland visvim birkenstock ugg carharttwip andwander goldwin canadagoose mammut klattermusen norrona veilance roa nanamica');
+const TRAIL = set('patagonia northface columbia llbean eddiebauer woolrich carhartt timberland redwing fjallraven cotopaxi gramicci barbour jansport timbuk2 hoka oncloud brooks saucony blundstone sperry birkenstock dickies burton oakley dansko pendleton haglofs rab osprey merrell keen lasportiva danner hellyhansen mtnhardwear rei smartwool');
+const TOKYO_GRAIL = set('undercover numbernine yohji issey junya kapital visvim humanmade sacai mastermind acne');
+const TOKYO = set('bape evisu cdg kapital humanmade neighborhood wtaps onitsuka mizuno hysteric needles issey visvim mihara snowpeak undercover wackomaria sacai porter cavempt mastermind nanamica auralee engineered fragment goodenough momotaro buzzrickson andwander goldwin acne');
+const TOKYO_MID = set('asics onitsuka uniqlo levis champion schott polo redwing carhartt dickies coogi converse vans newbalance harley wrangler vintage oakley rayban jansport beams muji edwin xlarge milkfed');
 const GARMENT: Section[] = ['tees', 'womens', 'shorts', 'sweats', 'shirts2', 'hoodies'];
 
 export const SHOPS: Shop[] = [
@@ -99,12 +99,12 @@ export const SHOPS: Shop[] = [
     sections: [...GARMENT, 'jackets', 'denim', 'pants', 'shirts'], luck: 1, glass: { grail: 0, from: 0, to: 0, ask: [0, 0] }, wants: () => 1,
   },
   {
-    id: 'rewind', name: 'Rewind Vintage', kind: 'Vintage and streetwear', blurb: 'Nineties sportswear, band tees and streetwear. The owner reads price guides for fun.', known: 'Raf Simons, Number (N)ine, Undercover, Supreme, Chrome Hearts', cost: 2, fare: 3,
+    id: 'rewind', name: 'Rewind Vintage', kind: 'Vintage and streetwear', blurb: 'Nineties sportswear, band tees and streetwear. The owner reads price guides for fun.', known: 'Raf Simons, Undercover, Supreme, Chrome Hearts, Acne Studios', cost: 2, fare: 3,
     layout: REWIND as Layout, signs: SIGNS_REWIND, files: '-rewind', at: { x: 72, y: 72 },
     odds: { grail: 0.018, hype: 0.17, mid: 0.52, filler: 0.292 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.93, ask: [0.55, 0.95] }, hype: { chance: 0.92, ask: [0.52, 0.9] }, grail: { chance: 0.85, ask: [0.45, 0.8] } },
     slip: [0.2, 0.4], fixed: true, sections: GARMENT, luck: 1, glass: { grail: 0.85, from: 300, to: 10000, ask: [0.6, 0.85] },
-    wants: (d) => (d.tier === 'grail' ? (ARCHIVE.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 0.12 : 1) : d.tier === 'mid' ? (PREPPY.has(d.brands[0]) ? 0.12 : 1) : 1),
+    wants: (d) => (d.tier === 'grail' ? (ARCHIVE.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (d.brands[0] === 'acne' ? 1 : LUXE_HYPE.has(d.brands[0]) ? 0.12 : 1) : d.tier === 'mid' ? (PREPPY.has(d.brands[0]) ? 0.12 : 1) : 1),
   },
   {
     id: 'sole', name: 'Sole Exchange', kind: 'Sneaker resale', blurb: 'A wall of pairs. They check the soles, the box and the group chat before they price anything.', known: 'Red Octobers, Off-White, Travis Scott, Chunky Dunkys', cost: 3, fare: 3,
@@ -120,7 +120,7 @@ export const SHOPS: Shop[] = [
     odds: { grail: 0.42, hype: 0.33, mid: 0.25, filler: 0 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.65, 1] }, hype: { chance: 0.92, ask: [0.62, 0.98] }, grail: { chance: 0.92, ask: [0.6, 0.95] } },
     slip: [0.3, 0.5], fixed: true, sections: GARMENT, luck: 1, glass: { grail: 1, from: 1400, to: 20000, ask: [0.66, 0.9] },
-    wants: (d) => (d.tier === 'filler' ? 0 : d.tier === 'grail' ? (['supreme', 'nike', 'offwhite', 'cactusjack', 'humanmade', 'kapital', 'stoneisland'].includes(d.brands[0]) ? 0 : ARCHIVE.has(d.brands[0]) ? 0.35 : 1) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0) : LUXE_MID.has(d.brands[0]) ? 1 : 0),
+    wants: (d) => (d.tier === 'filler' ? 0 : d.tier === 'grail' ? (['supreme', 'nike', 'offwhite', 'cactusjack', 'humanmade', 'kapital', 'stoneisland', 'descente'].includes(d.brands[0]) ? 0 : ARCHIVE.has(d.brands[0]) ? 0.35 : 1) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0) : LUXE_MID.has(d.brands[0]) ? 1 : 0),
   },
   {
     id: 'rummage', name: 'St. Brenda’s Rummage', short: 'St. Brenda’s', kind: 'Church basement sale', blurb: 'Everything was donated, nothing was looked up. Marjorie prices by how nice the color is.', known: 'Somebody’s grandmother’s Chanel, for what the coat rack paid', cost: 1, fare: 2,
@@ -128,10 +128,10 @@ export const SHOPS: Shop[] = [
     odds: { grail: 0.0032, hype: 0.004, mid: 0.085, filler: 0.9078 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.12, ask: [0.3, 0.6] }, hype: { chance: 0.12, ask: [0.2, 0.5] }, grail: { chance: 0.12, ask: [0.05, 0.25] } },
     sections: GARMENT, luck: 0.8, glass: { grail: 0, from: 0, to: 0, ask: [0, 0] },
-    wants: (d) => (d.tier === 'grail' ? (ATTIC_GRAIL.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0.1) : d.tier === 'mid' ? (ATTIC.has(d.brands[0]) ? 1 : 0.1) : 1),
+    wants: (d) => (d.tier === 'grail' ? (ATTIC_GRAIL.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (LUXE_HYPE.has(d.brands[0]) ? 1 : 0.1) : d.tier === 'mid' ? (ATTIC.has(d.brands[0]) ? 1 : 0.1) : ['talbots', 'lizclaiborne', 'alfreddunner', 'quacker', 'whitestag', 'jaclyn'].includes(d.brands[0]) ? 2.5 : 1),
   },
   {
-    id: 'summit', name: 'Summit Exchange', kind: 'Outdoor gear', blurb: 'Shells, fleece and boots that have seen weather. Staff can tell a real zipper by the sound.', known: 'Arc’teryx Alpha SV, Moncler, Stone Island, the Leopard Nuptse', cost: 2, fare: 3,
+    id: 'summit', name: 'Summit Exchange', kind: 'Outdoor gear', blurb: 'Shells, fleece and boots that have seen weather. Staff can tell a real zipper by the sound.', known: 'Arc’teryx, Canada Goose, Moncler, Descente, the Leopard Nuptse', cost: 2, fare: 3,
     layout: SUMMIT as Layout, signs: SIGNS_SUMMIT, files: '-summit', at: { x: 114, y: 22 },
     odds: { grail: 0.009, hype: 0.15, mid: 0.541, filler: 0.3 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.52, 0.92] }, hype: { chance: 0.92, ask: [0.52, 0.9] }, grail: { chance: 0.88, ask: [0.5, 0.85] } },
@@ -139,7 +139,7 @@ export const SHOPS: Shop[] = [
     wants: (d) => (d.tier === 'grail' ? (TRAIL_GRAIL.has(d.brands[0]) && ['puffer', 'vest', 'parka', 'trackjacket', 'trucker'].includes(d.model) ? 1 : 0) : d.tier === 'hype' ? (TRAIL_HYPE.has(d.brands[0]) || /ACG/.test(d.name) ? 1 : 0) : d.tier === 'mid' ? (TRAIL.has(d.brands[0]) ? 1 : 0) : 1),
   },
   {
-    id: 'kura', name: 'Kura Tokyo', kind: 'Japanese imports', blurb: 'Two suitcases a week from Harajuku and Koenji. Small, dense and priced in someone’s head in yen.', known: 'Undercover, Number (N)ine, Yohji, Junya, Kapital, Visvim', cost: 3, fare: 4,
+    id: 'kura', name: 'Kura Tokyo', kind: 'Japanese imports', blurb: 'Two suitcases a week from Harajuku and Koenji. Small, dense and priced in someone’s head in yen.', known: 'Undercover, Number (N)ine, Sacai, Mastermind, Kapital, Acne Studios', cost: 3, fare: 4,
     layout: KURA as Layout, signs: SIGNS_KURA, files: '-kura', at: { x: 114, y: 58 },
     odds: { grail: 0.03, hype: 0.36, mid: 0.46, filler: 0.15 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.92, ask: [0.55, 0.95] }, hype: { chance: 0.92, ask: [0.55, 0.93] }, grail: { chance: 0.9, ask: [0.5, 0.88] } },
