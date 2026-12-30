@@ -3,6 +3,7 @@ import { BRANDS } from '../data/brands';
 import { CATALOG, DESIGN, SECTION } from '../data/catalog';
 import { FLAW_TEXT, RARITY, rarityOf, TAG_HEX, type Item, type Rarity } from '../data/item';
 import { brandName, comps, FEE, payout, type Listing, type MarketEvent, type Offer } from '../sim/market';
+import { GOALS, progress } from '../sim/home';
 import type { Game, Owned } from '../sim/state';
 import { SHOP, type Shop } from '../data/shops';
 import { saleColor } from '../sim/stock';
@@ -16,10 +17,8 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 const BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.5C10 4.6 7 4 3 4.2v14.6c4-.2 7 .4 9 2.2 2-1.8 5-2.4 9-2.2V4.2C17 4 14 4.6 12 6.5zM12 6.5V21"/></svg>';
 const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.4h3"/></svg>';
 
-const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants', vest: 'Puffer vest', moto: 'Biker jacket', quarterzip: 'Quarter-zip', trackjacket: 'Track jacket', hoops: 'Basketball jersey', sweatervest: 'Sweater vest', cami: 'Top', flares: 'Flared pants', jorts: 'Long shorts', maxiskirt: 'Maxi skirt', slide: 'Slides', clog: 'Clogs', pump: 'Heels', cowboyboot: 'Western boots', tabi: 'Ankle boots', saddle: 'Saddle bag', messenger: 'Messenger bag', beltbag: 'Belt bag', bucketbag: 'Bucket bag', cowboyhat: 'Western hat', trapper: 'Trapper hat', shades: 'Sunglasses', chain: 'Necklace', airmax: 'Sneakers', shox: 'Sneakers', foamposite: 'Basketball shoes', pods: 'Chunky sneakers', cushion: 'Running shoes', slim: 'Low-top shoes', platform: 'Platform sneakers', wallabee: 'Moccasins', sheepskin: 'Sheepskin boots', chelsea: 'Chelsea boots', boatshoe: 'Boat shoes', foamrunner: 'Foam clogs', maryjane: 'Mary Janes', sandal: 'Sandals' };
+const KIND: Record<string, string> = { tank: 'Tank top', babytee: 'Baby tee', longsleeve: 'Long sleeve', ziphoodie: 'Zip-up', buttonup: 'Button-up', bowling: 'Camp shirt', trucker: 'Jacket', bomber: 'Jacket', ma1: 'Flight jacket', balmacaan: 'Raincoat', trailsandal: 'Sandals', puffer: 'Puffer', lowtop: 'Low-top shoes', hightop: 'High-tops', runner: 'Sneakers', boot: 'Boots', flapbag: 'Shoulder bag', baggy: 'Wide pants', sweats: 'Track pants', vest: 'Puffer vest', moto: 'Biker jacket', quarterzip: 'Quarter-zip', trackjacket: 'Track jacket', hoops: 'Basketball jersey', sweatervest: 'Sweater vest', cami: 'Top', flares: 'Flared pants', jorts: 'Long shorts', maxiskirt: 'Maxi skirt', slide: 'Slides', clog: 'Clogs', pump: 'Heels', cowboyboot: 'Western boots', tabi: 'Ankle boots', saddle: 'Saddle bag', messenger: 'Messenger bag', beltbag: 'Belt bag', bucketbag: 'Bucket bag', cowboyhat: 'Western hat', trapper: 'Trapper hat', shades: 'Sunglasses', chain: 'Necklace', airmax: 'Sneakers', shox: 'Sneakers', foamposite: 'Basketball shoes', pods: 'Chunky sneakers', cushion: 'Running shoes', slim: 'Low-top shoes', platform: 'Platform sneakers', wallabee: 'Moccasins', sheepskin: 'Sheepskin boots', chelsea: 'Chelsea boots', boatshoe: 'Boat shoes', foamrunner: 'Foam clogs', maryjane: 'Mary Janes', sandal: 'Sandals' };
 const ORDER: Rarity[] = ['grail', 'legendary', 'epic', 'rare', 'common'];
-/** Straight from the stock rules, so the guide is never wrong about its own odds. */
-const ODDS = Object.fromEntries(ORDER.map((r) => [r, `${often(mix('second')[r])} at Second Chances`])) as Record<Rarity, string>;
 const KINDS: Record<string, string[]> = { All: [], Tops: ['tees', 'hoodies', 'sweats', 'shirts', 'shirts2', 'womens'], Jackets: ['jackets'], Bottoms: ['denim', 'pants', 'shorts'], Shoes: ['shoes'], Bags: ['bags'], Hats: ['hats'], Accessories: ['accessories'] };
 /** lower case, no accents or punctuation, so "arcteryx" finds Arc'teryx */
 const plain = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
@@ -27,7 +26,7 @@ const plain = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9
 const kindOf = (i: Item) => { const m = DESIGN[i.design].model; return KIND[m] ?? cap(m); };
 
 export type Act = (name: string, data: DOMStringMap, el: HTMLElement) => void;
-type Tab = 'closet' | 'listings' | 'market' | 'me';
+type Tab = 'closet' | 'listings' | 'keep' | 'market' | 'me';
 
 export class UI {
   readonly root = $('#ui');
@@ -149,7 +148,7 @@ export class UI {
     if (!it || !place) return;
     f.innerHTML = `<div class="sign">${brandName(it)} ${DESIGN[it.design].name}<span>${place.n} of ${place.of}</span></div>
       <div class="row"><button class="arrow" data-act="prev" aria-label="Previous">◀</button>
-      <button class="go" data-act="look"><kbd>E</kbd>Look closer</button><button class="alt" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag full' : `Bag it, ${usd(this.g.price(it))}`}</button>
+      <button class="go" data-act="look"><kbd>E</kbd>Look closer</button>${this.g.s.at === 'home' ? '' : `<button class="alt" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag full' : `Bag it, ${usd(this.g.price(it))}`}</button>`}
       <button class="plain" data-act="back"><kbd>Q</kbd>Leave</button><button class="arrow" data-act="next" aria-label="Next">▶</button></div>`;
   }
 
@@ -215,7 +214,7 @@ export class UI {
         <ul>${facts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>${d.note ? `<p class="note">${d.note}</p>` : ''}`;
     const acts = o.guide ? '<button class="plain wide" data-act="unlook"><kbd>Q</kbd>Back to the guide</button>' : o.own === undefined
       ? `<button class="go" data-act="grab" ${this.g.full ? 'disabled' : ''}><kbd>F</kbd>${this.g.full ? 'Bag is full' : 'Put in bag'}</button><button class="plain" data-act="unlook"><kbd>Q</kbd>${o.bin ? 'Set aside' : 'Put back'}</button>`
-      : `<button class="plain wide" data-act="unlook">Done</button>`;
+      : `${this.g.s.closet.some((x) => x.item.uid === it.uid) ? (this.g.s.closet.find((x) => x.item.uid === it.uid)!.keep ? `<button class="alt" data-act="letgo" data-id="${it.uid}">Stop keeping</button>` : `<button class="go" data-act="keep" data-id="${it.uid}">Keep it</button>`) : ''}<button class="plain" data-act="unlook"><kbd>Q</kbd>Done</button>`;
     this.slot(`<div id="card" class="${known ? 'read ' + rar : ''}" style="--tag:${known ? rv.color : TAG_HEX[it.tag]};--dark:${known ? rv.dark : '#3a2d23'}"><div class="top"></div><div class="in">
       ${o.guide ? '' : `<div class="price">${o.own === undefined ? `${half ? `<s>${usd(it.price)}</s>` : ''}${usd(now)}` : `<small style="margin:0">You paid</small>${usd(o.own)}`}<small>${o.own === undefined ? `${it.fixed ? 'firm price' : `<i class="dot" style="background:${TAG_HEX[it.tag]}"></i>${half ? 'half off today' : `${it.tag} tag`}`}` : ''}</small></div>`}
       ${body}<div class="acts">${acts}</div></div></div>`);
@@ -226,11 +225,12 @@ export class UI {
   private scrolled = new Map<string, number>();
   phone() {
     const s = this.g.s, n = s.listings.reduce((t, l) => t + l.offers.length, 0);
-    const tabs: [Tab, string, number][] = [['closet', 'Closet', 0], ['listings', 'Selling', n], ['market', 'Trends', 0], ['me', 'Me', 0]];
+    const tabs: [Tab, string, number][] = [['closet', 'Closet', 0], ['listings', 'Selling', n], ['keep', 'Keeping', 0], ['market', 'Trends', 0], ['me', 'Me', 0]];
+    this.wanted = [];
     const view = this.tab + this.listing, same = $('#phone')?.dataset.v === view;
     this.slot(`<div id="phone" data-v="${this.tab + this.listing}" role="dialog" aria-label="Phone"><div class="screen">
       <header><h1>flipt</h1><span>${usd(s.cash)}</span><button data-act="closephone" aria-label="Close phone">✕</button></header>
-      <main>${this.listing ? this.sellForm() : { closet: () => this.closet(), listings: () => this.listings(), market: () => this.market(), me: () => this.me() }[this.tab]()}</main>
+      <main>${this.listing ? this.sellForm() : { closet: () => this.closet(), listings: () => this.listings(), keep: () => this.keeping(), market: () => this.market(), me: () => this.me() }[this.tab]()}</main>
       <nav>${tabs.map(([k, l, c]) => `<button data-act="tab" data-tab="${k}" class="${k === this.tab ? 'on' : ''}">${l}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</nav></div></div>`);
     const main = $('#phone main');
     main.scrollTop = this.scrolled.get(view) ?? 0;
@@ -252,9 +252,17 @@ export class UI {
     this.root.querySelectorAll<HTMLImageElement>(`img[data-t="${i.uid}"]`).forEach((e) => { e.src = t; });
   }
   private closet() {
-    const c = this.g.s.closet;
-    if (!c.length) return `<div class="empty"><b>${this.g.s.listings.length ? 'Everything is listed' : 'Nothing to sell yet'}</b><p>Pay for something at the checkout and it shows up here, ready to list.</p></div>`;
-    return `<h2>Ready to list</h2>${c.map((o) => `<div class="it"><button class="pic" data-act="own" data-id="${o.item.uid}" aria-label="Look at it">${this.img(o.item)}</button><div><b>${brandName(o.item)} ${DESIGN[o.item.design].name}</b><small>${o.item.cond}, size ${o.item.size}</small><small>Paid ${usd(o.paid)}</small></div><button class="go" data-act="sellform" data-id="${o.item.uid}">Sell</button></div>`).join('')}`;
+    const c = this.g.s.closet.filter((o) => !o.keep);
+    if (!c.length) return `<div class="empty"><b>${this.g.s.listings.length ? 'Everything is listed' : 'Nothing to sell yet'}</b><p>Pay for something at the checkout and it shows up here, ready to sell or keep.</p></div>`;
+    return `<h2>Sell it or keep it</h2>${c.map((o) => `<div class="it"><button class="pic" data-act="own" data-id="${o.item.uid}" aria-label="Look at it">${this.img(o.item)}</button><div><b>${brandName(o.item)} ${DESIGN[o.item.design].name}</b><small>${o.item.cond}, size ${o.item.size}</small><small>Paid ${usd(o.paid)}</small></div><div class="two"><button class="go" data-act="sellform" data-id="${o.item.uid}">Sell</button><button class="plain" data-act="keep" data-id="${o.item.uid}">Keep</button></div></div>`).join('')}`;
+  }
+  /** What hangs at home, and the collections it adds up to. */
+  private keeping() {
+    const kept = this.g.s.closet.filter((o) => o.keep), items = kept.map((o) => o.item), worth = items.reduce((t, i) => t + comps(i, this.g.s.trends).mid, 0), done = new Set(this.g.s.goals);
+    const goals = GOALS.map((g) => ({ g, n: done.has(g.id) ? g.need : progress(g, items) })).sort((a, b) => +done.has(a.g.id) - +done.has(b.g.id) || b.n / b.g.need - a.n / a.g.need);
+    return `<h2>Your collection</h2><div class="stats"><div><b>${kept.length}</b>hanging at home</div><div><b>${usd(worth)}</b>worth today</div></div>
+      ${kept.length ? `<div class="wall">${[...kept].sort((a, b) => DESIGN[b.item.design].value - DESIGN[a.item.design].value).map((o) => { const d = DESIGN[o.item.design]; return `<button data-act="own" data-id="${o.item.uid}" style="--r:${RARITY[rarityOf(d)].color}" aria-label="${brandName(o.item)} ${d.name}">${this.img(o.item)}</button>`; }).join('')}</div>` : '<p>Press Keep on anything you own and it hangs in your closet at home. Home is on the town map, and getting there is free.</p>'}
+      <h2>Collections</h2>${goals.map(({ g, n }) => `<div class="goal${done.has(g.id) ? ' done' : ''}"><div><b>${g.name}</b><small>${g.what}</small></div><span>${done.has(g.id) ? 'Done' : `${n} of ${g.need}`}</span><i style="--w:${(n / g.need) * 100}%"></i><em>${done.has(g.id) ? 'Paid' : 'Pays'} ${usd(g.pays)}</em></div>`).join('')}`;
   }
   private ask = 0;
   startListing(uid: string | null) {
@@ -336,7 +344,7 @@ export class UI {
     this.modal = null;
     this.view = view;
     const s = this.g.s, again = !!$('#map');
-    this.slot(`<div id="map" role="dialog" aria-label="Map"><header><button data-act="map" data-view="town" class="${view === 'town' ? 'on' : ''}">Town</button><button data-act="map" data-view="plan" class="${view === 'plan' ? 'on' : ''}">${SHOP[s.at].name}</button><span></span><button class="plain" data-act="closemodal" aria-label="Close map">✕</button></header>${view === 'town' ? townMap(s, pick, usd) : storePlan(SHOP[s.at], s, you)}</div>`);
+    this.slot(`<div id="map" role="dialog" aria-label="Map"><header><button data-act="map" data-view="town" class="${view === 'town' ? 'on' : ''}">Town</button><button data-act="map" data-view="plan" class="${view === 'plan' ? 'on' : ''}">${SHOP[s.at].name}</button><span></span><button class="plain" data-act="closemodal" aria-label="Close map">✕</button></header>${view === 'town' ? townMap(s, pick, usd) : storePlan(SHOP[s.at], this.g, you)}</div>`);
     if (again) $('#map').style.animation = 'none';
   }
   /** The curtain while another store loads. */
@@ -347,16 +355,16 @@ export class UI {
   }
 
   // ---------- the guide: every piece there is ----------
-  private find = { q: '', rarity: '' as Rarity | '', kind: 'All' };
+  private find = { q: '', rarity: '' as Rarity | '', kind: 'All', show: 'All', by: 'rarity' as 'rarity' | 'brand' };
   private watch?: IntersectionObserver;
   guide() {
     this.modal = null;
     this.slot(`<div id="guide" role="dialog" aria-label="Every piece you can find"><header><h2>Every find</h2><button class="plain" data-act="closemodal" aria-label="Close guide">✕</button></header>
-      <div class="bar"></div><input id="gq" type="search" placeholder="Search a brand or piece" autocomplete="off" aria-label="Search" value="${this.find.q.replace(/["<&]/g, '')}"><div class="kinds"></div><main></main></div>`);
+      <div class="bar"></div><input id="gq" type="search" placeholder="Search a brand or piece" autocomplete="off" aria-label="Search" value="${this.find.q.replace(/["<&]/g, '')}"><div class="kinds"></div><div class="kinds more"></div><main></main></div>`);
     this.guideList(true);
   }
-  filter(k: 'rarity' | 'kind', v: string) {
-    if (k === 'rarity') this.find.rarity = this.find.rarity === v ? '' : (v as Rarity); else this.find.kind = v;
+  filter(k: 'rarity' | 'kind' | 'show' | 'by', v: string) {
+    if (k === 'show') this.find.show = this.find.show === v ? 'All' : v; else if (k === 'by') this.find.by = this.find.by === 'brand' ? 'rarity' : 'brand'; else if (k === 'rarity') this.find.rarity = this.find.rarity === v ? '' : (v as Rarity); else this.find.kind = v;
     this.guideList();
   }
   private guideAt = 0;
@@ -365,13 +373,20 @@ export class UI {
     const box = $('#guide');
     $('.bar', box).innerHTML = ORDER.map((r) => { const l = CATALOG.filter((d) => rarityOf(d) === r), v = RARITY[r]; return `<button data-act="grar" data-v="${r}" class="${f.rarity === r ? 'on' : ''}" aria-pressed="${f.rarity === r}" style="--r:${v.color};--d:${v.dark}"><b>${v.name}</b><span>${l.filter((d) => have.has(d.id)).length} of ${l.length}</span></button>`; }).join('');
     $('.kinds', box).innerHTML = Object.keys(KINDS).map((k) => `<button data-act="gkind" data-v="${k}" class="${f.kind === k ? 'on' : ''}" aria-pressed="${f.kind === k}">${k}</button>`).join('');
-    const hits = CATALOG.filter((d) => (!f.rarity || rarityOf(d) === f.rarity) && (f.kind === 'All' || KINDS[f.kind].includes(SECTION[d.model])) && q.every((w) => plain(`${d.brands.map((b) => BRANDS[b].name).join(' ')} ${d.name}`).includes(w)));
+    const mine = new Set(this.g.s.closet.map((o) => o.item.design)), kept = new Set(this.g.s.closet.filter((o) => o.keep).map((o) => o.item.design));
+    $('.more', box).innerHTML = `<button data-act="gby" class="${f.by === 'brand' ? 'on' : ''}" aria-pressed="${f.by === 'brand'}">Group by brand</button>${[['found', 'Found'], ['missing', 'Still missing'], ['kept', 'Keeping']].map(([k, l]) => `<button data-act="gshow" data-v="${k}" class="${f.show === k ? 'on' : ''}" aria-pressed="${f.show === k}">${l}</button>`).join('')}<span>${have.size} of ${CATALOG.length} found</span>`;
+    const hits = CATALOG.filter((d) => (f.show === 'All' || (f.show === 'found' ? have.has(d.id) : f.show === 'kept' ? kept.has(d.id) : !have.has(d.id))) && (!f.rarity || rarityOf(d) === f.rarity) && (f.kind === 'All' || KINDS[f.kind].includes(SECTION[d.model])) && q.every((w) => plain(`${d.brands.map((b) => BRANDS[b].name).join(' ')} ${d.name}`).includes(w)));
     this.wanted = this.wanted.filter((i) => !i.uid.startsWith('g:'));
     const main = $('main', box);
-    main.innerHTML = ORDER.map((r) => {
-      const l = hits.filter((d) => rarityOf(d) === r).sort((a, b) => b.value - a.value);
+    const labels = (d: { brands: string[] }) => (d.brands.length > 1 ? 'Any cheap label' : BRANDS[d.brands[0]].name);
+    const at = this.g.s.at === 'home' ? 'second' : this.g.s.at, odds = mix(at);
+    const groups: [string, string, string, typeof hits][] = f.by === 'brand'
+      ? [...new Set(hits.map(labels))].sort((a, b) => a.localeCompare(b)).map((n) => { const l = hits.filter((d) => labels(d) === n); return [n, `${l.filter((d) => have.has(d.id)).length} of ${l.length} found`, '--r:#e6d9ba;--d:#3a2d23', l]; })
+      : ORDER.map((r) => [RARITY[r].name, `${often(odds[r])} at ${SHOP[at].name}`, `--r:${RARITY[r].color};--d:${RARITY[r].dark}`, hits.filter((d) => rarityOf(d) === r)]);
+    main.innerHTML = groups.map(([title, side, style, list]) => {
+      const l = list.sort((a, b) => b.value - a.value);
       if (!l.length) return '';
-      return `<h3 style="--r:${RARITY[r].color};--d:${RARITY[r].dark}">${RARITY[r].name}<span>${ODDS[r]}</span></h3><div class="grid">${l.map((d) => { const got = have.has(d.id), brand = d.brands.length > 1 ? 'Any cheap label' : BRANDS[d.brands[0]].name; return `<button data-act="peek" data-id="${d.id}" class="find${got ? ' got' : ''}" style="--r:${RARITY[r].color}"><img alt="" data-t="g:${d.id}" src="${this.thumbs.get(`g:${d.id}`) ?? BLANK}">${got ? '<i>Found</i>' : ''}<small>${brand}</small><b>${d.name}</b><span>${usd(d.value)}</span></button>`; }).join('')}</div>`;
+      return `<h3 style="${style}">${title}<span>${side}</span></h3><div class="grid">${l.map((d) => { const r = rarityOf(d); const got = have.has(d.id), brand = labels(d); return `<button data-act="peek" data-id="${d.id}" class="find${got ? ' got' : ''}" style="--r:${RARITY[r].color}"><img alt="" data-t="g:${d.id}" src="${this.thumbs.get(`g:${d.id}`) ?? BLANK}">${kept.has(d.id) ? '<i class="k">Keeping</i>' : mine.has(d.id) ? '<i>Yours</i>' : got ? '<i>Found</i>' : ''}<small>${brand}</small><b>${d.name}</b><span>${usd(d.value)}</span></button>`; }).join('')}</div>`;
     }).join('') || '<p class="empty">Nothing matches that.</p>';
     main.scrollTop = back ? this.guideAt : 0;
     main.onscroll = () => { this.guideAt = main.scrollTop; };
@@ -399,9 +414,11 @@ export class UI {
       ${up && register ? `<div class="offerbag"><span><b>${up.name}</b>Carry ${up.capacity} pieces instead of ${s.capacity}</span><button class="alt" data-act="upgrade" ${s.cash < up.price ? 'disabled' : ''}>${usd(up.price)}</button></div>` : ''}</div></div>`);
   }
   leave() {
+    if (this.g.s.at === 'home') return this.slot(`<div class="veil"><div class="receipt"><h2>Heading out?</h2><p>The stores put out new stock overnight, and your listings keep running either way.</p>
+      <div class="acts2"><button class="go" data-act="map" data-view="town">Go thrifting</button><button class="alt" data-act="sleep">Sleep until morning</button><button class="plain" data-act="closemodal">Stay in</button></div></div></div>`);
     const n = this.g.s.bag.length;
-    this.slot(`<div class="veil"><div class="receipt"><h2>Where to?</h2><p>${n ? `You still have ${n} unpaid ${n > 1 ? 'pieces' : 'piece'} in your bag. ${n > 1 ? 'They go' : 'It goes'} back on the rack if you leave.` : 'Try another store, or head home. New stock goes out overnight and your listings keep running.'}</p>
-      <div class="acts2"><button class="go" data-act="map" data-view="town">Another store</button><button class="alt" data-act="sleep">Call it a day</button><button class="plain" data-act="closemodal">Stay</button></div></div></div>`);
+    this.slot(`<div class="veil"><div class="receipt"><h2>Where to?</h2><p>${n ? `You still have ${n} unpaid ${n > 1 ? 'pieces' : 'piece'} in your bag. ${n > 1 ? 'They go' : 'It goes'} back on the rack if you leave.` : 'Try another store, or call it a day. New stock goes out overnight and your listings keep running.'}</p>
+      <div class="acts2"><button class="go" data-act="map" data-view="town">Another store</button><button class="alt" data-act="ride" data-id="home">Go home</button><button class="alt" data-act="sleep">Call it a day</button><button class="plain" data-act="closemodal">Stay</button></div></div></div>`);
   }
   morning(r: { events: MarketEvent[]; broke: boolean }) {
     const s = this.g.s, sold = r.events.filter((e) => e.kind === 'sold'), offers = r.events.filter((e) => e.kind === 'offer' && s.listings.some((l) => l.offers.includes(e.offer))), n = s.news, c = saleColor(s.day);
@@ -409,7 +426,7 @@ export class UI {
     this.slot(`<div class="veil"><div class="receipt"><h2>Day ${s.day}</h2><p>${cap(c)} tags are half off today.${n ? ` ${BRANDS[n.brand].name} is ${n.up ? 'heating up' : 'cooling off'}.` : ''}</p>
       ${r.events.length ? `<div class="lines">${sold.map((e) => (e.kind === 'sold' ? `<div class="line"><div>${DESIGN[e.listing.item.design].name}<small>sold to @${e.buyer}</small></div><b class="up">+${usd(payout(e.amount))}</b></div>` : '')).join('')}${offers.length ? `<div class="line"><div>${offers.length} new offer${offers.length > 1 ? 's' : ''}<small>waiting on your phone</small></div></div>` : ''}</div>${made ? `<div class="total"><span>Overnight</span><span class="up">+${usd(Math.round(made * 100) / 100)}</span></div>` : ''}` : `<p>${s.listings.length ? 'Quiet night. No bites on your listings.' : 'Your shop is empty. List something and it can sell while you sleep.'}</p>`}
       ${r.broke ? '<p>You found $15 in an old coat. Lucky.</p>' : ''}
-      <div class="acts2" style="margin-top:12px"><button class="go" data-act="morning">Back to the racks</button><button class="alt" data-act="map" data-view="town">Town map</button></div></div></div>`);
+      <div class="acts2" style="margin-top:12px"><button class="go" data-act="morning">${s.at === 'home' ? 'Get up' : 'Back to the racks'}</button><button class="alt" data-act="map" data-view="town">Town map</button></div></div></div>`);
   }
 
   title(day: number | null, touch: boolean) {

@@ -1,8 +1,8 @@
 /** Every 3D shape in the game and what kind of thing it is. Add a shape here first. */
-export const TOPS = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'vest', 'cardigan', 'turtleneck', 'moto', 'blazer', 'parka', 'quarterzip', 'trackjacket', 'jersey', 'hoops', 'sweatervest', 'cami', 'overalls'] as const;
+export const TOPS = ['tee', 'babytee', 'longsleeve', 'tank', 'crewneck', 'hoodie', 'ziphoodie', 'buttonup', 'bowling', 'polo', 'trucker', 'bomber', 'puffer', 'coat', 'dress', 'vest', 'cardigan', 'turtleneck', 'moto', 'blazer', 'parka', 'quarterzip', 'trackjacket', 'jersey', 'hoops', 'sweatervest', 'cami', 'overalls', 'ma1', 'balmacaan'] as const;
 export const BOTTOMS = ['jeans', 'baggy', 'cargos', 'sweats', 'shorts', 'skirt', 'flares', 'jorts', 'maxiskirt'] as const;
 export const SHOES = ['lowtop', 'hightop', 'runner', 'boot', 'loafer', 'slide', 'clog', 'pump', 'cowboyboot', 'tabi',
-  'airmax', 'shox', 'foamposite', 'pods', 'cushion', 'slim', 'platform', 'wallabee', 'sheepskin', 'chelsea', 'boatshoe', 'foamrunner', 'maryjane', 'sandal'] as const;
+  'airmax', 'shox', 'foamposite', 'pods', 'cushion', 'slim', 'platform', 'wallabee', 'sheepskin', 'chelsea', 'boatshoe', 'foamrunner', 'maryjane', 'sandal', 'trailsandal'] as const;
 export const BAGS = ['tote', 'duffel', 'flapbag', 'backpack', 'saddle', 'messenger', 'beltbag', 'handbag', 'bucketbag'] as const;
 export const HATS = ['cap', 'beanie', 'bucket', 'beret', 'cowboyhat', 'trapper'] as const;
 export const ACCESSORIES = ['belt', 'scarf', 'shades', 'chain'] as const;
@@ -12,7 +12,7 @@ const has = (l: readonly string[]) => { const s = new Set(l); return (m: string)
 export const isTop = has(TOPS), isBottom = has(BOTTOMS), isShoe = has(SHOES);
 export const isGarment = (m: string) => isTop(m) || isBottom(m);
 /** Knitted hem, cuffs and neck unless a design says otherwise. */
-export const isRibbed = has(['crewneck', 'hoodie', 'ziphoodie', 'bomber', 'sweats', 'cardigan', 'turtleneck', 'quarterzip', 'trackjacket', 'sweatervest']);
+export const isRibbed = has(['crewneck', 'hoodie', 'ziphoodie', 'bomber', 'ma1', 'sweats', 'cardigan', 'turtleneck', 'quarterzip', 'trackjacket', 'sweatervest']);
 /** Hard goods: picture area in metres (width, height). Garments get theirs from garment-meta.json, shoes use their own space. */
 export const PICTURE: Partial<Record<Model, [number, number]>> = {
   tote: [0.36, 0.3], duffel: [0.46, 0.25], flapbag: [0.26, 0.17], backpack: [0.3, 0.42], saddle: [0.26, 0.2], messenger: [0.38, 0.28], beltbag: [0.3, 0.14], handbag: [0.32, 0.23], bucketbag: [0.24, 0.27],

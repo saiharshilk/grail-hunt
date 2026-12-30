@@ -324,6 +324,32 @@ def trackjacket():
     g.build(low_tris=700)
 
 
+def ma1():
+    """Flight jacket: knit collar, big zip with a storm flap, slanted snap pockets, a pen pocket on the arm."""
+    g = top("ma1", nw=.088, nf=.066, sh=(.258, -.058), co=(.445, -.572), ci=(.352, -.606), pit=(.302, -.282), hem=(.264, -.655), rib=0, seed=61, depth=.062, stiff=.62, puff=2.2, waist=(.292, -.55))
+    g.stand(.036, .0050, .05)
+    g.patch("zip", [(-.013, -.066), (.013, -.066), (.013, -.652), (-.013, -.652)], .004)
+    teeth(g, [(0, -.066), (0, -.648)], r=.0032)
+    slider(g, (0, -.098), n=.044)
+    for s in (-1, 1):
+        g.patch("welt", [(s * .105, -.405), (s * .150, -.390), (s * .190, -.520), (s * .145, -.535)][::s], .006)
+        g.button((s * .160, -.520), .0055, off=.011)
+    g.build(low_tris=800)
+
+
+def balmacaan():
+    """Single-breasted raincoat: turn-down collar, hidden buttons, slash pockets."""
+    g = top("balmacaan", nw=.080, nf=.066, sh=(.236, -.062), co=(.428, -.615), ci=(.340, -.645), pit=(.292, -.290), hem=(.332, -1.04), rib=0, seed=62, depth=.065, stiff=.55, puff=1.3, wave=.016)
+    placket(g, -.075, -1.03, .024)
+    collar(g, .080, .066, spread=.085, drop=.078)
+    g.button((0, -.112), .0095)
+    for y in (-.27, -.43, -.59, -.75):
+        line(g, "front", (-.018, y), (.018, y))
+    for s in (-1, 1):
+        g.patch("welt", [(s * .118, -.52), (s * .150, -.512), (s * .196, -.672), (s * .164, -.680)][::s], .006)
+    g.build(low_tris=800)
+
+
 # ---------- knits and pullovers ----------
 def cardigan():
     nf, sh = .27, (.243, -.055)
@@ -495,7 +521,7 @@ def overalls():
     g.build(low_tris=950)
 
 
-ALL = [vest, moto, blazer, parka, trackjacket, cardigan, turtleneck, quarterzip, sweatervest, jersey, hoops, cami, maxiskirt, flares, jorts, overalls]
+ALL = [ma1, balmacaan, vest, moto, blazer, parka, trackjacket, cardigan, turtleneck, quarterzip, sweatervest, jersey, hoops, cami, maxiskirt, flares, jorts, overalls]
 
 if __name__ == "__main__":
     cli(ALL, __file__)

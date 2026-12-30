@@ -68,9 +68,9 @@ add(['unbranded'], 'Auto Shop Uniform Shirt', 'bowling', 14, 'twill', cw('Navy S
 // ---- jackets ----
 add(['fadedglory', 'arizona', 'route66', 'oldnavy', 'gap'], 'Denim Jacket', 'trucker', 16, 'denim', cw('Mid Wash #5b7ba3|Light Wash #8fabc9|Dark Wash #2f4464|Black #26272b'), (p, c) => { p.fill(c.a); p.mottle(0.1); }, { stitch: '#d9a352', slots: () => ({ metal: '#c98e4b' }), weight: 1.5 });
 add(['george', 'athleticworks', 'oldnavy', 'mossimo'], 'Puffer Jacket', 'puffer', 14, 'nylon', cw('Black #1f2023|Navy #26324f|Red #a32e35|Olive #575a3c'), (p, c) => p.fill(c.a), { weight: 1.3 });
-add(['george', 'stjohns', 'croft'], 'Members Bomber', 'bomber', 13, 'nylon', cw('Tan #a88d64|Navy #26324f|Black #1f2023|Olive #575a3c'), (p, c) => p.fill(c.a));
+add(['george', 'stjohns', 'croft'], 'Members Bomber', 'ma1', 13, 'nylon', cw('Tan #a88d64|Navy #26324f|Black #1f2023|Olive #575a3c'), (p, c) => p.fill(c.a));
 add(['merona', 'hm', 'croft'], 'Wool Blend Peacoat', 'coat', 18, 'wool', cw('Charcoal #3b3c40|Camel #b48a5a|Black #1f2023|Navy #232c42'), (p, c) => p.fill(c.a), { slots: (c) => ({ button: shade(c.a, -0.4) }) });
-add(['unbranded'], 'Company Windbreaker', 'bomber', 8, 'nylon', cw('Royal #2b4c9b|Maroon #6b2430|Forest #2f5a40'), (p, c) => { p.fill(c.a); p.back(() => p.text('MIDWEST TRUCKING', 0, 24, { font: 'futuraIt', size: 5, color: '#fff', max: 42 }).text('LOCAL 414', 0, 31, { font: 'futuraIt', size: 4, color: '#f2c14e' })); });
+add(['unbranded'], 'Company Windbreaker', 'ma1', 8, 'nylon', cw('Royal #2b4c9b|Maroon #6b2430|Forest #2f5a40'), (p, c) => { p.fill(c.a); p.back(() => p.text('MIDWEST TRUCKING', 0, 24, { font: 'futuraIt', size: 5, color: '#fff', max: 42 }).text('LOCAL 414', 0, 31, { font: 'futuraIt', size: 4, color: '#f2c14e' })); });
 add(['charlotte', 'shein', 'forever21'], 'Pleather Moto Jacket', 'trucker', 13, 'leather', cw('Black #1d1c1e|Brown #4b2f20'), (p, c) => p.fill(c.a));
 add(['charlotte', 'timetru', 'cherokee'], 'Fleece Zip Jacket', 'ziphoodie', 9, 'wool', cw('Lavender #a79ac2|Teal #3f8a8c|Red #a32e35|Cream #e7ddc6'), (p, c) => p.fill(c.a));
 

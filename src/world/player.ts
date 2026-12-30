@@ -20,7 +20,7 @@ export function enter(l: Layout) {
     // flush with the wall: the gap behind it is too narrow to stand in
     ...(k ? [k.x > 0 ? { x0: k.x - k.d / 2, x1: w / 2, z0: k.z - k.w / 2, z1: k.z + k.w / 2 } : turned(k)] : []),
     b(c.x, c.z, c.w + 0.1, c.d + 0.1),
-    ...(l.theme
+    ...(l.home ? (l.blocks ?? []).map(([x, z, bw, bd]) => b(x, z, bw, bd)) : l.theme
       // staff side: everything between the counter, the side wall and the front windows
       ? [{ x0: -w / 2, x1: c.x + c.w / 2, z0: c.z + c.d / 2 + 0.3, z1: d / 2 }, { x0: -w / 2, x1: c.x - c.w / 2, z0: c.z - c.d / 2, z1: d / 2 }, ...(l.blocks ?? []).map(([x, z, bw, bd]) => b(x, z, bw, bd))]
       : [b(-7.85, 6.4, 4.3, 2.2), b(-9.5, 4.9, 1, 0.9), b(-9.75, -1.6, 0.5, 2.7), b(-9.75, 1.4, 0.5, 2.7), b(-9.1, -5.9, 1.75, 2.8),

@@ -347,7 +347,7 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[],
       bg(theme?.nameBg ?? '#efe3c6');
       text(theme?.name ?? 'SECOND CHANCES', (theme?.font ?? 'western') as keyof typeof F, theme ? 62 : 58, theme?.nameInk ?? '#7c2f24', cx, cy - 6, 490);
       text(theme?.tag ?? 'thrift store · est. 1978', 'script', 30, theme?.nameInk ?? '#5b7f78', cx, cy + 36);
-    } else if (['DESIGNER CASE', 'THE VAULT', 'HOLY GRAILS', 'DEADSTOCK', 'HIGH CAMP', 'THE ARCHIVE'].includes(s)) {
+    } else if (['DESIGNER CASE', 'THE VAULT', 'HOLY GRAILS', 'DEADSTOCK', 'HIGH CAMP', 'THE ARCHIVE', 'THE GRAILS'].includes(s)) {
       bg('#1d1d20');
       text(s, 'didone', 60, '#e3c27a', cx, cy);
     } else if (s === 'EXIT') {
@@ -357,7 +357,7 @@ function drawSigns(g: CanvasRenderingContext2D, sale: TagColor, SIGNS: string[],
       bg('#fff8e6');
       text(s, 'marker', 110, '#3a2b16', cx, cy);
     } else {
-      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS', 'KICKS', 'BELTS & BITS', 'HANDBAGS', 'SHOULDER BAGS', 'SILK & JEWELRY', 'FRESH IN', 'USED PAIRS', 'JEWELRY & SCARVES', 'PURSES', 'BOOTS & TRAIL', 'PACKS', 'CAPS & BEANIES', 'KUTSU', 'CAPS', 'KOMONO'].includes(s);
+      const teal = ['SHOES', 'SNEAKERS', 'HATS', 'BAGS', 'ACCESSORIES', 'HOUSEWARES', 'BOOKS & MEDIA', 'FITTING ROOMS', 'KICKS', 'BELTS & BITS', 'HANDBAGS', 'SHOULDER BAGS', 'SILK & JEWELRY', 'FRESH IN', 'USED PAIRS', 'JEWELRY & SCARVES', 'PURSES', 'BOOTS & TRAIL', 'PACKS', 'CAPS & BEANIES', 'KUTSU', 'CAPS', 'KOMONO', 'MORE SHOES', 'LITTLE THINGS'].includes(s);
       bg(theme ? (teal ? theme.sign2 : theme.sign) : teal ? '#2f4d59' : '#7c2f24');
       text(s, theme?.font === 'didone' ? 'didone' : 'narrow', theme?.font === 'didone' ? 58 : 80, theme?.ink ?? '#f8ecd0', cx, cy + 4, 480);
     }

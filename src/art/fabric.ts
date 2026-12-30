@@ -77,3 +77,51 @@ export function fabricNormal(f: Fabric): THREE.CanvasTexture {
   cache.set(f, t);
   return t;
 }
+
+/** How much a cloth creases, how uneven its yarn is, and how much light its fuzz catches at the edges. */
+export const DRAPE: Record<Fabric, [number, number, number]> = {
+  jersey: [0.3, 0.05, 0.1], fleece: [0.2, 0.1, 0.28], knit: [0.12, 0.08, 0.22], cable: [0.08, 0.08, 0.24], denim: [0.34, 0.17, 0], twill: [0.34, 0.07, 0], flannel: [0.24, 0.12, 0.26], nylon: [0.5, 0, 0], leather: [0.42, 0.03, 0],
+  suede: [0.24, 0.1, 0.2], canvas: [0.36, 0.09, 0], cord: [0.22, 0.08, 0.16], mesh: [0.26, 0.03, 0], satin: [0.46, 0.02, 0], wool: [0.14, 0.18, 0.32],
+};
+let creases: THREE.CanvasTexture | undefined;
+/** Soft folds that wander downwards, as normals. One tile is about 60 cm of cloth. */
+export function creaseNormal() {
+  if (creases) return creases;
+  const S = 256, h = new Float32Array(S * S);
+  let s = 77;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 46; k++) {
+    // a fold: a wandering line with a soft ridge, drawn wrapped
+    let x = r() * S, y = r() * S, a = 1.571 + (r() - 0.5) * 1.5;
+    const len = 40 + r() * 110, w = 4 + r() * 9, amp = (r() < 0.5 ? -1 : 1) * (0.35 + r() * 0.65);
+    for (let q = 0; q < len; q++) {
+      const e = amp * Math.sin((q / len) * Math.PI) * 0.16, R = Math.ceil(w * 2);
+      for (let j = -R; j <= R; j += 1) {
+        const px = (Math.round(x - Math.sin(a) * j) % S + S) % S, py = (Math.round(y + Math.cos(a) * j) % S + S) % S;
+        h[py * S + px] += e * Math.exp(-(j * j) / (w * w));
+      }
+      x += Math.cos(a); y += Math.sin(a); a += (r() - 0.5) * 0.16;
+    }
+  }
+  for (let pass = 0; pass < 5; pass++) {
+    const c = h.slice();
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let t = 0;
+      for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) t += c[((y + j + S) % S) * S + ((x + i + S) % S)];
+      h[y * S + x] = t / 9;
+    }
+  }
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d')!, im = g.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const v = (i: number, j: number) => h[((y + j + S) % S) * S + ((x + i + S) % S)];
+    const nx = (v(-2, 0) - v(2, 0)) * 1.5, ny = (v(0, -2) - v(0, 2)) * 1.5, l = Math.hypot(nx, ny, 1), o = (y * S + x) * 4;
+    im.data[o] = (nx / l) * 127 + 128; im.data[o + 1] = (-ny / l) * 127 + 128; im.data[o + 2] = (1 / l) * 127 + 128; im.data[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  creases = new THREE.CanvasTexture(cv);
+  creases.wrapS = creases.wrapT = THREE.RepeatWrapping;
+  creases.anisotropy = 4;
+  return creases;
+}

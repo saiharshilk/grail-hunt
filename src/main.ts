@@ -14,6 +14,7 @@ import { UI, usd } from './ui/ui';
 import { Displays, type Target } from './world/displays';
 import { makePeople } from './world/people';
 import { enter, EYE, Player } from './world/player';
+import { Trophies } from './world/trophies';
 import { Stage, type From } from './world/stage';
 import { Store } from './world/store';
 
@@ -54,6 +55,7 @@ let shelves = new Displays(factory, game, here.layout, !touch);
 let stage: Stage;
 const people = makePeople();
 people.enter(here.layout);
+const cups = new Trophies(), atHome = () => !!here.layout.home;
 let mode: Mode = 'title';
 let target: Target | null = null;
 /** where the piece being looked at came from */
@@ -106,6 +108,8 @@ function grabMouse(asked = false) {
   } catch { lockFails++; }
 }
 document.addEventListener('pointerlockchange', () => {
+  // the browser may hand over the mouse late, after a dialog has opened that needs it
+  if (document.pointerLockElement && mode !== 'roam') return document.exitPointerLock();
   player.locked = document.pointerLockElement === canvas;
   if (player.locked) lockFails = 0;
   hint();
@@ -166,6 +170,14 @@ function nearestMark(x: number, y: number) {
   });
   return best;
 }
+/** At home the rails follow the closet: rehang whatever changed. */
+function rehang() {
+  if (!atHome()) return;
+  game.hang();
+  for (const h of shelves.holders.values()) h.slots.forEach((_, i) => shelves.set(h.c.id, i, game.shelf(h.c.id)[i] ?? null));
+  cups.set(game.s.goals.length);
+  shelves.dirty = true;
+}
 function closeBrowse() {
   shelves.close();
   sfx.play('back');
@@ -185,7 +197,7 @@ function openLook(item: Item, from: NonNullable<typeof look>['from'], id?: strin
   shelves.dropHi();
   if (id !== undefined && slot !== undefined) shelves.hold(id, slot, true);
   setMode('look');
-  stage.open(item, from === 'phone' || from === 'guide' ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera, start);
+  stage.open(item, from === 'phone' || from === 'guide' || atHome() ? undefined : { now: game.price(item), was: item.price }, renderer, scene, camera, start);
   sfx.play('open');
   // the label says what it is; what it is worth takes a price check
   if (from !== 'guide' && !game.s.found.includes(item.design)) { game.s.found.push(item.design); save(); }
@@ -195,7 +207,7 @@ const paidFor = (it: Item) => game.s.closet.find((o) => o.item.uid === it.uid)?.
 function drawCard(fresh = false) {
   if (!look) return;
   if (look.from === 'guide') return ui.card(look.item, { read: false, guide: true });
-  const own = look.from === 'phone';
+  const own = look.from === 'phone' || atHome();
   ui.card(look.item, { read: own || game.s.read.includes(look.item.uid), own: own ? paidFor(look.item) : undefined, fresh, bin: look.from === 'browse' && !!shelves.pile });
 }
 function closeLook() {
@@ -218,7 +230,7 @@ function closeLook() {
 
 function readLabel() {
   if (look?.scanning) return stage.hurry();
-  if (!look || look.from === 'phone' || look.from === 'guide' || game.s.read.includes(look.item.uid)) return;
+  if (!look || look.from === 'phone' || look.from === 'guide' || atHome() || game.s.read.includes(look.item.uid)) return;
   const l = look, r = rarityOf(DESIGN[l.item.design]);
   l.scanning = true;
   ui.scan(l.item);
@@ -235,7 +247,7 @@ function readLabel() {
 }
 function grabItem() {
   const id = look ? look.id : shelves.browse?.h.c.id, slot = look ? look.slot : shelves.browse?.focus;
-  if (id === undefined || slot === undefined || look?.scanning || (!look && !shelves.focused)) return;
+  if (atHome() || id === undefined || slot === undefined || look?.scanning || (!look && !shelves.focused)) return;
   if (game.full) { sfx.play('no'); ui.toast('Your bag is full. Pay for something or put it back.', 'bad'); return; }
   const it = game.take(id, slot);
   if (!it) return;
@@ -288,10 +300,13 @@ async function arrive() {
   } catch (e) { return ui.broken(String((e as Error).message ?? e)); }
   stage.relight(store.env);
   scene.add(shelves.group);
+  game.hang();
   await shelves.build((d, t) => ui.progress(0.25 + (d / t) * 0.75));
   people.enter(here.layout);
   player.reset();
   ui.mini.set(here);
+  cups.group.removeFromParent();
+  if (atHome()) { tip = null; cups.set(game.s.goals.length); scene.add(cups.group); }
   glide = 0;
   last = performance.now();
   ready = true;
@@ -303,7 +318,7 @@ function restock() {
   factory.forgetHigh();
   for (const h of shelves.holders.values()) {
     if (h.c.kind === 'bin') shelves.refill(h.c.id);
-    else h.slots.forEach((_, i) => shelves.set(h.c.id, i, game.s.stock[h.c.id][i]));
+    else h.slots.forEach((_, i) => shelves.set(h.c.id, i, game.shelf(h.c.id)[i] ?? null));
   }
   store.setSale(saleColor(game.s.day));
 }
@@ -319,8 +334,12 @@ function use() {
     setMode('browse');
     drawFlip();
   } else if (t.kind === 'item') {
-    const it = game.s.stock[t.id][t.slot!];
+    const it = game.shelf(t.id)[t.slot!];
     if (it) openLook(it, 'shelf', t.id, t.slot);
+  } else if (t.kind === 'counter' && atHome()) {
+    sfx.play('tap');
+    ui.tab = 'closet';
+    openPhone();
   } else if (t.kind === 'counter') {
     setMode('modal');
     ui.checkout();
@@ -403,6 +422,22 @@ function act(name: string, d: DOMStringMap) {
       break;
     }
     case 'unlist': game.unlist(d.id!); sfx.play('back'); ui.setTab('closet'); save(); break;
+    case 'keep': case 'letgo': {
+      const it = game.s.closet.find((o) => o.item.uid === d.id)?.item, on = name === 'keep';
+      if (!it) break;
+      const done = game.keep(d.id!, on);
+      if (!done) { sfx.play('no'); ui.toast('No room at home for another one of those. Let something go first.', 'bad'); break; }
+      sfx.play(done.length ? 'grail' : on ? 'tag' : 'back');
+      if (!done.length) ui.toast(on ? 'Kept. It hangs in your closet at home.' : 'Back with the things to sell.', on ? 'good' : '');
+      for (const g of done) ui.toast(`Collection finished: ${g.name}. A magazine paid ${usd(g.pays)} to photograph it.`, 'good');
+      save();
+      if (look && atHome() && look.id !== undefined) { closeLook(); shelves.close(); roam(); rehang(); }
+      else if (look) { closeLook(); rehang(); }
+      else { ui.hud(true); ui.phone(); rehang(); }
+      break;
+    }
+    case 'gshow': sfx.play('tap'); ui.filter('show', d.v!); break;
+    case 'gby': sfx.play('tap'); ui.filter('by', ''); break;
     case 'own': { const it = [...game.s.closet, ...game.s.listings].find((o) => o.item.uid === d.id)?.item; if (it) openLook(it, 'phone'); break; }
     case 'accept': { const l = L(), o = O(); if (l && o) { const got = game.accept(l, o); sfx.play('cash'); ui.toast(`Sold for ${usd(o.amount)}. ${usd(got)} after fees.`, 'good'); done(); } break; }
     case 'decline': { const l = L(), o = O(); if (l && o) { game.decline(l, o); sfx.play('tap'); done(); } break; }
@@ -429,7 +464,7 @@ function act(name: string, d: DOMStringMap) {
       sfx.play('cash');
       save();
       roam();
-      ui.toast(`Paid ${usd(total)} for ${n} ${n > 1 ? 'pieces' : 'piece'}. List ${n > 1 ? 'them' : 'it'} on your phone.`, 'good');
+      ui.toast(`Paid ${usd(total)} for ${n} ${n > 1 ? 'pieces' : 'piece'}. Sell or keep ${n > 1 ? 'them' : 'it'} on your phone.`, 'good');
       break;
     }
     case 'upgrade': if (game.upgradeBag()) { sfx.play('cash'); save(); ui.hud(true); ui.checkout(); ui.toast(`You can carry ${game.s.capacity} pieces now.`, 'good'); } break;
@@ -609,14 +644,15 @@ function aim() {
   if (best === target) return;
   target = best;
   if (!best) return ui.prompt(null);
-  const left = best.kind === 'rack' || best.kind === 'bin' ? game.s.stock[best.id].filter(Boolean).length : 1;
-  const n = game.s.bag.length, held = best.kind === 'item' ? game.s.stock[best.id][best.slot!] : null;
+  const left = best.kind === 'rack' || best.kind === 'bin' ? game.shelf(best.id).filter(Boolean).length : 1;
+  const n = game.s.bag.length, held = best.kind === 'item' ? game.shelf(best.id)[best.slot!] : null;
+  const own = atHome(), loose = own ? game.s.closet.filter((o) => !o.keep).length : 0;
   ui.prompt({
-    rack: left ? `Flip through ${signOf(best.id).toLowerCase()}` : 'Picked clean',
+    rack: own && !left ? 'Empty rail. Keep something to fill it' : left ? `Flip through ${own ? 'your ' : ''}${signOf(best.id).toLowerCase().replace(/^everything else$/, 'other things')}` : 'Picked clean',
     bin: left ? `Dig through the ${signOf(best.id).toLowerCase()}` : 'Picked clean',
-    item: held ? `${brandName(held)} ${DESIGN[held.design].name}, ${usd(game.price(held))}` : 'Take a look',
-    counter: n ? `Check out ${n} ${n > 1 ? 'pieces' : 'piece'}` : 'Talk to the cashier',
-    door: 'Leave',
+    item: held ? `${brandName(held)} ${DESIGN[held.design].name}${own ? '' : `, ${usd(game.price(held))}`}` : 'Take a look',
+    counter: own ? (loose ? `Sort ${loose} ${loose > 1 ? 'pieces' : 'piece'}: sell or keep` : 'Open your laptop') : n ? `Check out ${n} ${n > 1 ? 'pieces' : 'piece'}` : 'Talk to the cashier',
+    door: own ? 'Go out or sleep' : 'Leave',
   }[best.kind]);
 }
 
@@ -662,21 +698,24 @@ function frame(now: number) {
   }
 
   if (mode === 'roam') {
-    player.others = people.all.filter((p) => p.group.visible).map((p) => p.group.position);
+    player.others = atHome() ? [] : people.all.filter((p) => p.group.visible).map((p) => p.group.position);
     player.update(dt);
     if (touch) ui.stick(true, player.stick.x, player.stick.y);
   }
   // while a piece is in your hands the rack must not grab the model back
   if (mode !== 'look') shelves.update(dt);
-  people.cashier.update(dt, player.pos, false);
-  for (const p of people.shoppers) {
+  if (atHome()) for (const p of people.all) p.group.visible = false;
+  else people.cashier.group.visible = true;
+  if (!atHome()) people.cashier.update(dt, player.pos, false);
+  if (!atHome()) for (const p of people.shoppers) {
     p.update(dt, player.pos, true);
     p.giveWay(camera.position, mode === 'browse');
   }
 
   if (mode === 'title') {
     const a = clock * 0.05;
-    camera.position.set(2.2 + Math.sin(a) * 2.4, 1.95, 5.2 + Math.cos(a) * 0.9);
+    const back = Math.min(5.2, here.layout.room.d / 2 - 1.4);
+    camera.position.set(2.2 + Math.sin(a) * 2.4, 1.95, back + Math.cos(a) * 0.9);
     camera.lookAt(-1.6 + Math.sin(a * 0.7) * 2, 1.2, -4);
   } else if (mode === 'browse' && shelves.browse) {
     const p = shelves.cameraPose(camera.aspect, camera.fov);
@@ -732,9 +771,11 @@ requestAnimationFrame(frame);
   ui.thumb = (i) => stage.thumb(i, renderer);
   scene.add(shelves.group, ...people.all.map((p) => p.group));
   ui.mini.set(here);
+  game.hang();
+  if (atHome()) { cups.set(game.s.goals.length); scene.add(cups.group); }
   await shelves.build((d, t) => ui.progress(0.6 + (d / t) * 0.4));
   // draw one of everything now so the first close-up does not stutter
-  const sample = [...shelves.holders.keys()].flatMap((id) => game.s.stock[id]).find(Boolean);
+  const sample = Object.values(game.s.stock).flat().find(Boolean);
   if (sample) stage.prime(sample, renderer);
   camera.position.set(0, EYE, 5);
   ready = true;

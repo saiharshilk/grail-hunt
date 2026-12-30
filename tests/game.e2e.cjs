@@ -81,6 +81,8 @@ const serve = require('../dev/serve.cjs');
   await p.click('[data-act=unbag]');
   assert.equal(await state(() => G.game.s.bag.length), 1);
   await p.click('[data-act=closemodal]');
+  // whatever the shuffle dealt, it has to be affordable
+  await p.evaluate(() => { G.game.s.cash = Math.max(G.game.s.cash, Math.ceil(G.game.total) + 5); });
   await stand(-7.4, 3.9, Math.PI);
   await p.waitForFunction(() => /Check out/.test(document.querySelector('#prompt').textContent));
   await p.keyboard.press('e');
@@ -174,6 +176,39 @@ const serve = require('../dev/serve.cjs');
   await p.keyboard.press('e');
   assert.equal(await mode(), 'browse');
   await p.keyboard.press('q');
+
+  // keep something, go home, and find it hanging there
+  const pick = await state(() => { const i = Object.values(G.game.s.stock).flat().find((x) => x && x.design === 'levis-501-original-jeans') ?? G.game.s.stock['rewind-rack2'].find(Boolean); G.game.s.closet.unshift({ item: { ...i, uid: 'e2e-keep' }, paid: 9, day: 1 }); return i.design; });
+  await p.keyboard.press('p');
+  await p.click('[data-act=tab][data-tab=closet]');
+  await p.click('[data-act=keep][data-id=e2e-keep]');
+  assert.equal(await state(() => G.game.s.closet.find((o) => o.item.uid === 'e2e-keep').keep), true);
+  await p.waitForTimeout(400);
+  await p.click('[data-act=tab][data-tab=keep]');
+  assert(await p.isVisible('.goal.done'), 'the first collection did not finish');
+  await p.keyboard.press('p');
+  await p.keyboard.press('m');
+  await p.waitForTimeout(400);
+  await p.click('#map [data-view=town]');
+  await p.waitForTimeout(400);
+  await p.click('.pin[data-id=home]');
+  await p.waitForTimeout(400);
+  await p.click('[data-act=ride]');
+  await p.waitForFunction(() => G.ready && G.here.id === 'home' && G.mode === 'roam', null, { timeout: 60000 });
+  const spot = await state(() => { for (const h of G.shelves.holders.values()) if (h.slots.some((x) => x.item?.uid === 'e2e-keep' && x.obj)) return [h.c.kind, h.x, h.z]; });
+  assert(spot && spot[0] === 'rack', `the kept ${pick} is not on a rail at home`);
+  await stand(spot[1], spot[2] + 1.1, 0);
+  await p.waitForFunction(() => /Flip through your/.test(document.querySelector('#prompt').textContent));
+  await p.keyboard.press('e');
+  assert.equal(await mode(), 'browse');
+  await p.keyboard.press('f');
+  assert.equal(await state(() => G.game.s.bag.length), 0, 'you can not shop at home');
+  await p.keyboard.press('e');
+  await p.waitForSelector('#card [data-act=letgo]');
+  await p.waitForTimeout(400);
+  await p.click('#card [data-act=letgo]');
+  assert.equal(await mode(), 'roam');
+  assert.equal(await state(() => [...G.shelves.holders.values()].flatMap((h) => h.slots).filter((x) => x.item).length), 0, 'it still hangs there');
 
   // progress survives a reload
   const want = await state(() => [G.game.s.day, G.game.s.cash, G.here.id]);

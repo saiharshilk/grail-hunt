@@ -120,7 +120,7 @@ export const designOf = (it: Item) => DESIGN[it.design];
 
 /** How many of a piece are in a store on an average day. Shown in the guide, checked in the tests. */
 export function perDay(d: Design, shop = 'second') {
-  const p = PLANS[shop], here = SECTION[d.model], w = p.w(d);
+  const p = PLANS[shop], here = SECTION[d.model], w = p?.w(d);
   if (!w) return 0;
   return sum(p.containers.map((c) => {
     if (c.kind === 'case') {

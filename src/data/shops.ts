@@ -2,6 +2,7 @@
 import MAIN from './layout.json';
 import SIGNS from './signs.json';
 import SIGNS_ENCORE from './signs-encore.json';
+import SIGNS_HOME from './signs-home.json';
 import SIGNS_KURA from './signs-kura.json';
 import SIGNS_OUTLET from './signs-outlet.json';
 import SIGNS_REWIND from './signs-rewind.json';
@@ -9,6 +10,7 @@ import SIGNS_RUMMAGE from './signs-rummage.json';
 import SIGNS_SOLE from './signs-sole.json';
 import SIGNS_SUMMIT from './signs-summit.json';
 import ENCORE from './stores/encore.json';
+import HOME_PLAN from './stores/home.json';
 import KURA from './stores/kura.json';
 import OUTLET from './stores/outlet.json';
 import REWIND from './stores/rewind.json';
@@ -23,6 +25,8 @@ export interface Shelf { id: string; kind: string; x: number; z: number; rot: nu
 export interface Case { id: string; x: number; z: number; rot: number; w: number; d: number; slots: number; sign: string }
 export interface Theme { gain?: number; tint?: number[]; floor: string; wall: string[]; ceiling: string; wood: string; sign: string; sign2: string; ink: string; name: string; tag: string; font: string; nameBg: string; nameInk: string }
 export interface Layout {
+  /** your own place: nobody behind a till, no strangers */
+  home?: boolean;
   room: { w: number; d: number; h: number }; railY: number; racks: Rack[]; bins: Bin[]; shelves: Shelf[]; case: Case | null;
   counter: { x: number; z: number; w: number; d: number }; door: { x: number; w: number }; spawn: { x: number; z: number; yaw: number };
   /** where shoppers walk: aisles along x, the two cross aisles, and how far along they go */
@@ -66,9 +70,9 @@ export interface Shop {
 }
 const set = (s: string) => new Set(s.split(' '));
 /** Runway and archive names people hunt for in vintage shops, not on a consignment floor. */
-const ARCHIVE = set('raf numbernine undercover supreme stoneisland kapital chromehearts westwood rick helmutlang humanmade cactusjack junya margiela yohji issey gaultier visvim sacai mastermind acne');
-const SNEAKER = set('nike offwhite cactusjack jordan');
-const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus sacai auralee veilance');
+const ARCHIVE = set('raf numbernine undercover supreme stoneisland kapital chromehearts westwood rick helmutlang humanmade cactusjack junya margiela yohji issey gaultier visvim sacai mastermind acne ovo');
+const SNEAKER = set('nike offwhite cactusjack jordan ovo');
+const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus sacai auralee veilance lanvin');
 const LUXE_MID = set('coach katespade toryburch marcjacobs michaelkors longchamp dooney theory allsaints reformation hugoboss brooksbrothers armaniex samedelman barbour frye freepeople lululemon aritzia dale pendleton rayban juicy ferragamo escada stjohn aquascutum brunomagli');
 const PREPPY = set('jcrew brooksbrothers uniqlo zara theory toryburch katespade michaelkors longchamp verabradley dansko lululemon aritzia hugoboss reformation samedelman llbean dooney veja brandy');
 const DRESSY = set('pump maryjane loafer cowboyboot sheepskin tabi boatshoe sandal chelsea');
@@ -99,7 +103,7 @@ export const SHOPS: Shop[] = [
     sections: [...GARMENT, 'jackets', 'denim', 'pants', 'shirts'], luck: 1, glass: { grail: 0, from: 0, to: 0, ask: [0, 0] }, wants: () => 1,
   },
   {
-    id: 'rewind', name: 'Rewind Vintage', kind: 'Vintage and streetwear', blurb: 'Nineties sportswear, band tees and streetwear. The owner reads price guides for fun.', known: 'Raf Simons, Undercover, Supreme, Chrome Hearts, Acne Studios', cost: 2, fare: 3,
+    id: 'rewind', name: 'Rewind Vintage', kind: 'Vintage and streetwear', blurb: 'Nineties sportswear, band tees and streetwear. The owner reads price guides for fun.', known: 'Cactus Jack, OVO, Supreme, Raf Simons, Chrome Hearts', cost: 2, fare: 3,
     layout: REWIND as Layout, signs: SIGNS_REWIND, files: '-rewind', at: { x: 72, y: 72 },
     odds: { grail: 0.018, hype: 0.17, mid: 0.52, filler: 0.292 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.93, ask: [0.55, 0.95] }, hype: { chance: 0.92, ask: [0.52, 0.9] }, grail: { chance: 0.85, ask: [0.45, 0.8] } },
@@ -107,7 +111,7 @@ export const SHOPS: Shop[] = [
     wants: (d) => (d.tier === 'grail' ? (ARCHIVE.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (d.brands[0] === 'acne' ? 1 : LUXE_HYPE.has(d.brands[0]) ? 0.12 : 1) : d.tier === 'mid' ? (PREPPY.has(d.brands[0]) ? 0.12 : 1) : 1),
   },
   {
-    id: 'sole', name: 'Sole Exchange', kind: 'Sneaker resale', blurb: 'A wall of pairs. They check the soles, the box and the group chat before they price anything.', known: 'Red Octobers, Off-White, Travis Scott, Chunky Dunkys', cost: 3, fare: 3,
+    id: 'sole', name: 'Sole Exchange', kind: 'Sneaker resale', blurb: 'A wall of pairs. They check the soles, the box and the group chat before they price anything.', known: 'Travis Scott, Red Octobers, OVO, Off-White, Chunky Dunkys', cost: 3, fare: 3,
     layout: SOLE as Layout, signs: SIGNS_SOLE, files: '-sole', at: { x: 80, y: 38 },
     odds: { grail: 0.014, hype: 0.3, mid: 0.536, filler: 0.15 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.93, ask: [0.55, 0.95] }, hype: { chance: 0.93, ask: [0.55, 0.92] }, grail: { chance: 0.9, ask: [0.55, 0.88] } },
@@ -147,15 +151,24 @@ export const SHOPS: Shop[] = [
     wants: (d) => (d.tier === 'grail' ? (TOKYO_GRAIL.has(d.brands[0]) ? 1 : 0) : d.tier === 'hype' ? (TOKYO.has(d.brands[0]) ? 1 : 0) : d.tier === 'mid' ? (TOKYO_MID.has(d.brands[0]) ? 1 : 0) : 1),
   },
 ];
-export const SHOP = Object.fromEntries(SHOPS.map((s) => [s.id, s])) as Record<string, Shop>;
+/** Where you live. A place on the map like the stores, but nothing in it is for sale. */
+export const HOME: Shop = {
+  id: 'home', name: 'Home', kind: 'Your place', blurb: 'Six rails, a wall of shoes and one good glass case. Everything you decide to keep hangs here.', known: 'Whatever you could not bring yourself to sell', cost: 0, fare: 0,
+  layout: HOME_PLAN as Layout, signs: SIGNS_HOME, files: '-home', at: { x: 97, y: 73 },
+  odds: { grail: 0, hype: 0, mid: 0, filler: 0 }, spotted: SHOPS[0].spotted, fixed: true, sections: [], luck: 0, glass: { grail: 0, from: 0, to: 0, ask: [0, 0] }, wants: () => 0,
+};
+export const SHOP = Object.fromEntries([...SHOPS, HOME].map((s) => [s.id, s])) as Record<string, Shop>;
 
 export interface Container { id: string; shop: string; kind: 'rack' | 'bin' | 'shelf' | 'case'; slots: number; sections: Section[]; price?: number; fill: number }
 /** How full the racks and shelves are kept. */
 const FILL = { rack: 0.95, shelf: 0.72 };
-export const CONTAINERS: Container[] = SHOPS.flatMap(({ id: shop, layout: l, sections }): Container[] => [
+const fixtures = ({ id: shop, layout: l, sections }: Shop): Container[] => [
   ...l.racks.map((r): Container => ({ id: r.id, shop, kind: 'rack', slots: r.slots, sections: (r.sections ?? [r.section]) as Section[], fill: FILL.rack })),
   ...l.bins.map((b): Container => ({ id: b.id, shop, kind: 'bin', slots: b.slots, sections, price: b.price, fill: 1 })),
   ...l.shelves.map((s): Container => ({ id: s.id, shop, kind: 'shelf', slots: s.levels.length * s.per, sections: [s.kind as Section], price: s.price, fill: FILL.shelf })),
   ...(l.case ? [{ id: l.case.id, shop, kind: 'case' as const, slots: l.case.slots, sections: [], fill: 1 }] : []),
-]);
+];
+export const CONTAINERS: Container[] = SHOPS.flatMap(fixtures);
+/** The rails and shelves at home. Not stock, so nothing is ever rolled into them. */
+export const CLOSET: Container[] = fixtures(HOME);
 export const containersOf = (shop: string) => CONTAINERS.filter((c) => c.shop === shop);

@@ -197,7 +197,7 @@ describe('selling', () => {
     // and they hunt different grails
     expect(brands.encore.has('hermes') || brands.encore.has('chanel') || brands.encore.has('dior')).toBe(true);
     expect([...brands.rewind].some((b) => ['hermes', 'chanel', 'dior'].includes(b))).toBe(false);
-    expect([...brands.sole].every((b) => ['nike', 'offwhite', 'cactusjack'].includes(b))).toBe(true);
+    expect([...brands.sole].every((b) => ['nike', 'offwhite', 'cactusjack', 'ovo'].includes(b))).toBe(true);
     const only = (id: string, list: string) => [...(brands[id] ?? [])].filter((b) => !list.split(' ').includes(b));
     expect(only('summit', 'moncler stoneisland supreme descente')).toEqual([]);
     expect(only('kura', 'undercover numbernine yohji issey junya kapital visvim humanmade sacai mastermind acne')).toEqual([]);

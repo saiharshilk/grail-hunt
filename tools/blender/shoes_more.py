@@ -6,6 +6,7 @@ shells, pods, thick foam, slim racers, platforms, moccasins, pull-on boots, sand
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -231,6 +232,33 @@ def chelsea():
          sole_h=(.028, .028, .027, .025, .024, .024, .024, .024, .024, .025))
 
 
+def boot():
+    """Six-inch lace-up: padded collar, a real heel, a cleated welted sole."""
+    def sole(c):
+        lift = lambda t: TOE(t) * .55 / .030 + .34 * smooth(.27, .30, t) * (1 - smooth(.40, .54, t))
+        cleat = lambda a: lambda t: a + lift(t) + (.13 if math.sin(t * 74) > .1 else 0)
+        stack(c, [(-.004, cleat(0), ""), (.0035, cleat(.02), "outsole"), (.0045, lambda t: .30 + lift(t), "outsole"), (.0045, lambda t: max(.36 + lift(t), .62), "outsole"),
+                  (.0058, lambda t: max(.38 + lift(t), .68), "sole"), (.0058, 1.0, "sole"), (.0012, 1.10, "sole")])
+
+    def extra(c):
+        # padded cuff round the ankle opening
+        n = int(np.searchsorted(c.T, c.collar - .01))
+        P = [(float(c.X[i]) - (.004 if i == 0 else 0), sg * q, z) for sg, rng in ((1, range(n, -1, -1)), (-1, range(0, n + 1))) for i in rng for q, z in [c.section(i, c.reach[i] * .97)]]
+        P = [p for i, p in enumerate(P) if i == 0 or math.dist(p, P[i - 1]) > .004]
+        line(c, P, .0050, "trim", 9)
+        # pull loop
+        x, z = float(c.X[0]) - .004, .172
+        line(c, [(x, -.008, z - .02), (x - .003, -.008, z + .012), (x - .003, 0, z + .020), (x - .003, .008, z + .012), (x, .008, z - .02)], .0020, "trim", 6)
+
+    def mold(t, s, y, z):
+        # the leather cinches above the heel and opens again at the cuff
+        k = smooth(.50, .10, t) if t < .5 else 0
+        h = (z - .03) / .13
+        return y * (1 - .16 * k * hump(h, .52, .30)), z
+    shoe("boot", sole=sole, extra=extra, mold=mold, top=(.160, .162, .160, .152, .116, .084, .064, .056, .050, .034), collar=.36, laces=7, tongue=.016, open_w=.60,
+         sole_h=(.034, .034, .033, .031, .030, .030, .030, .030, .030, .031), width=(.031, .036, .037, .035, .034, .040, .046, .045, .036, .012), low=1700)
+
+
 def boatshoe():
     def sole(c):
         toe = lambda a: lambda t: a + TOE(t) * .5 / .018
@@ -344,7 +372,40 @@ def sandal():
     pair(ps, "sandal", 2400, gap=.060)
 
 
-ALL = [airmax, shox, foamposite, pods, cushion, slim, platform, wallabee, sheepskin, chelsea, boatshoe, foamrunner, maryjane, sandal]
+def trailsandal():
+    """Closed-toe river sandal: bumper, crossed webbing and a heel sling."""
+    ps, L = [], .285
+    T, X, W, C = plan(34, L, [0, .15, .4, .62, .8, 1], [.036, .040, .039, .049, .052, .047], heel=(.16, 2.2, .5), toe=(.74, 2.3, .5))
+    toe = lambda t: .008 * max(0, (t - .74) / .26) ** 2
+    f = lambda A: lambda t: float(np.interp(t, T, A))
+    w0, c0 = f(W), f(C)
+    slab(ps, around(T, X, W, C), [(-.003, toe, ""), (.001, lambda t: .003 + toe(t), "outsole"), (.002, lambda t: .010 + toe(t), "outsole"), (.002, lambda t: .0101 + toe(t), "sole"), (.003, lambda t: .024 + toe(t) * .8, "sole"), (0, lambda t: .029 + toe(t) * .7, "sole")],
+         dish=lambda t, u: -(1 - u * u) * .004)
+    a = np.linspace(0, PI, 23)
+    arc = lambda t, h, k=0., lean=0.: np.array([((t - .5) * L + k * math.sin(b) ** 1.5 + lean * math.cos(b), c0(t) - math.copysign(abs(math.cos(b)) ** .72, math.cos(b)) * (w0(t) - .003), .018 + h * math.sin(b) ** .85) for b in a])
+    uv = lambda v: np.c_[v[:, 0] / L + .5, np.arctan2(np.maximum(0, v[:, 2] - .018), np.abs(v[:, 1])) / (PI / 2)]
+    for t0, t1, h0, h1, l0, l1 in ((.22, .33, .078, .074, .010, -.006), (.38, .48, .070, .064, -.012, .010), (.53, .63, .058, .052, .010, -.008), (.66, .75, .048, .042, -.006, .004)):
+        put(ps, loft(ribbon(arc(t0, h0, 0, l0), arc(t1, h1, 0, l1), .0042, crown=.0014, nu=7, out=(.02, 0, 0))), "main", uv)
+    # sling behind the heel
+    q = np.linspace(-1, 1, 21)
+    ring = lambda z, d: np.array([(-.5 * L + .066 * abs(k) ** 1.7 - d + .004, c0(.1) + k * (w0(.2) + .001) * (1 if abs(k) > .9 else (1 - (1 - abs(k)) ** 2.2) ** .5 if k else 0), z + .010 * abs(k)) for k in q])
+    put(ps, loft(ribbon(ring(.050, 0), ring(.066, -.003), .0045, crown=.001, nu=7, out=(0, 0, .055))), "main", uv)
+    for sg in (0, 1):
+        A = arc(.20, .0)[0 if sg else -1]
+        e = ring(.058, 0)[0 if sg else -1]
+        put(ps, tube([(A[0], A[1], .020), ((A[0] + e[0]) / 2, (A[1] + e[1]) / 2, .040), tuple(e)], .0042, 7), "trim")
+    # rubber bumper over the toes
+    R = np.array([[((t - .5) * L, c0(t) - math.copysign(abs(math.cos(b)) ** .72, math.cos(b)) * (w0(t) + .0025), .014 + toe(t) * .7 + h * math.sin(b) ** .8) for b in a] for t, h in ((.755, .040), (.80, .040), (.86, .037), (.91, .032), (.95, .026), (.98, .018), (.996, .008))])
+    v, fc = loft(R, wrap=False, caps=False)
+    put(ps, (v, fc), "outsole", ref=(.08, 0, .01))
+    put(ps, (v * np.array([.985, .95, .95]), fc), "inner", ref=(.08, 0, .2))
+    # bungee and toggle
+    line(SimpleNamespace(parts=ps), [((t - .5) * L, c0(t) + sg * .012, z) for t, sg, z in ((.70, 1, .066), (.60, -1, .073), (.50, 1, .080), (.42, -1, .087), (.33, 0, .096))], .0018, "lace", 6)
+    put(ps, tube([(-.052, 0, .097), (-.036, 0, .092)], .006, 8), "trim")
+    pair(ps, "trailsandal", 2400, gap=.060)
+
+
+ALL = [boot, trailsandal, airmax, shox, foamposite, pods, cushion, slim, platform, wallabee, sheepskin, chelsea, boatshoe, foamrunner, maryjane, sandal]
 
 if __name__ == "__main__":
     cli(ALL, __file__)

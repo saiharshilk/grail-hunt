@@ -27,6 +27,7 @@ ap.add_argument("--store", default="")
 ap.add_argument("--no-bake", action="store_true")
 A = ap.parse_args()
 MAIN = not A.store
+HOME = A.store == "home"
 L = json.load(open(os.path.join(HERE, "../../src/data", "layout.json" if MAIN else f"stores/{A.store}.json")))
 SUF = "" if MAIN else f"-{A.store}"
 T = {"floorBase": "#b9ab93", "wallBase": "#e6dcc6", "ceilingBase": "#f1efe8", "woodBase": "#a9764a", "light": "#fff6e4", "sign": "#7c2f24", "sign2": "#2f4d59",
@@ -230,14 +231,21 @@ for a, b in wins:
         box("vc", (x, 1.75, hd - .03), (.07, 1.95, .12), FR)
     box("vc", (cx, .72, hd - .16), (w + .16, .05, .34), "#d9c7a4")
     quad("glass", (cx, 1.75, hd - .02), w, 1.95, 180)
-for x in (dx0, door["x"], dx1):
+if HOME:
+    box("wood", (door["x"], 1.33, hd - .05), (door["w"], 2.66, .07), bevel=.01)
+    for y_, h_ in ((.75, 1.0), (1.95, 1.0)):
+        for s in (-1, 1):
+            box("wood", (door["x"] + s * door["w"] * .23, y_, hd - .09), (door["w"] * .36, h_, .02), bevel=.008)
+    lathe("vc", (door["x"] - door["w"] * .4, 1.28, hd - .14), [(.0, 0), (.03, .01), (.036, .035), (.03, .06), (.0, .07)], "#c9a45a", 16)
+for x in (dx0, dx1) if HOME else (dx0, door["x"], dx1):
     box("vc", (x, 1.38, hd - .04), (.09, 2.75, .13), FR)
 for y in (.06, 2.70):
     box("vc", (door["x"], y, hd - .04), (door["w"], .12, .11), FR)
-for s in (-1, 1):
+for s in () if HOME else (-1, 1):
     quad("glass", (door["x"] + s * door["w"] / 4, 1.4, hd - .03), door["w"] / 2, 2.6, 180)
     pipe("chrome", [(door["x"] + s * .12, .85, hd - .10), (door["x"] + s * .12, .85, hd - .15), (door["x"] + s * .12, 1.35, hd - .15), (door["x"] + s * .12, 1.35, hd - .10)], .014)
-quad("sign", (door["x"], 2.98, hd - .02), 1.5, .36, 180, sign("EXIT"))
+if not HOME:
+    quad("sign", (door["x"], 2.98, hd - .02), 1.5, .36, 180, sign("EXIT"))
 quad("sky", (0, 2.6, hd + 5), 40, 9, 180)
 # skirting and picture rail
 for (c, s) in [((0, .06, -hd + .015), (W, .12, .03)), ((-hw + .015, .06, 0), (.03, .12, D)), ((hw - .015, .06, 0), (.03, .12, D))]:
@@ -247,6 +255,10 @@ for (c, s) in [((0, .06, -hd + .015), (W, .12, .03)), ((-hw + .015, .06, 0), (.0
 spread = lambda w, n: [(-.5 + (i + .5) / n) * w for i in range(n)]
 LIGHTS = [(x, z) for x in (-7, -2.4, 2.4, 7) for z in (-5.4, -1.1, 3.4)] if MAIN else [(x, z) for x in spread(W - 1, round(W / 4.6)) for z in spread(D - 1, round(D / 4.4))]
 for x, z in LIGHTS:
+    if HOME:
+        lathe("vc", (x, H - .07, z), [(.0, .012), (.30, .012), (.33, .03), (.33, .07)], "#efe9dc", 32)
+        lathe("light", (x, H - .066, z), [(.0, .0), (.28, .0), (.29, .008)], n=32)
+        continue
     box("vc", (x, H - .03, z), (1.42, .07, .46), "#d8d5cc", bevel=.01)
     emit("light", [(x - .66, H - .068, z + .18), (x + .66, H - .068, z + .18), (x + .66, H - .068, z - .18), (x - .66, H - .068, z - .18)], [(3, 2, 1, 0)])
 for x in (-4.7, 0, 4.7) if T.get("ceiling", "open") != "plain" else ():
@@ -351,26 +363,47 @@ if c:
 # ---------- checkout ----------
 k = L["counter"]
 x, z, w, d = k["x"], k["z"], k["w"], k["d"]
-box("vc", (x, .47, z), (w, .94, d), T["counter"], bevel=.02)
-box("wood", (x, .965, z), (w + .12, .05, d + .12), bevel=.012)
-for i in range(6):
-    box("wood", (x - w / 2 + .3 + i * (w - .6) / 5, .48, z - d / 2 - .008), (.30, .72, .02), bevel=.006)
-    box("wood", (x - w / 2 + .3 + i * (w - .6) / 5, .48, z + d / 2 + .008), (.30, .72, .02), bevel=.006)
-box("vc", (x + .55, 1.03, z + .05), (.42, .09, .40), "#33363b")
-box("vc", (x + .55, 1.17, z + .13), (.38, .20, .24), "#44484e", bevel=.02)
-box("vc", (x + .55, 1.38, z + .16), (.34, .22, .03), "#1f2226", tilt=-12)
-box("vc", (x + .55, 1.10, z - .13), (.34, .04, .10), "#8d9299", bevel=.004)
-box("vc", (x + .02, 1.02, z - .05), (.10, .06, .17), "#23262b")
-lathe("vc", (x - .55, .99, z - .1), [(.055, 0), (.06, .02), (.06, .14), (.045, .15), (.045, .17), (.05, .18), (.0, .19)], "#c9d8d2")
-quad("sign", (x - .55, 1.07, z - .165), .10, .07, 180, sign("TIPS :)"))
-box("vc", (x - 1.15, 1.01, z), (.36, .05, .28), "#a93f2d")
-box("vc", (x - 1.13, 1.055, z + .01), (.32, .04, .25), "#d8a13b", r=8)
-box("vc", (x - 1.16, 1.09, z - .01), (.30, .035, .24), "#3e6d8f", r=-6)
-box("vc", (x, 2.52, z + .1), (2.2, .46, .05), T["sign"], bevel=.012)
-for f in (0, 180):
-    quad("sign", (x, 2.52, z + .1 + (.027 if f == 0 else -.027)), 2.1, .40, f, sign("CHECKOUT"))
-for s in (-1, 1):
-    pipe("chrome", [(x + s * .9, 2.75, z + .1), (x + s * .9, H, z + .1)], .006, n=6)
+if HOME:
+    # a desk by the window: laptop, tape gun and the boxes that still have to be sorted
+    box("wood", (x, .74, z), (w, .05, d), bevel=.01)
+    for q in (-1, 1):
+        box("wood", (x + q * (w / 2 - .22), .36, z), (.40, .71, d - .08), bevel=.01)
+        for y_ in (.18, .42, .62):
+            box("vc", (x + q * (w / 2 - .22), y_, z - d / 2 + .03), (.34, .18, .02), "#a9764a", bevel=.006)
+            box("chrome", (x + q * (w / 2 - .22), y_, z - d / 2 + .012), (.10, .012, .012), bevel=.002)
+    box("vc", (x, .775, z + .02), (.36, .018, .25), "#b9bcc0", bevel=.004)
+    box("vc", (x, .785, z - .01), (.31, .004, .13), "#2b2d31", bevel=.001)
+    box("vc", (x, .895, z + .175), (.36, .24, .014), "#b9bcc0", bevel=.004, tilt=-14)
+    box("vc", (x, .897, z + .165), (.33, .205, .008), "#dff0ee", bevel=.002, tilt=-14)
+    for q, (bx, bz, bw, bh, r_) in enumerate([(-.78, .02, .46, .30, 6), (.80, .04, .50, .24, -5), (.78, .02, .36, .20, 9)]):
+        by = .765 + bh / 2 + (.24 if q == 2 else 0)
+        box("vc", (x + bx, by, z + bz), (bw, bh, .38), "#bd9361", r=r_, bevel=.006)
+        box("vc", (x + bx, by + bh / 2 - .002, z + bz), (.06, .008, .385), "#dcc79a", r=r_, bevel=.001)
+    for q in range(3):
+        box("vc", (x - w / 2 - .42, .17 + q * .33, z + .1), (.5 - q * .04, .32, .42), "#b98c58", r=(-6, 5, -3)[q], bevel=.008)
+    lathe("vc", (x - .34, .765, z - .16), [(.04, 0), (.045, .01), (.045, .09), (.038, .09), (.036, .02), (.0, .015)], "#3f6f73", 18)
+else:
+    box("vc", (x, .47, z), (w, .94, d), T["counter"], bevel=.02)
+    box("wood", (x, .965, z), (w + .12, .05, d + .12), bevel=.012)
+    for i in range(6):
+        box("wood", (x - w / 2 + .3 + i * (w - .6) / 5, .48, z - d / 2 - .008), (.30, .72, .02), bevel=.006)
+        box("wood", (x - w / 2 + .3 + i * (w - .6) / 5, .48, z + d / 2 + .008), (.30, .72, .02), bevel=.006)
+    box("vc", (x + .55, 1.03, z + .05), (.42, .09, .40), "#33363b")
+    box("vc", (x + .55, 1.17, z + .13), (.38, .20, .24), "#44484e", bevel=.02)
+    box("vc", (x + .55, 1.38, z + .16), (.34, .22, .03), "#1f2226", tilt=-12)
+    box("vc", (x + .55, 1.10, z - .13), (.34, .04, .10), "#8d9299", bevel=.004)
+    box("vc", (x + .02, 1.02, z - .05), (.10, .06, .17), "#23262b")
+    lathe("vc", (x - .55, .99, z - .1), [(.055, 0), (.06, .02), (.06, .14), (.045, .15), (.045, .17), (.05, .18), (.0, .19)], "#c9d8d2")
+    quad("sign", (x - .55, 1.07, z - .165), .10, .07, 180, sign("TIPS :)"))
+    box("vc", (x - 1.15, 1.01, z), (.36, .05, .28), "#a93f2d")
+    box("vc", (x - 1.13, 1.055, z + .01), (.32, .04, .25), "#d8a13b", r=8)
+    box("vc", (x - 1.16, 1.09, z - .01), (.30, .035, .24), "#3e6d8f", r=-6)
+    box("vc", (x, 2.52, z + .1), (2.2, .46, .05), T["sign"], bevel=.012)
+    for f in (0, 180):
+        quad("sign", (x, 2.52, z + .1 + (.027 if f == 0 else -.027)), 2.1, .40, f, sign("CHECKOUT"))
+    for s in (-1, 1):
+        pipe("chrome", [(x + s * .9, 2.75, z + .1), (x + s * .9, H, z + .1)], .006, n=6)
+
 
 # ---------- left wall: housewares ----------
 PAL = ["#b6452c", "#d89a3a", "#3f6f73", "#7a8f4a", "#c7b299", "#8a4f6d", "#e4dccb", "#35516e", "#d8765a", "#5b4636", "#9fb7b0"]
@@ -799,6 +832,87 @@ def lantern(x, z):
     prof = [(.10, 0)] + [(.10 + .10 * math.sin(math.pi * (i + .5) / 12) + (.006 if i % 2 else 0), .02 + i * .034) for i in range(12)] + [(.10, .44)]
     lathe("vc", (x, H - .94, z), prof, "#ffe2b0", 22)
     lathe("vc", (x, H - .99, z), [(.0, 0), (.10, .0), (.10, .06)], "#1b1614", 18)
+
+
+# ---------- home ----------
+def blob(c, rx, ry, rz, col, r=0):
+    """Squashed ball for pillows, cushions and the cat."""
+    V, F, n, m = [], [], 20, 10
+    for i in range(m + 1):
+        a = math.pi * i / m
+        for j in range(n):
+            t = 2 * math.pi * j / n
+            V.append(rot((rx * math.sin(a) * math.cos(t), ry * math.cos(a), rz * math.sin(a) * math.sin(t)), c, r))
+    for i in range(m):
+        for j in range(n):
+            p, q = i * n + j, i * n + (j + 1) % n
+            F.append((p, q, q + n, p + n))
+    emit("vc", V, F, col, smooth=True)
+
+
+def bed(x, z):
+    """Headboard on the right wall."""
+    box("wood", (x + 1.08, .62, z), (.08, 1.0, 1.7), bevel=.03)
+    box("wood", (x, .20, z), (2.14, .20, 1.62), bevel=.02)
+    box("vc", (x, .40, z), (2.06, .24, 1.56), "#efe9dc", bevel=.07)
+    box("vc", (x - .34, .47, z), (1.44, .16, 1.68), "#3f5a66", bevel=.07)
+    box("vc", (x + .44, .565, z), (.30, .05, 1.66), "#e9e0cc", bevel=.022)
+    for q in (-.38, .38):
+        blob((x + .80, .60, z + q), .21, .09, .33, "#f4efe4", 4 * q)
+    blob((x + .56, .64, z + .1), .10, .15, .20, "#c98e4b", 12)
+    # the cat has the best spot
+    blob((x - .62, .62, z - .30), .20, .085, .16, "#2b2724")
+    blob((x - .80, .645, z - .22), .075, .065, .07, "#2b2724")
+    for q in (-.03, .035):
+        lathe("vc", (x - .81, .69, z - .22 + q), [(.018, 0), (.0, .035)], "#2b2724", 6)
+    pipe("vc", [(x - .46, .60, z - .20), (x - .50, .585, z - .12), (x - .62, .58, z - .10), (x - .74, .58, z - .13)], .018, "#2b2724", 8)
+
+
+def nightstand(x, z):
+    box("wood", (x, .28, z), (.44, .50, .44), bevel=.012)
+    box("vc", (x - .226, .34, z), (.012, .18, .36), "#a9764a", bevel=.004)
+    lathe("vc", (x, .53, z), [(.07, 0), (.075, .02), (.045, .06), (.06, .14), (.03, .22), (.012, .24), (.012, .30)], "#c9764a", 20)
+    lathe("vc", (x, .78, z), [(.15, 0), (.10, .20), (.095, .20), (.145, 0)], "#fff0cf", 24)
+    for k in range(3):
+        box("vc", (x - .12, .545 + k * .025, z - .08), (.13, .022, .18), PAL[k * 3], r=k * 7, bevel=.002)
+
+
+def sofa(x, z):
+    """Faces the back wall."""
+    c = "#a8583a"
+    box("vc", (x, .24, z), (2.0, .24, .86), c, bevel=.05)
+    box("vc", (x, .56, z + .34), (2.0, .56, .20), c, bevel=.08)
+    for q in (-.92, .92):
+        box("vc", (x + q, .42, z), (.18, .42, .88), c, bevel=.07)
+    for q in (-.42, .42):
+        box("vc", (x + q, .42, z - .06), (.82, .15, .68), "#b5633f", bevel=.055)
+        box("vc", (x + q, .66, z + .20), (.78, .36, .16), "#b5633f", bevel=.06, tilt=8)
+    blob((x - .64, .62, z + .06), .19, .17, .075, "#d9b36a", 14)
+    blob((x + .66, .62, z + .06), .19, .17, .075, "#3f6f73", -10)
+    for q in (-.85, .85):
+        for p in (-.32, .32):
+            lathe("vc", (x + q, 0, z + p), [(.02, 0), (.03, .13)], "#3a2418", 8)
+
+
+def table(x, z):
+    box("wood", (x, .36, z), (1.0, .04, .52), bevel=.012)
+    for q in (-.42, .42):
+        for p in (-.20, .20):
+            box("wood", (x + q, .17, z + p), (.045, .34, .045), bevel=.004)
+    for k in range(4):
+        box("vc", (x - .22, .39 + k * .014, z + .02), (.23, .012, .30), PAL[(k * 3 + 1) % len(PAL)], r=k * 9 - 12, bevel=.001)
+    lathe("vc", (x + .26, .38, z - .04), [(.035, 0), (.042, .01), (.042, .09), (.036, .09), (.034, .02), (.0, .015)], "#e4dccb", 18)
+
+
+def sideboard(x, z):
+    """Under the window. Finished collections stand on it."""
+    box("wood", (x, .43, z), (2.5, .62, .42), bevel=.012)
+    for k in range(4):
+        box("vc", (x - .93 + k * .62, .43, z - .216), (.58, .54, .014), "#9c6d44", bevel=.004)
+        lathe("vc", (x - .70 + k * .62 - (.46 if k % 2 else 0) + (.0 if k % 2 else -.0), .47, z - .232), [(.0, 0), (.012, .004), (.0, .012)], "#c9a45a", 8)
+    for q in (-1.1, 1.1):
+        for p in (-.14, .14):
+            lathe("vc", (x + q, 0, z + p), [(.016, 0), (.026, .13)], "#3a2418", 8)
 
 
 for k_, *a_ in L.get("decor", []):

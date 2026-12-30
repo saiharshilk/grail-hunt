@@ -32,7 +32,7 @@ On a phone: drag on the left to walk, on the right to look, tap to dig in. Swipe
 
 The blue bins are the main event. Pull clothes off the heap until something comes loose, then look closer. The label tells you what it is. A price check tells you what it sells for, and it takes longer and hits harder the better the piece is: common, rare, epic, legendary, grail. Racks and shelves work the same way.
 
-You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, list pieces in the `flipt` app, and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
+You start with $40 and room for 6 pieces. Each day one tag colour is half off. Pay at the checkout, sell pieces in the `flipt` app or keep them in the closet at home (16 collections pay out as you fill it), and take, counter or ignore offers. Listings keep running while you shop and overnight. Leave through the front door to end the day and get new stock.
 
 ## The stores
 
@@ -46,6 +46,7 @@ You start with $40 and room for 6 pieces. Each day one tag colour is half off. P
 | St. Brenda's Rummage | Church basement, nobody looks anything up | $2 |
 | Summit Exchange | Outdoor gear | $3 |
 | Kura Tokyo | Japanese imports | $4 |
+| Home | Your closet: everything you keep hangs here | free |
 
 `src/data/shops.ts` sets what each one stocks and charges. Floor plans come from `tools/layouts.py`; `python tools/blender/store.py --store rewind --size 1536 --samples 64` rebuilds a building and its lighting. `node tools/odds.mjs 1000 rewind` shows what really turns up.
 

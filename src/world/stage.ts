@@ -192,7 +192,7 @@ export class Stage {
   }
 
   /** Paint and upload a piece ahead of time. */
-  paint(it: Item, price: { now: number; was: number }, r: THREE.WebGLRenderer) {
+  paint(it: Item, price: { now: number; was: number } | undefined, r: THREE.WebGLRenderer) {
     this.f.high(it, price).traverse((o) => {
       const m = o instanceof THREE.Mesh ? (o.material as THREE.MeshStandardMaterial) : null;
       for (const t of [m?.map, m?.normalMap]) if (t) r.initTexture(t);

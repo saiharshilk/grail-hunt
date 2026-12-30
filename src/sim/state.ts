@@ -2,11 +2,12 @@ import { BRANDS } from '../data/brands';
 import { DESIGN } from '../data/catalog';
 import { CONDITION, FLAW_TEXT, rarityOf, TAG_HEX, type Item } from '../data/item';
 import { CONTAINERS, containersOf, SHOP, SHOPS, type Container } from '../data/shops';
+import { arrange, GOALS, progress, type Goal, type Rails } from './home';
 import { counterOffer, newTrends, payout, stepTrends, tickListing, type Listing, type MarketEvent, type Offer, type Trends } from './market';
 import { Rng } from './rng';
 import { crowd, priceToday, roll } from './stock';
 
-export interface Owned { item: Item; paid: number; day: number }
+export interface Owned { item: Item; paid: number; day: number; /** hangs at home and is not for sale */ keep?: boolean }
 export interface Save {
   v: 1;
   seed: number;
@@ -28,6 +29,8 @@ export interface Save {
   found: string[];
   /** uids pulled out of a bin but not looked at yet */
   loose: string[];
+  /** collections finished and paid out */
+  goals: string[];
   stats: { spent: number; earned: number; sold: number; bought: number; grails: number; best?: { name: string; profit: number } };
 }
 export const BAGS = [
@@ -62,7 +65,7 @@ export function repair(x: unknown): Save | undefined {
   const seen = new Set<string>();
   /** the same piece must never exist twice */
   const once = (i: Item | null) => (i && !seen.has(i.uid) ? (seen.add(i.uid), i) : null);
-  const closet = list<Owned>(o.closet).flatMap((c) => { const item = once(piece(c.item)); return item ? [{ item, paid: num(c.paid, 0), day: num(c.day, day) }] : []; });
+  const closet = list<Owned>(o.closet).flatMap((c) => { const item = once(piece(c.item)); return item ? [{ item, paid: num(c.paid, 0), day: num(c.day, day), ...(c.keep === true ? { keep: true } : {}) }] : []; });
   const listings = list<Listing>(o.listings).flatMap((l) => {
     const item = once(piece(l.item));
     if (!item) return [];
@@ -82,7 +85,7 @@ export function repair(x: unknown): Save | undefined {
   const st = (o.stats && typeof o.stats === 'object' ? o.stats : {}) as Partial<Save['stats']>;
   return {
     v: 1, seed, day, cash: r2(num(o.cash, 40)), at: SHOP[o.at as string] ? o.at! : 'second', capacity: [6, ...BAGS.map((b) => b.capacity)].includes(o.capacity as number) ? o.capacity! : 6, stock, bag, closet, listings, trends: fresh,
-    news: o.news && BRANDS[o.news.brand] ? { brand: o.news.brand, up: !!o.news.up } : undefined, read: words(o.read), found: [...new Set(Array.isArray(o.found) ? words(o.found) : [...closet, ...listings].map((c) => c.item.design))].filter((d) => DESIGN[d]), loose: words(o.loose),
+    news: o.news && BRANDS[o.news.brand] ? { brand: o.news.brand, up: !!o.news.up } : undefined, read: words(o.read), found: [...new Set(Array.isArray(o.found) ? words(o.found) : [...closet, ...listings].map((c) => c.item.design))].filter((d) => DESIGN[d]), loose: words(o.loose), goals: [...new Set(words(o.goals))].filter((g) => GOALS.some((x) => x.id === g)),
     stats: { spent: num(st.spent, 0), earned: num(st.earned, 0), sold: num(st.sold, 0), bought: num(st.bought, 0), grails: num(st.grails, 0), best: st.best && typeof st.best.name === 'string' ? { name: st.best.name, profit: typeof st.best.profit === 'number' ? st.best.profit : 0 } : undefined },
   };
 }
@@ -96,7 +99,7 @@ export class Game {
   }
   static fresh(seed = Math.floor(Math.random() * 1e9)): Save {
     const r = new Rng(seed);
-    const s: Save = { v: 1, seed, day: 1, cash: 40, at: 'second', capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], found: [], loose: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
+    const s: Save = { v: 1, seed, day: 1, cash: 40, at: 'second', capacity: 6, stock: {}, bag: [], closet: [], listings: [], trends: newTrends(r), read: [], found: [], loose: [], goals: [], stats: { spent: 0, earned: 0, sold: 0, bought: 0, grails: 0 } };
     for (const { id } of SHOPS) { const mix = crowd(id, {}); for (const c of containersOf(id)) s.stock[c.id] = Array.from({ length: c.slots }, () => (r.chance(c.fill) ? mix.add(roll(r, c, mix.odds)) : null)); }
     return s;
   }
@@ -156,10 +159,30 @@ export class Game {
     return true;
   }
 
+  // ---- home ----
+  /** what hangs where at home. Worked out from the closet, so it is never saved */
+  rails: Rails = {};
+  get kept() { return this.s.closet.filter((o) => o.keep).map((o) => o.item); }
+  hang() { this.rails = arrange(this.kept).rails; }
+  /** A rack, in a store or at home. */
+  shelf(id: string): (Item | null)[] { return this.s.stock[id] ?? this.rails[id] ?? []; }
+  /** Keep a piece, or put it back with the things to sell. Returns any collections that finishes, or null when there is no room. */
+  keep(uid: string, on = true): Goal[] | null {
+    const o = this.s.closet.find((x) => x.item.uid === uid);
+    if (!o) return null;
+    if (!on) { delete o.keep; return []; }
+    if (o.keep) return [];
+    if (arrange([...this.kept, o.item]).left.length) return null;
+    o.keep = true;
+    const done = GOALS.filter((g) => !this.s.goals.includes(g.id) && progress(g, this.kept) >= g.need);
+    for (const g of done) { this.s.goals.push(g.id); this.s.cash = r2(this.s.cash + g.pays); }
+    return done;
+  }
+
   // ---- selling ----
   list(uid: string, price: number) {
     const k = this.s.closet.findIndex((o) => o.item.uid === uid);
-    if (k < 0 || !(price >= 1)) return false;
+    if (k < 0 || !(price >= 1) || this.s.closet[k].keep) return false;
     const [o] = this.s.closet.splice(k, 1);
     this.s.listings.unshift({ item: o.item, paid: o.paid, price: Math.round(price), day: this.s.day, views: 0, likes: 0, offers: [] });
     return true;

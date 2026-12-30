@@ -4,7 +4,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATALOG, SECTION } from '../src/data/catalog';
 import META from '../src/data/garment-meta.json';
-import { SHOPS } from '../src/data/shops';
+import { HOME, SHOPS } from '../src/data/shops';
 import { ACCESSORIES, BAGS, HATS, MODELS, SHOES } from '../src/data/shapes';
 
 const DIR = new URL('../public/models/', import.meta.url).pathname;
@@ -57,7 +57,7 @@ function inspect(p: Primitive, w: number[]) {
 describe('model files', () => {
   it('has one file per shape and nothing left over', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.glb')).map((f) => f.replace('.glb', ''));
-    expect(files.sort()).toEqual([...MODELS, 'hangers', ...SHOPS.map((s) => `store${s.files}`)].sort());
+    expect(files.sort()).toEqual([...MODELS, 'hangers', ...[...SHOPS, HOME].map((s) => `store${s.files}`)].sort());
     expect(MODELS.filter((m) => !SECTION[m])).toEqual([]);
     expect(MODELS.filter((m) => !CATALOG.some((d) => d.model === m)), 'shapes nothing uses').toEqual([]);
   });
@@ -96,7 +96,7 @@ describe('model files', () => {
   it('has sewing data for every garment', () => {
     for (const m of MODELS.filter((x) => !hard.includes(x))) expect((META as Record<string, { box: number[] }>)[m]?.box, m).toHaveLength(4);
   });
-  it.each(SHOPS)('has a complete $name with its baked light', async ({ files, signs, layout }) => {
+  it.each([...SHOPS, HOME])('has a complete $name with its baked light', async ({ files, signs, layout }) => {
     const prims = await read(`store${files}`);
     expect([...new Set(prims.map((x) => x.mat))].sort()).toEqual(['ceiling', 'chrome', 'floor', 'glass', 'light', 'sign', 'sky', 'vc', 'wall', 'wood']);
     // the signs in the model were cut from the list the game paints

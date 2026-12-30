@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { hookOf, isGarment, type ItemFactory } from '../art/items';
 import { DESIGN } from '../data/catalog';
 import type { Item } from '../data/item';
-import { CONTAINERS, type Container, type Layout } from '../data/shops';
+import { CLOSET, CONTAINERS, type Container, type Layout } from '../data/shops';
 import type { Model } from '../data/types';
 import { Rng } from '../sim/rng';
 import type { Game } from '../sim/state';
@@ -42,10 +42,12 @@ export class Displays {
   /** something moved: the shadow map needs a redraw */
   dirty = true;
 
+  private own: boolean;
   constructor(private f: ItemFactory, private game: Game, LAYOUT: Layout, private detailed = true) {
+    this.own = !!LAYOUT.home;
     const r = new Rng(3);
     const slot = (pos: THREE.Vector3, rot: THREE.Euler): Slot => ({ item: null, obj: null, pos, rot, x: pos.x, out: 0, yaw: rot.y, sway: 0, swayV: 0 });
-    const by = (id: string) => CONTAINERS.find((c) => c.id === id)!;
+    const by = (id: string) => (LAYOUT.home ? CLOSET : CONTAINERS).find((c) => c.id === id)!;
     const box = (x: number, y0: number, y1: number, z: number, w: number, d: number) => new THREE.Box3(new THREE.Vector3(x - w / 2, y0, z - d / 2), new THREE.Vector3(x + w / 2, y1, z + d / 2));
     for (const k of LAYOUT.racks) {
       const step = (k.len - 0.3) / (k.slots - 1);
@@ -105,7 +107,7 @@ export class Displays {
       await new Promise((r) => setTimeout(r));
     }
     for (const h of this.holders.values()) if (h.c.kind !== 'bin') for (let i = 0; i < h.slots.length; i++) {
-      this.set(h.c.id, i, this.game.s.stock[h.c.id][i]);
+      this.set(h.c.id, i, this.game.shelf(h.c.id)[i] ?? null);
       n++;
       if (performance.now() - last > 30) {
         tick(n, total);
@@ -346,12 +348,14 @@ export class Displays {
     return out;
   }
   private heading = 1;
+  /** no price tags on your own clothes */
+  private tagOf(it: Item) { return this.own ? undefined : { now: this.game.price(it), was: it.price }; }
   /** Paint the next piece while nothing is moving, so opening it later never stutters. */
-  prepare(paint: (it: Item, price: { now: number; was: number }) => void) {
+  prepare(paint: (it: Item, price?: { now: number; was: number }) => void) {
     const b = this.browse;
     if (!b || b.t < 0.35 || (this.pile ? this.pile.busy : !this.still)) return;
     const it = this.upcoming().find((i) => !this.f.has(i));
-    if (it) paint(it, { now: this.game.price(it), was: it.price });
+    if (it) paint(it, this.tagOf(it));
   }
   /** Take the piece itself out of the shop while it is in your hands. */
   hold(id: string, i: number, held: boolean) {
@@ -375,7 +379,7 @@ export class Displays {
     if (!s.item || !s.obj || (!this.f.has(s.item) && (b.t < 0.3 || !this.still))) return false;
     this.dropHi();
     const it = s.item;
-    const hi = this.f.high(it, { now: this.game.price(it), was: it.price });
+    const hi = this.f.high(it, this.tagOf(it));
     hi.scale.setScalar(1);
     s.obj.visible = false;
     hi.position.copy(s.obj.position);

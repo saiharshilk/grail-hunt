@@ -247,11 +247,6 @@ def runner():
          top=(.080, .086, .078, .068, .074, .070, .056, .048, .042, .026))
 
 
-def boot():
-    shoe("boot", top=(.150, .160, .152, .128, .104, .086, .070, .062, .054, .034), collar=.36, laces=7, lug=1, flare=.007, tongue=.012, open_w=.70,
-         sole_h=(.036, .036, .034, .028, .028, .030, .030, .030, .031, .034), width=(.032, .037, .038, .037, .037, .044, .050, .048, .037, .012))
-
-
 def loafer():
     shoe("loafer", top=(.050, .054, .050, .046, .058, .060, .052, .045, .038, .024), collar=.44, laces=0, apron=True, open_w=.56, flare=.004,
          sole_h=(.026, .026, .025, .012, .010, .010, .010, .010, .010, .012), width=(.028, .032, .033, .032, .032, .038, .043, .040, .030, .009))
@@ -543,7 +538,7 @@ def hangers():
     print("hangers", flush=True)
 
 
-ALL = [lowtop, hightop, runner, boot, loafer, tote, duffel, flapbag, backpack, cap, beanie, bucket, hangers]
+ALL = [lowtop, hightop, runner, loafer, tote, duffel, flapbag, backpack, cap, beanie, bucket, hangers]
 
 
 def cli(fns, script):
