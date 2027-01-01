@@ -21,10 +21,7 @@ const copy = (s: Save) => JSON.parse(JSON.stringify(s));
 const playable = (s: Save) => {
   const g = new Game(s);
   for (const c of CONTAINERS) expect(g.s.stock[c.id]).toHaveLength(c.slots);
-  for (const i of [...Object.values(g.s.stock).flat(), ...g.s.closet.map((o) => o.item), ...g.s.listings.map((l) => l.item), ...g.s.bag.map((b) => b.item)]) if (i) {
-    expect(DESIGN[i.design].colors[i.color]).toBeTruthy();
-    expect(worth(i, g.s.trends)).toBeGreaterThan(0);
-  }
+  for (const i of [...Object.values(g.s.stock).flat(), ...g.s.closet.map((o) => o.item), ...g.s.listings.map((l) => l.item), ...g.s.bag.map((b) => b.item)]) if (i && !(DESIGN[i.design].colors[i.color] && worth(i, g.s.trends) > 0)) expect.fail(`unusable piece: ${JSON.stringify(i)}`);
   for (let d = 0; d < 3; d++) g.endDay();
   expect(Number.isFinite(g.s.cash)).toBe(true);
 };

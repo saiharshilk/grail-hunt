@@ -24,9 +24,9 @@ export class Rng {
     return a[Math.floor(this.next() * a.length)];
   }
   weighted<T>(a: readonly T[], w: (t: T) => number): T {
-    const total = a.reduce((s, t) => s + w(t), 0);
-    let r = this.next() * total;
-    for (const t of a) if ((r -= w(t)) <= 0) return t;
+    const ws = a.map(w);
+    let r = this.next() * ws.reduce((s, x) => s + x, 0);
+    for (let i = 0; i < a.length; i++) if ((r -= ws[i]) <= 0) return a[i];
     return a[a.length - 1];
   }
   /** roughly normal, mean 0, sd 1 */

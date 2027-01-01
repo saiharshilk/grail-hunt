@@ -1,0 +1,43 @@
+import { brand as b } from '../brand';
+import type { Brand } from '../types';
+
+const ASIA = ['China', 'Vietnam'];
+/** Watches, resort shirts, court shoes from the mall and other names the racks were missing. */
+export const RACKS_BRANDS: Brand[] = [
+  b('casio', 'Casio', 'mid', '#1b1b1d', '#ffffff', 'sansBold', ['Japan', 'China', 'Thailand'], 'CASIO', 'WATER RESIST'),
+  b('swatch', 'Swatch', 'mid', '#c8202e', '#ffffff', 'sansBold', ['Switzerland'], 'swatch', 'SWISS MADE'),
+  b('seiko', 'Seiko', 'mid', '#1d2540', '#ffffff', 'serif', ['Japan', 'Malaysia'], 'SEIKO', 'AUTOMATIC'),
+  b('tagheuer', 'TAG Heuer', 'hype', '#1f5a3f', '#ffffff', 'sansBold', ['Switzerland'], 'TAG HEUER', 'SWISS MADE SINCE 1860'),
+  b('omega', 'Omega', 'grail', '#a3202c', '#ffffff', 'serif', ['Switzerland'], 'Ω OMEGA', 'SWISS MADE'),
+  b('hunter', 'Hunter', 'mid', '#c8202e', '#ffffff', 'serif', ['Scotland', 'China'], 'HUNTER', 'ORIGINAL'),
+  b('stuartweitzman', 'Stuart Weitzman', 'hype', '#f1efe8', '#1b1b1d', 'didone', ['Spain'], 'STUART WEITZMAN'),
+  b('loropiana', 'Loro Piana', 'grail', '#5a3a26', '#e9dcc0', 'serif', ['Italy'], 'Loro Piana'),
+  b('tods', 'Tod’s', 'hype', '#1b1b1d', '#e9dcc0', 'serif', ['Italy'], 'TOD’S'),
+  b('autry', 'Autry', 'hype', '#1d2c55', '#f1efe8', 'narrow', ['Italy', 'Vietnam'], 'AUTRY', 'ACTION SHOES'),
+  b('kswiss', 'K-Swiss', 'mid', '#1d2c55', '#ffffff', 'sansBold', ASIA, 'K·SWISS'),
+  b('lagear', 'L.A. Gear', 'mid', '#e8609a', '#ffffff', 'futuraIt', ['Korea', 'China'], 'L.A. GEAR'),
+  b('and1', 'AND1', 'mid', '#1b1b1d', '#c8202e', 'heavy', ASIA, 'AND1'),
+  b('airwalk', 'Airwalk', 'mid', '#1b1b1d', '#f2c81e', 'narrow', ['Korea', 'China'], 'AIRWALK'),
+  b('tommybahama', 'Tommy Bahama', 'mid', '#e9dcc0', '#2f6f8a', 'serif', ASIA, 'Tommy Bahama', 'RELAX'),
+  b('reynspooner', 'Reyn Spooner', 'mid', '#f1efe8', '#1d2c55', 'serif', ['U.S.A.'], 'reyn spooner', 'HONOLULU, HAWAII'),
+  b('sunsurf', 'Sun Surf', 'hype', '#f2c81e', '#1f5a8a', 'script', ['Japan'], 'SUN SURF', 'TOYO ENTERPRISE'),
+  b('robertgraham', 'Robert Graham', 'mid', '#54387a', '#e3c27a', 'serif', ['India', 'Turkey'], 'ROBERT GRAHAM'),
+  b('fredperry', 'Fred Perry', 'mid', '#1b1b1d', '#ffffff', 'serif', ['England', 'Portugal'], 'FRED PERRY', 'LONDON'),
+  b('chubbies', 'Chubbies', 'mid', '#1d3f94', '#f2c81e', 'futura', ASIA, 'CHUBBIES'),
+  b('lilly', 'Lilly Pulitzer', 'mid', '#f0609a', '#ffffff', 'script', ['U.S.A.', 'Peru'], 'Lilly Pulitzer', 'PALM BEACH'),
+  b('betsey', 'Betsey Johnson', 'hype', '#1b1b1d', '#ef9fbb', 'marker', ['U.S.A.'], 'BETSEY JOHNSON', 'NEW YORK'),
+  b('dvf', 'Diane von Furstenberg', 'mid', '#1b1b1d', '#ffffff', 'didone', ['China', 'Italy'], 'DVF', 'DIANE VON FURSTENBERG'),
+  b('misssixty', 'Miss Sixty', 'hype', '#a3202c', '#f1efe8', 'bubbly', ['Italy', 'Tunisia'], 'MISS SIXTY'),
+  b('houseofcb', 'House of CB', 'hype', '#e9d9cc', '#3a2c22', 'didone', ['China'], 'HOUSE OF CB', 'LONDON'),
+  b('gstar', 'G-Star RAW', 'mid', '#1b1b1d', '#ffffff', 'narrow', ['Italy', 'Tunisia'], 'G-STAR', 'RAW DENIM'),
+  b('johndeere', 'John Deere', 'mid', '#1f6b35', '#f2c81e', 'sansBold', ['U.S.A.'], 'JOHN DEERE', 'K-PRODUCTS'),
+  b('pitviper', 'Pit Viper', 'mid', '#1b1b1d', '#e8609a', 'futuraIt', ['China'], 'PIT VIPER'),
+  b('bbsimon', 'B.B. Simon', 'hype', '#1b1b1d', '#e3c27a', 'black', ['U.S.A.'], 'B.B. SIMON', 'CALIFORNIA'),
+  b('kipling', 'Kipling', 'mid', '#26304a', '#ffffff', 'futura', ASIA, 'kipling', 'ANTWERP 1987'),
+  b('lesportsac', 'LeSportsac', 'mid', '#1b1b1d', '#ffffff', 'script', ['U.S.A.', 'China'], 'LeSportsac'),
+  b('mcm', 'MCM', 'hype', '#a8642a', '#1b1b1d', 'didone', ['Germany', 'Korea'], 'MCM', 'MÜNCHEN'),
+  b('tumi', 'Tumi', 'mid', '#1b1b1d', '#c8202e', 'sansBold', ['U.S.A.', 'Vietnam'], 'TUMI'),
+  b('jeffhamilton', 'Jeff Hamilton', 'hype', '#1b1b1d', '#e8b92e', 'script', ['U.S.A.'], 'Jeff Hamilton', 'DESIGNS BY'),
+  b('triplefat', 'Triple F.A.T. Goose', 'hype', '#1b1b1d', '#e8b92e', 'sansBold', ['Korea', 'China'], 'TRIPLE F.A.T. GOOSE'),
+  b('firstdown', 'First Down', 'mid', '#1d2c55', '#f2c81e', 'heavy', ['Korea', 'China'], 'FIRST DOWN'),
+];

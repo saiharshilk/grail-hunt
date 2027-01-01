@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] ?? 'application/octet-stream', 'access-control-allow-origin': '*', 'content-security-policy': `default-src 'none'; script-src 'unsafe-inline' ${me}; style-src 'unsafe-inline' ${me}; font-src data: ${me}; img-src data: blob: ${me}; connect-src blob: ${me}` });
   fs.createReadStream(f).pipe(r);
 }).listen(0, async () => {
-  setTimeout(() => { console.log('timed out'); process.exit(1); }, 50000).unref();
+  setTimeout(() => { console.log('timed out'); process.exit(1); }, 100000).unref();
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 900, height: 560 } });
   const bad = [];

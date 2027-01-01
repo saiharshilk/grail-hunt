@@ -108,10 +108,12 @@ function usual(shop: string, b: string) {
 }
 /** Keeps one label from taking over a shop: past its usual number, every piece already out makes another from the same brand less likely. */
 export function crowd(shop: string, stock: Record<string, (Item | null)[]>) {
-  const n = new Map<string, number>(), up = (k: string) => n.set(k, (n.get(k) ?? 0) + 1);
-  const add = (i: Item | null) => { if (i) { up(i.design); up(`@${i.brand}`); } return i; };
+  const n = new Map<string, number>(), labels = new Set<string>(), up = (k: string) => n.set(k, (n.get(k) ?? 0) + 1);
+  const add = (i: Item | null) => { if (i) { up(i.design); up(`@${i.brand}`); labels.add(i.brand); } return i; };
   for (const c of containersOf(shop)) (stock[c.id] ?? []).forEach(add);
-  return { add, odds: (d: Design) => (d.tier === 'filler' ? 0.4 ** (n.get(d.id) ?? 0) : 0.08 ** (n.get(d.id) ?? 0) * 0.45 ** Math.max(0, (n.get(`@${d.brands[0]}`) ?? 0) - usual(shop, d.brands[0]))) + 1e-6 };
+  const share = (d: Design, here: number) => (d.tier === 'filler' ? 0.4 ** here : 0.08 ** here * 0.45 ** Math.max(0, (n.get(`@${d.brands[0]}`) ?? 0) - usual(shop, d.brands[0]))) + 1e-6;
+  // most pieces and labels are not out at all, and asking is most of the work of restocking a store
+  return { add, odds: (d: Design) => { const here = n.get(d.id) ?? 0; return here || (d.tier !== 'filler' && labels.has(d.brands[0])) ? share(d, here) : 1 + 1e-6; } };
 }
 
 export const saleColor = (day: number): TagColor => TAGS[(day * 2) % TAGS.length];

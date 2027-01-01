@@ -101,7 +101,9 @@ export function paintItem(canvas: HTMLCanvasElement, d: Design, c: Colorway, see
 }
 
 /** Cloth seen from the inside is plain and darker, with no print showing through. */
-function insideOut(mat: THREE.MeshStandardMaterial, color: string, cloth: { fold: number; yarn: number; fuzz: number; scale: number; at: [number, number] }) {
+function insideOut(mat: THREE.MeshStandardMaterial, color: string, cloth: { fold: number; yarn: number; fuzz: number; scale: number; at: [number, number] }, fine: boolean) {
+  // yarn, fuzz and creases only for a piece you are looking at: on a full rack nobody sees them and every frame pays
+  if (fine) mat.defines = { ...mat.defines, CLOTH_FINE: '' };
   const drape = { value: new THREE.Vector4(cloth.fold, cloth.yarn, cloth.fuzz, cloth.scale) }, foldAt = { value: new THREE.Vector2(...cloth.at) }, folds = { value: creaseNormal() };
   const u = { value: new THREE.Color(color) }, scan = { value: -99 };
   mat.userData.scan = scan;
@@ -113,19 +115,23 @@ function insideOut(mat: THREE.MeshStandardMaterial, color: string, cloth: { fold
     // below the scan line a piece is grey and dim, with a bright band where the light is
     s.fragmentShader = 'uniform vec3 insideColor;\nuniform float scan;\nuniform vec4 drape;\nuniform vec2 foldAt;\nuniform sampler2D folds;\nvarying float vRise;\nfloat speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + s.fragmentShader
       // flat swatches (soles, lenses, fur) have no cloth to bump
-      .replace('#include <normal_fragment_maps>', `if (vMapUv.y < ${MAIN}) {\n#include <normal_fragment_maps>\n vec2 crease = texture2D(folds, vNormalMapUv * drape.w + foldAt).xy * 2. - 1.;\n normal = normalize(normal + (tbn[0] * crease.x + tbn[1] * crease.y) * drape.x);\n}`)
+      .replace('#include <normal_fragment_maps>', `if (vMapUv.y < ${MAIN}) {\n#include <normal_fragment_maps>\n#ifdef CLOTH_FINE\n vec2 crease = texture2D(folds, vNormalMapUv * drape.w + foldAt).xy * 2. - 1.;\n normal = normalize(normal + (tbn[0] * crease.x + tbn[1] * crease.y) * drape.x);\n#endif\n}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+      #ifdef CLOTH_FINE
       if (vMapUv.y < ${MAIN} && drape.y > 0.) { // yarns are never quite the same shade; fades out before it can shimmer
         vec2 yq = vNormalMapUv * 34.; float ynear = 1. - smoothstep(.35, 1.1, max(fwidth(yq.x), fwidth(yq.y)));
         diffuseColor.rgb *= 1. + (speck(floor(yq * vec2(1., .3))) + speck(floor(yq.yx * vec2(1., .3)) + 7.) - 1.) * drape.y * ynear;
       }
+      #endif
       if (!gl_FrontFacing) diffuseColor.rgb = insideColor * 0.5;
       if (vRise < scan) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .12) * vec3(.3, .32, .38);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef CLOTH_FINE
       totalEmissiveRadiance += diffuseColor.rgb * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * drape.z;
+      #endif
       if (scan > -50.) totalEmissiveRadiance += vec3(1., .93, .78) * (exp(-pow((vRise - scan) / .012, 2.)) * 1.6 + smoothstep(.16, 0., vRise - scan) * step(scan, vRise) * .22);`);
   };
-  mat.customProgramCacheKey = () => 'cloth';
+  mat.customProgramCacheKey = () => (fine ? 'cloth-fine' : 'cloth');
 }
 
 export class ItemFactory {
@@ -229,7 +235,7 @@ export class ItemFactory {
     nm.repeat.set(span[0] / tile, span[1] / tile);
     const mat = new THREE.MeshStandardMaterial({ map, normalMap: nm, normalScale: new THREE.Vector2(bump, bump), roughness: rough, vertexColors: true, side: THREE.DoubleSide });
     const [fold, yarn, fuzz] = DRAPE[d.fabric], soft = isGarment(d.model);
-    insideOut(mat, base, { fold: soft ? fold : 0, yarn, fuzz, scale: tile / 0.6, at: [(it.seed % 97) / 97, (it.seed % 89) / 89] });
+    insideOut(mat, base, { fold: soft ? fold : 0, yarn, fuzz, scale: tile / 0.6, at: [(it.seed % 97) / 97, (it.seed % 89) / 89] }, size === this.hiSize);
     return { mat, slots };
   }
 

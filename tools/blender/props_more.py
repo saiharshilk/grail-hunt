@@ -1314,7 +1314,66 @@ def chain():
     wrap_up(ps, "chain", 2500)
 
 
-ALL = [slide, clog, pump, cowboyboot, tabi, saddle, messenger, beltbag, handbag, bucketbag, beret, cowboyhat, trapper, belt, scarf, shades, chain]
+def kneeboot():
+    """Tall pull-on boot: a slim shaft to just under the knee, round toe, low block heel."""
+    ps = []
+    B = [(-.134, .385), (-.136, .33), (-.135, .27), (-.129, .21), (-.121, .15), (-.119, .11), (-.126, .075), (-.128, .050), (-.110, .037), (-.055, .030), (.000, .018), (.045, .011), (.085, .009), (.118, .011), (.138, .015), (.1465, .019)]
+    F = [(-.018, .385), (-.017, .33), (-.020, .27), (-.030, .21), (-.037, .165), (-.030, .136), (-.008, .114), (.012, .100), (.032, .088), (.052, .077), (.072, .067), (.092, .059), (.112, .050), (.131, .040), (.143, .030), (.1475, .022)]
+    w = [.054, .056, .054, .047, .039, .036, .036, .036, .036, .036, .040, .045, .045, .038, .024, .006]
+    egg = [0, 0, 0, 0, 0, .02, .06, .12, .16, .20, .22, .24, .22, .16, .1, 0]
+    R, K = sock(ps, B, F, w, egg, 46, top=lambda k, y: 0 * np.abs(y), UL=.335, UZ=.40, x0=-.168, lining=.42)
+    rod(ps, R[0], .0030, "trim", 7, True)
+    ps[-1]["keep"] = 1.8
+    # strap and buckle round the ankle
+    q = R[int(np.argmin([abs(r[:, 2].mean() - .125) for r in R]))]
+    c = q.mean(0)
+    put(ps, loft(ribbon(c + (q - c) * 1.035 - (0, 0, .006), c + (q - c) * 1.035 + (0, 0, .006), .0026, closed=True, nu=5, out=c), closed=True), "trim")
+    j = int(np.argmin(q[:, 1]))
+    plate(ps, c + (q[j] - c) * 1.06, .016, .017, .004, "metal", r=.003)
+    L = .276
+    T, X, W, C = plan(38, L, [0, .14, .32, .5, .66, .80, .9, 1], [.035, .037, .034, .039, .0465, .043, .034, .020], heel=(.12, 2.2, .5), toe=(.80, 2.2, .5), bend=0)
+    X = X + .0095
+    O = around(T, X, W, C)
+    zb = lambda t: float(interp(np.array([t]), [0, .24, .36, .5, .65, .8, 1], [.032, .031, .024, .011, .006, .005, .009])[0])
+    slab(ps, O, [(-.002, zb, ""), (.002, lambda t: zb(t) + .001, "outsole"), (.0028, lambda t: zb(t) + .0055, "outsole"), (.0028, lambda t: zb(t) + .0056, "sole"), (.002, lambda t: zb(t) + .009, "sole"), (-.004, lambda t: zb(t) + .0098, "sole")], over="sole", q=5)
+    side = [(X[i], W[i]) for i in range(len(T)) if T[i] < .27]
+    xe = side[-1][0] + .004
+    g = np.array([(x, y) for x, y in side] + [(xe, y) for y in np.linspace(side[-1][1], -side[-1][1], 7)[1:-1]] + [(x, -y) for x, y in side[::-1][:-1]])
+    cen = np.array([g[:, 0].mean(), 0])
+    put(ps, loft(np.array([np.c_[cen + (g - cen) * (1.03 - .05 * k), np.full(len(g), .0325 * (1 - k)) if k else [zb((x - .0095) / L + .5) + .001 for x in g[:, 0]]] for k in np.linspace(0, 1, 6)])), "outsole")
+    pair(ps, "kneeboot", 2500, gap=.066, turn=.05)
+
+
+def watch():
+    """A wristwatch on its little display cushion. The picture is the dial."""
+    ps = []
+    a = np.linspace(0, 2 * PI, 48, endpoint=False)
+    ring = np.c_[np.zeros(48), .036 * cos(a), .036 + .032 * sin(a)]
+    put(ps, loft(ribbon(ring - (.011, 0, 0), ring + (.011, 0, 0), .0034, closed=True, nu=7, crown=.0004, out=(0, 0, .036)), closed=True), "trim")
+    # cushion
+    C = [np.c_[np.full(24, x), r * cos(np.linspace(0, 2 * PI, 24, endpoint=False)) * 1.1, .034 + r * sin(np.linspace(0, 2 * PI, 24, endpoint=False)) * .98] for x, r in ((-.048, .004), (-.047, .018), (-.040, .0285), (-.020, .0310), (0, .0312), (.020, .0310), (.040, .0285), (.047, .018), (.048, .004))]
+    put(ps, loft(np.array(C)), "inner")
+    f = PI - .62
+    n, up = np.array([0, math.cos(f), math.sin(f)]), np.array([0, math.sin(f), -math.cos(f)])
+    o = np.array([0, .036 * math.cos(f), .036 + .032 * math.sin(f)])
+    at = lambda px, py, d: o + np.array([px, 0, 0]) + up * py + n * d
+    b = np.linspace(0, 2 * PI, 40, endpoint=False)
+    disc = lambda r, d: np.array([at(r * math.cos(q), r * math.sin(q), d) for q in b])
+    put(ps, loft(np.array([disc(r, d) for r, d in ((.0150, -.003), (.0200, -.002), (.0212, .001), (.0212, .0055), (.0200, .0070))])), "metal")
+    put(ps, loft(np.array([disc(r, d) for r, d in ((.0205, .0066), (.0200, .0086), (.0178, .0092), (.0168, .0078))]), caps=False), "sole")
+    V = [at(0, 0, .0080)] + [q for r in (.0085, .0172) for q in disc(r, .0079)]
+    F = [(0, 1 + k, 1 + (k + 1) % 40) for k in range(40)] + [(1 + k, 41 + k, 41 + (k + 1) % 40, 1 + (k + 1) % 40) for k in range(40)]
+    flat = [(0., 0.)] + [(r * math.cos(q), r * math.sin(q)) for r in (.0085, .0172) for q in b]
+    put(ps, (np.array(V), F), "main", np.array([((x / .036 + .5) * .5, y / .036 + .5) for x, y in flat]), ref=tuple(o - n * .2))
+    # lugs and crown
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            rod(ps, [at(sx * .0105, sy * .0165, .003), at(sx * .0105, sy * .0235, -.001)], .0026, "metal", 7)
+    rod(ps, [at(.0205, 0, .0032), at(.0250, 0, .0032)], .0027, "metal", 10)
+    wrap_up(ps, "watch", 1500)
+
+
+ALL = [kneeboot, watch, slide, clog, pump, cowboyboot, tabi, saddle, messenger, beltbag, handbag, bucketbag, beret, cowboyhat, trapper, belt, scarf, shades, chain]
 
 if __name__ == "__main__":
     cli(ALL, __file__)

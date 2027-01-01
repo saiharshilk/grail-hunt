@@ -6,11 +6,12 @@ import { FINDS } from './packs/finds';
 import { FRESH } from './packs/fresh';
 import { ICONS } from './packs/icons';
 import { IMPORTS } from './packs/imports';
+import { RACKS } from './packs/racks';
 import { STREET } from './packs/street';
 import { FILLER } from './filler';
 import type { Design, Model, Section } from './types';
 
-export const CATALOG: Design[] = [...FILLER, ...BRANDED, ...DESIGNER, ...STREET, ...EVERYDAY, ...FRESH, ...FASHION, ...IMPORTS, ...ICONS, ...FINDS];
+export const CATALOG: Design[] = [...FILLER, ...BRANDED, ...DESIGNER, ...STREET, ...EVERYDAY, ...FRESH, ...FASHION, ...IMPORTS, ...ICONS, ...FINDS, ...RACKS];
 export const DESIGN: Record<string, Design> = Object.fromEntries(CATALOG.map((d) => [d.id, d]));
 
 /** Which part of the shop a shape hangs in. */
@@ -24,7 +25,7 @@ export const SECTION: Record<Model, Section> = {
   vest: 'jackets', moto: 'jackets', blazer: 'jackets', parka: 'jackets', trackjacket: 'jackets', quarterzip: 'sweats', cardigan: 'sweats', turtleneck: 'sweats', sweatervest: 'sweats',
   jersey: 'shirts2', hoops: 'shirts2', cami: 'womens', overalls: 'denim', flares: 'denim', jorts: 'shorts', maxiskirt: 'womens',
   slide: 'shoes', clog: 'shoes', pump: 'shoes', cowboyboot: 'shoes', tabi: 'shoes',
-  airmax: 'shoes', shox: 'shoes', foamposite: 'shoes', pods: 'shoes', cushion: 'shoes', slim: 'shoes', platform: 'shoes', wallabee: 'shoes', sheepskin: 'shoes', chelsea: 'shoes', boatshoe: 'shoes', foamrunner: 'shoes', maryjane: 'shoes', sandal: 'shoes', trailsandal: 'shoes', ballet: 'shoes', toeshoe: 'shoes',
+  airmax: 'shoes', shox: 'shoes', foamposite: 'shoes', pods: 'shoes', cushion: 'shoes', slim: 'shoes', platform: 'shoes', wallabee: 'shoes', sheepskin: 'shoes', chelsea: 'shoes', boatshoe: 'shoes', foamrunner: 'shoes', maryjane: 'shoes', sandal: 'shoes', trailsandal: 'shoes', ballet: 'shoes', toeshoe: 'shoes', kneeboot: 'shoes', watch: 'accessories',
   saddle: 'bags', messenger: 'bags', beltbag: 'bags', handbag: 'bags', bucketbag: 'bags', beret: 'hats', cowboyhat: 'hats', trapper: 'hats',
   belt: 'accessories', scarf: 'accessories', shades: 'accessories', chain: 'accessories',
   tote: 'bags', duffel: 'bags', flapbag: 'bags', backpack: 'bags', cap: 'hats', beanie: 'hats', bucket: 'hats',
