@@ -72,16 +72,16 @@ const set = (s: string) => new Set(s.split(' '));
 /** Runway and archive names people hunt for in vintage shops, not on a consignment floor. */
 const ARCHIVE = set('raf numbernine undercover supreme stoneisland kapital chromehearts westwood rick helmutlang humanmade cactusjack junya margiela yohji issey gaultier visvim sacai mastermind acne ovo');
 const SNEAKER = set('nike offwhite cactusjack jordan ovo');
-const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus sacai auralee veilance lanvin');
+const LUXE_HYPE = set('ami kitsune apc casablanca goldengoose commonprojects ganni sportyrich diesel acne marni missoni loewe issey amiri mihara visvim givenchy burberry gucci mcqueen moncler jacquemus sacai auralee veilance lanvin ourlegacy cpcompany repetto telfar gentlemonster');
 const LUXE_MID = set('coach katespade toryburch marcjacobs michaelkors longchamp dooney theory allsaints reformation hugoboss brooksbrothers armaniex samedelman barbour frye freepeople lululemon aritzia dale pendleton rayban juicy ferragamo escada stjohn aquascutum brunomagli');
 const PREPPY = set('jcrew brooksbrothers uniqlo zara theory toryburch katespade michaelkors longchamp verabradley dansko lululemon aritzia hugoboss reformation samedelman llbean dooney veja brandy');
-const DRESSY = set('pump maryjane loafer cowboyboot sheepskin tabi boatshoe sandal chelsea');
+const DRESSY = set('pump ballet maryjane loafer cowboyboot sheepskin tabi boatshoe sandal chelsea');
 /** What the congregation has in its closets. */
 const ATTIC_GRAIL = set('chanel hermes dior burberry gucci versace louisvuitton missoni celine fendi westwood dolce issey acne');
-const ATTIC = set('pendleton woolrich llbean eddiebauer dale stetson coach dooney brooksbrothers jcrew levis wrangler lacoste polo columbia harley wilsons tonylama frye longchamp verabradley katespade dansko nautica starter champion lee toryburch barbour hardrock rayban docmartens redwing majestic guess ferragamo gunnesax lauraashley escada stjohn aquascutum londonfog aigner vera lanz membersonly brunomagli bobmackie');
+const ATTIC = set('pendleton woolrich llbean eddiebauer dale stetson coach dooney brooksbrothers jcrew levis wrangler lacoste polo columbia harley wilsons tonylama frye longchamp verabradley katespade dansko nautica starter champion lee toryburch barbour hardrock rayban docmartens redwing majestic guess ferragamo gunnesax lauraashley escada stjohn aquascutum londonfog aigner vera lanz membersonly brunomagli bobmackie russell nutmeg disney looney bigdogs kangol bass');
 const TRAIL_GRAIL = set('moncler stoneisland supreme descente');
-const TRAIL_HYPE = set('arcteryx salomon snowpeak marmot northface stoneisland visvim birkenstock ugg carharttwip andwander goldwin canadagoose mammut klattermusen norrona veilance roa nanamica');
-const TRAIL = set('patagonia northface columbia llbean eddiebauer woolrich carhartt timberland redwing fjallraven cotopaxi gramicci barbour jansport timbuk2 hoka oncloud brooks saucony blundstone sperry birkenstock dickies burton oakley dansko pendleton haglofs rab osprey merrell keen lasportiva danner hellyhansen mtnhardwear rei smartwool');
+const TRAIL_HYPE = set('cpcompany arcteryx salomon snowpeak marmot northface stoneisland visvim birkenstock ugg carharttwip andwander goldwin canadagoose mammut klattermusen norrona veilance roa nanamica');
+const TRAIL = set('patagonia northface columbia llbean eddiebauer woolrich carhartt timberland redwing fjallraven cotopaxi gramicci barbour jansport timbuk2 hoka oncloud brooks saucony blundstone sperry birkenstock dickies burton oakley dansko pendleton haglofs rab osprey merrell keen lasportiva danner hellyhansen mtnhardwear rei smartwool vibram');
 const TOKYO_GRAIL = set('undercover numbernine yohji issey junya kapital visvim humanmade sacai mastermind acne');
 const TOKYO = set('bape evisu cdg kapital humanmade neighborhood wtaps onitsuka mizuno hysteric needles issey visvim mihara snowpeak undercover wackomaria sacai porter cavempt mastermind nanamica auralee engineered fragment goodenough momotaro buzzrickson andwander goldwin acne');
 const TOKYO_MID = set('asics onitsuka uniqlo levis champion schott polo redwing carhartt dickies coogi converse vans newbalance harley wrangler vintage oakley rayban jansport beams muji edwin xlarge milkfed');
@@ -91,7 +91,7 @@ export const SHOPS: Shop[] = [
   {
     id: 'second', name: 'Second Chances', kind: 'Thrift store', blurb: 'A bit of everything, priced by people who mostly know what they have.', known: 'Anything at all, now and then', cost: 1, fare: 0,
     layout: MAIN as Layout, signs: SIGNS, files: '', at: { x: 46, y: 52 },
-    odds: { grail: 0.006, hype: 0.032, mid: 0.2, filler: 0.762 },
+    odds: { grail: 0.00564, hype: 0.0342, mid: 0.2, filler: 0.76016 },
     spotted: { filler: { chance: 0, ask: [0, 0] }, mid: { chance: 0.87, ask: [0.42, 0.85] }, hype: { chance: 0.86, ask: [0.4, 0.75] }, grail: { chance: 0.72, ask: [0.3, 0.6] } },
     sections: GARMENT, luck: 0.6, glass: { grail: 0.4, from: 60, to: 2000, ask: [0.5, 0.72] }, wants: () => 1,
   },

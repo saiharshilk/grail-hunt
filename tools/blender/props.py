@@ -53,7 +53,7 @@ def mt(n):
 # ---------- shoes ----------
 def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .034, .010), top=(.085, .088, .080, .070, .076, .072, .060, .052, .046, .030),
          collar=.40, open_w=.62, sole_h=(.028, .028, .027, .026, .026, .026, .026, .026, .027, .030), flare=.005, laces=5, lug=0, sculpt=0.0, tongue=.018, apron=False, shaft=0.0, out_frac=.3,
-         mold=None, sole=None, extra=None, low=1500, eye=.27, lift=None):
+         mold=None, sole=None, extra=None, low=1500, eye=.27, lift=None, mirror=False):
     """mold(t, s, y, z) reshapes the upper, sole(ctx) replaces the standard sole, extra(ctx) adds parts,
     lift(t) raises the whole foot (rockers). ctx has parts T X W S H and section(i, s)."""
     xs = np.linspace(0, 1, len(width))
@@ -219,6 +219,10 @@ def shoe(name, L=.285, width=(.030, .034, .036, .035, .034, .041, .047, .045, .0
     two = one.copy()
     two.data = one.data.copy()
     bpy.context.scene.collection.objects.link(two)
+    if mirror:  # feet that are not the same left and right
+        from mathutils import Matrix
+        two.data.transform(Matrix.Scale(-1, 4, (0, 1, 0)))
+        two.data.flip_normals()
     for o, sg in ((one, 1), (two, -1)):
         o.location = (0, sg * .058, .005 if lug else 0)
         o.rotation_euler = (0, 0, sg * .05)

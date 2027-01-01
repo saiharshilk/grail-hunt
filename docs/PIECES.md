@@ -1,6 +1,6 @@
 # Every piece in Grail Hunt
 
-747 pieces in 2177 color options. Values are the usual resale price in good condition before trends, size and wear.
+828 pieces in 2418 color options. Values are the usual resale price in good condition before trends, size and wear.
 
 ## Grail (41)
 
@@ -48,7 +48,7 @@
 | Undercover | 85 Denim | $3,400 | Destroyed Blue, Destroyed Black | Encore, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Vivienne Westwood | Boucher Portrait Corset | $5,600 | Daphnis & Chloe | Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 
-## Legendary (74)
+## Legendary (78)
 
 | Brand | Piece | Resells for | Colors | Found at, likeliest first |
 |---|---|---|---|---|
@@ -57,6 +57,7 @@
 | Ann Demeulemeester | Backlace Boots | $600 | Black, Oxblood | Encore, Second Chances, Last Stop Outlet |
 | Balenciaga | Campaign Logo Hoodie | $560 | Black, Navy | Encore, Second Chances, Last Stop Outlet |
 | Balenciaga | Triple S | $440 | Grey/Red/Blue, Triple Black | Encore, Sole Exchange, Second Chances, Last Stop Outlet |
+| Balenciaga | Track Sneaker | $360 | White/Orange, Black, Grey/Blue | Encore, Second Chances, Last Stop Outlet |
 | Bottega Veneta | Lido Slides | $560 | Parakeet, Black, Caramel, Bubblegum | Encore, Second Chances, Last Stop Outlet |
 | Burberry | Kensington Trench Coat | $620 | Honey, Black | Encore, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Burberry | Haymarket Check Cap | $170 | Nova Check | Second Chances, St. Brenda’s Rummage |
@@ -77,6 +78,7 @@
 | Fendi | Pequin Stripe Bucket | $340 | Tobacco, Burgundy | Encore, Second Chances, St. Brenda’s Rummage |
 | Gucci | Web Track Jacket | $850 | Navy, Black | Encore, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Gucci | GG Supreme Tote | $720 | Ebony | Encore, Second Chances, St. Brenda’s Rummage |
+| Gucci | Horsebit Loafers | $410 | Black, Cocoa, White | Encore, Second Chances, Last Stop Outlet |
 | Gucci | Vintage Logo Tee | $300 | White, Black | Encore, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Gucci | Ace Sneaker | $290 | White | Encore, Sole Exchange, Second Chances, Last Stop Outlet |
 | Helmut Lang | Painter Jeans | $480 | Splattered Blue, Splattered White | Encore, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -90,14 +92,16 @@
 | Junya Watanabe | Poem Jeans | $780 | Raw Indigo, Washed | Kura Tokyo, Encore, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Kapital | Bone Denim | $450 | Indigo, Ecru, Black | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Lanvin | Curb Sneaker | $460 | White, Black, Pink/Red | Encore, Second Chances, Last Stop Outlet |
+| Lemaire | Croissant Bag | $580 | Dark Chocolate, Black, Butter | Encore, Second Chances |
 | Louis Vuitton | Neverfull Damier Tote | $890 | Damier Ebene | Encore, Second Chances, St. Brenda’s Rummage |
 | Louis Vuitton | 1.1 Millionaires Sunglasses | $820 | Black, White Marble, Red | Encore, Second Chances, St. Brenda’s Rummage |
 | Louis Vuitton | LV Skate Sneaker | $780 | Grey/White, Black/White | Encore, Sole Exchange, Second Chances, Last Stop Outlet |
 | Maison Margiela | Tabi Ankle Boots | $520 | Black, Painted White, Red | Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
 | Maison Margiela | Four Stitch Knit | $360 | Navy, Black, Camel | Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
-| Maison Margiela | Replica GAT Sneaker | $280 | White/Grey, Black | Encore, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Maison Margiela | Replica GAT Sneaker | $280 | White/Grey, Black | Sole Exchange, Encore, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Mastermind Japan | Skull Zip Hoodie | $620 | Black/White, Black/Black | Kura Tokyo, Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
 | Miu Miu | Crystal Cashmere Cardigan | $620 | Baby Blue, Pink, Grey | Encore, Second Chances, Last Stop Outlet |
+| Miu Miu | Satin Buckle Ballerinas | $520 | Black, Blush, Ivory | Encore, Second Chances, Last Stop Outlet |
 | Miu Miu | Pleated Micro Skirt | $480 | Khaki, Grey Flannel, Navy | Encore, Second Chances, Last Stop Outlet |
 | Moncler | Maya Down Jacket | $680 | Gloss Black, Navy, Red | Summit Exchange, Encore, Second Chances, Last Stop Outlet |
 | Moncler | Tib Down Vest | $360 | Black, Red, Cobalt, Forest | Summit Exchange, Encore, Second Chances, Last Stop Outlet |
@@ -111,7 +115,7 @@
 | Prada | Flame Pumps | $560 | Red Flame, Blue Flame | Encore, Second Chances, Last Stop Outlet |
 | Prada | Triangle Bucket Hat | $390 | Black | Second Chances |
 | Raf Simons | Oversized Patch Sweater | $430 | Charcoal, Burgundy | Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
-| Rick Owens | Geobasket | $620 | Black/Milk | Rewind Vintage, Encore, Sole Exchange, Second Chances, Last Stop Outlet |
+| Rick Owens | Geobasket | $620 | Black/Milk | Rewind Vintage, Sole Exchange, Encore, Second Chances, Last Stop Outlet |
 | Rick Owens | Bolan Banana Flares | $480 | Black Wax, Dust, Bruise | Encore, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Rick Owens | DRKSHDW Pentagram Hoodie | $420 | Black, Dust | Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
 | Sacai | Hybrid MA-1 Bomber | $540 | Khaki/Navy, Black/Grey | Kura Tokyo, Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
@@ -127,13 +131,14 @@
 | Vivienne Westwood | Orb Knit Sweater | $280 | Burgundy, Black, Cream | Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Yohji Yamamoto | Gabardine Long Coat | $640 | Black, Ink | Kura Tokyo, Rewind Vintage, Encore, Second Chances, Last Stop Outlet |
 
-## Epic (262)
+## Epic (297)
 
 | Brand | Piece | Resells for | Colors | Found at, likeliest first |
 |---|---|---|---|---|
 | A Bathing Ape | 1st Camo Down Vest | $290 | Green, Yellow, Blue | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | A Bathing Ape | Shark Full Zip Hoodie | $260 | ABC Green, Blue, Pink, City Grey | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | A Bathing Ape | Bape Sta | $210 | Blue/White, Pink, Green/Yellow | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| A Bathing Ape | Color Camo Crewneck | $138 | Green Camo, Purple Camo, Blue Camo | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | A Bathing Ape | Camo Shorts | $110 | ABC Green, Purple | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | A Bathing Ape | ABC Camo Ape Head Tee | $95 | White/Green, Black/Blue | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | A Bathing Ape | College Tee | $80 | Navy, Grey | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -155,7 +160,9 @@
 | Acne Studios | Pansy Face Beanie | $84 | Black, Pink, Oatmeal, Cobalt | Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, St. Brenda’s Rummage |
 | Acne Studios | Face Patch Long Sleeve | $68 | Black, Optic White, Grey Melange, Bubblegum | Encore, Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
 | Acne Studios | Exford Face Tee | $40 | White, Black, Pale Pink | Encore, Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
+| adidas | Wales Bonner Samba | $205 | Fox Brown, Cream/Green, Silver | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Bad Bunny Campus | $185 | Chalky Brown, Wild Moss, Grey | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| adidas | Taekwondo Mei Ballet | $72 | Black/White, White/Black, Cherry | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Affliction | Winged Skull Thermal | $52 | Black, Charcoal Wash, Brown | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Aimé Leon Dore | Unisphere Quarter Zip | $160 | Forest, Oatmeal, Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Aimé Leon Dore | New Balance 550 | $125 | White/Green, White/Navy, Natural/Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -164,9 +171,11 @@
 | Air Jordan | 11 Retro | $210 | Concord, Bred, Cool Grey, Space Jam | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Air Jordan | 3 Retro | $200 | Black Cement, White Cement, True Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Air Jordan | 12 Retro | $175 | Taxi, Flu Game, Playoffs, Royalty | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Air Jordan | 6 Retro | $172 | Black Infrared, Carmine, UNC | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Air Jordan | 5 Retro | $165 | Fire Red, Metallic Silver, Grape, Racer Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Air Jordan | 13 Retro | $160 | Bred, He Got Game, Playoff, Flint | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Air Jordan | Wings Bomber | $90 | Black/Red, Red | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Air Jordan | 1 Mid | $68 | Chicago Toe, Light Smoke, Panda | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Alexander McQueen | Skull Chiffon Scarf | $145 | Black/Ivory, Ivory/Black, Red/Ivory | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage |
 | Ami Paris | Ami de Coeur Sweater | $142 | Navy, Heather Grey, Off White, Black | Encore, Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Ami Paris | Ami de Coeur Cap | $62 | Navy, Beige, Black | Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage |
@@ -190,20 +199,24 @@
 | Arc'teryx | Bird Word Trucker | $45 | Black, Canvas, Forage | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | ASICS | Gel-Kayano 14 | $130 | Cream/Black, Black/Silver, White/Midnight, Pure Silver | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | ASICS | Gel-1130 | $92 | Black/Pure Silver, White/Clay Canyon, White/Cloud Grey | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| ASICS | Gel-NYC | $92 | Cream/Oyster, Graphite, Smoke Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Auralee | Baby Cashmere Knit | $172 | Light Brown, Ivory, Ink Black, Sage Khaki | Kura Tokyo, Encore, Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
+| Avirex | Icon Varsity Leather | $330 | Black/Gold, Red/Black, Navy/White | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Awake NY | Classic Logo Hoodie | $88 | Red, Navy, Heather | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Billionaire Boys Club | Diamonds & Dollars Zip Hoodie | $180 | White/Blue, Black/Gold, Yellow | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Billionaire Boys Club | Astronaut Zip Hoodie | $125 | Navy, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Billionaire Boys Club | Astronaut Hoodie | $95 | Black, Navy, Heather | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Billionaire Boys Club | Arch Logo Tee | $44 | White, Black, Sky | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Birkenstock | Arizona Big Buckle | $98 | Cognac, High Shine Black, Shearling Mink | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
-| Birkenstock | Boston Clog | $95 | Taupe, Black, Mink, Mocha | Sole Exchange, Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Birkenstock | Boston Clog | $95 | Taupe, Black, Mink, Mocha | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Brain Dead | Organic Mohair Cardigan | $138 | Purple/Green, Orange/Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Brain Dead | Logo Head Tee | $46 | Black, Natural | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Broken Planet | Galaxy Bubble Hoodie | $115 | Black, Sand, Midnight Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Broken Planet | Starry Wide Sweatpants | $78 | Black, Ash Grey | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Burberry | Haymarket Check Scarf | $190 | Camel, Candy Pink, Slate Blue | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange |
 | Buzz Rickson’s | MA-1 Flight Jacket | $265 | Sage Green, Black | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| C.P. Company | Goggle Parka | $245 | Navy, Olive, Black | Encore, Summit Exchange, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange, Last Stop Outlet |
+| C.P. Company | Lens Zip Hoodie | $128 | Black, Total Eclipse, Ivy Green | Summit Exchange, Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Cactus Jack | Racing Work Jacket | $310 | Brown, Black | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Cactus Jack | Astroworld Festival Hoodie | $235 | Black, Tie Dye | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Cactus Jack | Jordan Jumpman Jack | $215 | Bright Cactus, University Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -218,17 +231,19 @@
 | Canada Goose | Expedition Parka | $415 | Black, Red, Navy, Military Green | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Canada Goose | Freestyle Vest | $195 | Black, Navy, Red | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Canada Goose | Arctic Disc Toque | $78 | Black, Red, Heather Grey | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
+| Carhartt WIP | OG Detroit Jacket | $265 | Hamilton Brown, Black Grind, Dearborn | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Carhartt WIP | Essentials Messenger | $50 | Hamilton Brown, Black, Cypress | Summit Exchange, Second Chances, St. Brenda’s Rummage |
 | Casablanca | Tennis Club Silk Shirt | $340 | Cream, Sky, Peach | Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange, Last Stop Outlet |
 | Casablanca | Laurel Track Jacket | $270 | Green/Cream, Navy/Peach | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange, Last Stop Outlet |
 | Cav Empt | Overdye Heavy Hoodie | $152 | Washed Purple, Washed Teal, Washed Black | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Cav Empt | Zig Model Long Sleeve | $88 | Black, Grey | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Coach | Tabby Shoulder Bag 26 | $185 | Brass/Black, Chalk, Burnished Amber, Cherry | Sole Exchange, Second Chances, St. Brenda’s Rummage |
 | Cole Buxton | Warm Up Sweatshirt | $95 | Grey Marl, Navy, Washed Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Comme des Garçons PLAY | Red Heart Cardigan | $165 | Navy, Grey, Black | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Comme des Garçons PLAY | Heart Stripe Long Sleeve | $85 | Navy/White, Red/White | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Comme des Garçons PLAY | Converse Chuck 70 Play | $85 | Black, Milk | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Comme des Garçons PLAY | Play Heart Tee | $58 | White, Black | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| Common Projects | Achilles Low | $165 | White, Black, Grey Suede, Burgundy | Encore, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet |
+| Common Projects | Achilles Low | $165 | White, Black, Grey Suede, Burgundy | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Corteiz | Air Max 95 | $290 | Gutta Green, Pink Beam, Aegean Storm | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Corteiz | Guerillaz Cargos | $160 | Black, Khaki, Woodland | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Crocs | Lightning McQueen Clog | $65 | Rust-eze Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -260,10 +275,11 @@
 | Fragment Design | Lightning Bolt Tee | $96 | Black, White, Navy | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Gallery Dept. | Painted La Flare | $390 | Light Wash, Indigo, Faded Black | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Gallery Dept. | French Souvenir Tee | $120 | Vintage White, Faded Black, Heather | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| GANNI | Embroidered Western Boots | $215 | Black/White, White/Black, Lilac | Encore, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet |
+| GANNI | Embroidered Western Boots | $215 | Black/White, White/Black, Lilac | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | GANNI | Smiley Relaxed Tee | $48 | White, Butter, Black | Encore, Second Chances, Rewind Vintage, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
+| Gentle Monster | Lilit Sunglasses | $125 | Black, Tortoise, Clear | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage |
 | Givenchy | Rottweiler Tee | $210 | Black, White | Encore, Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
-| Golden Goose | Super-Star | $235 | White/Silver, White/Black Glitter, White/Pink, Leopard | Encore, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet |
+| Golden Goose | Super-Star | $235 | White/Silver, White/Black Glitter, White/Pink, Leopard | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Goldwin | PERTEX Down Parka | $245 | Black, Clay Khaki, Glacier | Summit Exchange, Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Golf Wang | Flame Logo Tee | $55 | White, Mint, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | GOODENOUGH | Logo Coach Jacket | $148 | Black, Navy | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -273,7 +289,7 @@
 | Hysteric Glamour | Star Zip Hoodie | $190 | Black, Purple | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Hysteric Glamour | Guitar Tee | $128 | Black, White, Faded Red | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Issey Miyake | Bao Bao Lucent Tote | $320 | Silver, Black, Cobalt, Hot Pink | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange |
-| Kapital | Bandana Patchwork Shirt | $310 | Indigo | Rewind Vintage, Kura Tokyo, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
+| Kapital | Bandana Patchwork Shirt | $310 | Indigo | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Kapital | Village Gabbeh Scarf | $220 | Red, Turquoise, Black | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage |
 | Kapital | Smilie Elbow Crewneck | $210 | Heather, Navy, Ecru | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Kith | Treats Cereal Tee | $50 | White, Navy, Mint | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -283,23 +299,27 @@
 | Madhappy | Classics Hoodie | $88 | Sky, Butter, Heather Grey, Forest | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Maison Kitsuné | Fox Head Patch Cardigan | $155 | Navy, Grey Melange, Ecru | Encore, Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Maison Kitsuné | Fox Head Tee | $52 | White, Black, Latte | Encore, Second Chances, Rewind Vintage, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
-| Maison Mihara Yasuhiro | Peterson Melted Low | $175 | Black/White, White, Green | Kura Tokyo, Encore, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet |
+| Maison Mihara Yasuhiro | Peterson Melted Low | $175 | Black/White, White, Green | Kura Tokyo, Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Mammut | Eiger Extreme Shell | $235 | Orange, Black | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Marmot | Mammoth Parka | $165 | Bright Orange, Black, Royal | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Marni | Striped Mohair Vest | $310 | Pink/Green/Brown, Blue/Yellow/Red | Encore, Second Chances, Rewind Vintage, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
 | Mastermind Japan | Skull Logo Tee | $165 | Black, White | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Minus Two | Cargo Denim Jacket | $155 | Dark Mud, Ice Blue | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Missoni | Zigzag Maxi Skirt | $230 | Sunset, Lagoon, Berry | Encore, Second Chances, St. Brenda’s Rummage, Sole Exchange, Last Stop Outlet |
 | Mizuno | Wave Rider 10 | $95 | White/Blue, Silver/Red, Black/Lime | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Momotaro | 0105 Selvedge Jeans | $138 | Indigo, Copper Indigo | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| MSCHF | Big Red Boot | $210 | Red, Black, Yellow | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet |
+| MSCHF | Big Red Boot | $210 | Red, Black, Yellow | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Nanamica | GORE-TEX Soutien Collar Coat | $225 | Navy, Beige, Olive | Summit Exchange, Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Needles | Butterfly Track Jacket | $175 | Black/White, Purple/Gold, Green/Yellow | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Needles | Butterfly Track Pants | $165 | Black/White, Purple/Gold, Green/Yellow, Bordeaux/Teal | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Needles | Rebuild 7 Cuts Flannel | $150 | Red Mix, Blue Mix | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Neighborhood | Savage Denim | $210 | Black, Indigo | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | New Balance | 9060 | $145 | Rain Cloud, Sea Salt, Black Castlerock, Mushroom | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 990v6 | $128 | Grey, Black, Mushroom | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | New Balance | 2002R Protection Pack | $120 | Rain Cloud, Phantom, Sea Salt | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | New Balance | 1906R | $112 | Silver, White/Gold, Black/Silver | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 1906L Loafer | $96 | Silver/Black, Black/Silver | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
+| New Balance | 550 | $72 | White/Green, White/Grey, Burgundy, Panda | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Kobe 6 Protro | $330 | Reverse Grinch, Mambacita, Del Sol | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Air Foamposite One | $190 | Royal, Copper, Pewter, Eggplant, Triple Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Air Max Plus | $165 | Hyper Blue, Sunset, Triple Black, Voltage Purple | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -307,8 +327,12 @@
 | Nike | Air Max 1 ’86 Big Bubble | $140 | Sport Red, Royal, Obsidian | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Air More Uptempo | $135 | Black/White, Olympic, Bulls | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Shox TL | $130 | Black/Max Orange, White/Metallic, Lyon Blue, Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Nike | Air Max 95 | $128 | Neon, Triple Black, Solar Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Zoom Vomero 5 | $92 | Photon Dust, Black/Anthracite, Cobblestone, Doernbecher Yellow | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | ACG Polartec Wolf Tree | $88 | Black/Volt, Cargo Khaki, Sail/Teal | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Nike | Total 90 III | $88 | Metallic Silver, Black/Gold, White/Royal | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Nike | Moon Shoe | $82 | Sesame, Alabaster, Coconut Milk | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Nike | Brazil Home Jersey | $78 | Canary | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Noah | Rugby Shirt | $92 | Navy/Green, Burgundy/Gold, Pink/Navy | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | NOCTA | Opal Puffer | $215 | Black, Lapis | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | NOCTA | Tech Fleece Zip | $140 | Black, Dark Khaki, Rush Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -325,6 +349,9 @@
 | Onitsuka Tiger | GSM | $96 | White/Black, White/Blue, Birch/Peacoat | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Onitsuka Tiger | Stripe Track Pants | $72 | Yellow/Black, Navy/White, Black/Yellow | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Online Ceramics | Skeleton Garden Tee | $82 | Tie Dye, Marigold Dye | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Osiris | D3 2001 | $112 | Grey/Black, Black/Lime, White/Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Our Legacy | Third Cut Jeans | $148 | Digital Trompe, Supergrey | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
+| Our Legacy | Borrowed Shirt | $128 | Ink Poplin, Ghost Check, Black Voile | Encore, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | OVO | Owl Varsity Jacket | $520 | Black/Cream, Forest/Cream, Burgundy/Black | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | OVO | Arctic Down Parka | $390 | Black/Gold, Navy/Gold | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | OVO | OG Owl Hoodie | $205 | Black/Gold, White/Gold, Heather Grey, Havana | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -335,23 +362,29 @@
 | OVO | Classic Owl Tee | $58 | Black/Gold, White/Black, Forest/Cream | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | OVO | Owl Dad Cap | $42 | Black/Gold, Cream/Black, Forest/Gold | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | OVO | Owl Cuff Beanie | $38 | Black/Gold, Oatmeal/Black, Burgundy/Gold | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
-| Palace | Juventus Fourth Jersey | $240 | White/Neon | Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
+| Palace | Juventus Fourth Jersey | $240 | White/Neon | Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Palace | Tri-Ferg Hoodie | $135 | Grey, Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Palace | Tri-Ferg Tee | $62 | White, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Pelle Pelle | Soda Club Leather | $260 | Oxblood, Black, Royal | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Pleasures | Skull Band Tee | $42 | Black, Sand | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Polo Ralph Lauren | Stadium 1992 Jacket | $340 | Navy/Red | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Porter Yoshida | Tanker Rucksack | $215 | Black, Sage Green | Sole Exchange, Second Chances, St. Brenda’s Rummage |
 | Porter Yoshida | Tanker Shoulder Bag | $178 | Black, Sage Green, Iron Blue | Sole Exchange, Second Chances, St. Brenda’s Rummage |
 | Porter Yoshida | Tanker Waist Bag | $118 | Black, Sage Green, Iron Blue | Second Chances, St. Brenda’s Rummage |
 | Purple Brand | P001 Low Rise Skinny | $105 | Light Indigo, Black Resin | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Repetto | Cendrillon Ballerinas | $98 | Black, Flamme Red, Icon Pink, Silver | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Represent | Owners’ Club Hoodie | $105 | Off Black, Vintage White, Wine | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Rhude | Bandana Shorts | $150 | Red, Navy, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | ROA | Andreas Hiking Boot | $235 | Black, Taupe, Olive | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Sacai | Cotton Panel Hoodie | $280 | Black/Khaki, Navy/Black | Kura Tokyo, Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
-| Salomon | ACS Pro | $125 | Black/Silver, Vanilla Ice, Pewter | Sole Exchange, Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Salomon | XT-6 | $110 | Black/Phantom, Vanilla/Almond, Lunar Rock | Sole Exchange, Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Salomon | ACS Pro | $125 | Black/Silver, Vanilla Ice, Pewter | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Salomon | XT-6 | $110 | Black/Phantom, Vanilla/Almond, Lunar Rock | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Salomon | Speedcross 3 | $98 | Triple Black, Falcon, White | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Saucony | ProGrid Omni 9 | $85 | Silver/Green, Cream/Navy, Black/Silver | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Snow Peak | Thermal Boa Fleece | $118 | Ecru, Black, Olive | Kura Tokyo, Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Sp5der | Web Hoodie | $135 | Pink, Sky, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Sp5der | Web Sweatpants | $115 | Pink, Black, Red | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Sp5der | OG Web Tee | $66 | Black, Pink, Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Sporty & Rich | Wellness Club Crewneck | $92 | Cream/Green, Navy/White, Heather/Navy | Encore, Second Chances, Sole Exchange, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Stone Island | Nylon Metal Overshirt | $290 | Petrol, Black, Orange | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stone Island | Compass Badge Cargos | $170 | Olive, Black, Sand, Navy | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -359,33 +392,39 @@
 | Stone Island | Wool Badge Beanie | $82 | Black, Olive, Orange | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Stüssy | 8 Ball Sherpa Jacket | $260 | Black, Natural, Brown | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | Tribe Varsity Jacket | $190 | Black/Cream, Forest/Cream, Burgundy/Black | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Stüssy | Canvas Work Jacket | $138 | Brown, Washed Black, Natural | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | 8 Ball Hoodie | $120 | Black, Ash | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | Cable Knit Logo Sweater | $95 | Bone, Green | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Stüssy | Brushed Beach Pants | $88 | Black, Stone, Forest | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | World Tour Tee | $60 | White, Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | Stock Logo Tee | $48 | Black, White, Sage | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Stüssy | Stock Bucket Hat | $45 | Black, Khaki | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Supreme | Box Logo Hoodie | $420 | Heather Grey, Black, Red | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Supreme | Clarks Wallabee GORE-TEX | $235 | Red, Navy, Dusty Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Supreme | NBA Teams Jersey | $220 | White, Black, Denim | Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
+| Supreme | NBA Teams Jersey | $220 | White, Black, Denim | Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Supreme | Lacoste Track Jacket | $180 | Red, Black, Royal | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Supreme | Motion Logo Hoodie | $178 | Black, Light Pink, Natural | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Supreme | Box Logo Tee | $165 | White, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Supreme | Royce Sunglasses | $150 | Zebra, Black, Tortoise | Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Supreme | Shearling Trooper | $130 | Natural, Light Blue, Black | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
+| Supreme | Box Logo Backpack | $98 | Black, Red, Camo | Second Chances, St. Brenda’s Rummage |
 | Supreme | Photo Tee | $70 | White, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Supreme | Waist Bag | $65 | Red, Black, Woodland | Second Chances, St. Brenda’s Rummage |
 | Supreme | Camp Cap | $48 | Red, Black, Leopard | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
+| Telfar | Medium Shopping Bag | $138 | Black, Oxblood, Tan, Highlighter, Bubblegum | Encore, Second Chances, St. Brenda’s Rummage |
 | The North Face | Himalayan Parka | $290 | Summit Gold, TNF Black, TNF Red | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | True Religion | Super T Joey Jeans | $95 | Mid Wash, Dark | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | True Religion | Horseshoe Hoodie | $70 | Black, Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | True Religion | Super T Jorts | $60 | Mid Wash, Dark, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | UGG | Classic Ultra Mini Platform | $105 | Chestnut, Mustard Seed, Black, Antilope | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
-| UGG | Tazz Slipper | $75 | Chestnut, Black, Sand | Sole Exchange, Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| UGG | Tazz Slipper | $75 | Chestnut, Black, Sand | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Umbro | Red Devils Treble Jersey | $135 | Home Red | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Veilance | Indisce Blazer | $330 | Black, Deep Navy | Encore, Summit Exchange, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Sole Exchange, Last Stop Outlet |
 | Veilance | Secant Comp Track Pant | $165 | Black, Heron Grey | Encore, Summit Exchange, Second Chances, Rewind Vintage, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
-| Visvim | FBT Moccasins | $280 | Sand, Navy, Black | Kura Tokyo, Encore, Summit Exchange, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet |
+| Visvim | FBT Moccasins | $280 | Sand, Navy, Black | Kura Tokyo, Encore, Summit Exchange, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Vlone | Friends Tee | $110 | Black/Orange, White/Purple, Black/Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Wacko Maria | Track Jacket | $230 | Black/White, Bordeaux/Gold | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| Wacko Maria | Tiger Hawaiian Shirt | $195 | Orange, Red, Black/Gold | Kura Tokyo, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
+| Wacko Maria | Tiger Hawaiian Shirt | $195 | Orange, Red, Black/Gold | Kura Tokyo, Sole Exchange, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Wacko Maria | Guilty Parties Tee | $66 | Black, White | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | WTAPS | Jungle Shirt | $170 | Olive Drab, Black, Woodland | Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
 | Yeezy | 700 Wave Runner | $230 | Solid Grey, Mauve, Salt | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -394,7 +433,7 @@
 | Yeezy | Foam RNNR | $110 | Sand, Onyx, Ararat, MX Cream Clay, Mineral Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Yeezy | Slide | $75 | Bone, Onyx, Pure, Glow Green | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 
-## Rare (228)
+## Rare (268)
 
 | Brand | Piece | Resells for | Colors | Found at, likeliest first |
 |---|---|---|---|---|
@@ -402,10 +441,13 @@
 | adidas | Handball Spezial | $64 | Light Blue, Black/Gum, Clear Pink, Scarlet | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Campus 00s | $58 | Core Black, Grey, Dark Green, Crew Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Gazelle | $54 | Navy, Collegiate Green, Pink, Burgundy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| adidas | Tokyo | $54 | Night Indigo, Silver, Spark Yellow, Aurora Ruby | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | SL 72 | $48 | Blue/Yellow, Red/White, Green/Yellow | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| adidas | Ultraboost 1.0 | $46 | Core Black, Triple White, Cream | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Forum Low | $45 | White/Royal, White/Black, Triple White | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Superstar | $42 | White/Black, White/Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
-| adidas | Firebird Track Jacket | $38 | Navy, Red, Black, Green | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| adidas | Firebird Track Jacket | $38 | Navy, Red, Black, Green | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
+| adidas | Stan Smith | $34 | White/Green, White/Navy, Triple White | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Snap Track Pants | $32 | Black, Navy | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | adidas | Adilette Slides | $22 | Navy/White, Black/White, White/Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | adidas | Trefoil Tee | $18 | Black, White, Blue | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -414,12 +456,15 @@
 | Ariat | Fatbaby Boots | $40 | Brown/Pink, Tan/Turquoise | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Aritzia | The Super Puff | $112 | Black, Birch, Matte Pearl, Dark Mahogany | Encore, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Armani Exchange | A|X Logo Tee | $16 | Black, White, Navy | Rewind Vintage, Encore, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| ASICS | GT-2160 | $82 | White/Illusion Blue, Cream/Forest, Black/Graphite | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| ASICS | GT-2160 | $82 | White/Illusion Blue, Cream/Forest, Black/Graphite | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Baggu | Medium Nylon Crescent | $34 | Black, Brown, Dark Cherry, Sky | Second Chances, St. Brenda’s Rummage |
 | Barbour | Bedale Wax Jacket | $138 | Sage, Navy, Rustic | Summit Exchange, Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Bass | Weejuns Penny Loafer | $52 | Burgundy, Black, Brown | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | BDG | Jaya Baggy Jeans | $36 | Vintage Slate, Black, Optic White, Tinted | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | BEAMS | College Crewneck | $44 | Heather/Navy, Navy/Cream, Green/Cream | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | BEAMS | Border Boatneck Tee | $30 | White/Navy, Navy/White, White/Red | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | bebe | Rhinestone Logo Cami | $22 | Black, White, Red | Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Big Dogs | Parody Tee | $24 | Navy, White, Ash | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Birkenstock | Arizona | $48 | Mocha, Black, Stone Birko-Flor, White | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Blundstone | 500 Chelsea | $86 | Stout Brown, Rustic Black, Crazy Horse | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Bob Mackie Wearable Art | Wearable Art Tiger Jacket | $36 | Purple, Teal | Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
@@ -432,23 +477,27 @@
 | Burton | Covert Snow Parka | $72 | Black/Volt, Teal/Orange, Plaid | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Calvin Klein | Monogram Crewneck | $30 | Black, Grey Heather, White | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Calvin Klein | CK Jeans Tee | $18 | White, Black, Grey | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Camper | Pelotas XLite | $46 | Camel, Black, Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Carhartt | Detroit Jacket | $145 | Brown Duck, Black, Moss | Summit Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| Carhartt | Active Jac | $84 | Carhartt Brown, Black, Moss | Summit Exchange, Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Carhartt | Santa Fe Jacket | $96 | Brown, Hunter, Navy | Summit Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Carhartt | Active Jac | $84 | Carhartt Brown, Black, Moss | Summit Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
+| Carhartt | Chore Coat | $82 | Duck Brown, Moss, Black | Summit Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Carhartt | Duck Bib Overalls | $80 | Brown Duck, Black, Moss | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Carhartt | Double Knee Work Pants | $70 | Brown Duck, Black | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Carhartt | Pocket Tee | $20 | Orange, Navy, Grey, Olive | Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Carhartt | Watch Hat Beanie | $15 | Brown, Black, Orange | Summit Exchange, Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | CCM | Anaheim Hockey Jersey | $115 | White/Jade, Eggplant/Jade | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
-| Champion | Reverse Weave College Hoodie | $58 | Grey/Blue, Navy/Gold, Maroon/White | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Champion | Reverse Weave College Hoodie | $58 | Grey/Blue, Navy/Gold, Maroon/White | Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, St. Brenda’s Rummage, Last Stop Outlet |
 | Champion | Reverse Weave Crewneck | $48 | Oxford Grey, Navy, Burgundy, Forest | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
-| Champion | Script Mesh Shorts | $16 | Navy, Grey, Red | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Champion | Script Mesh Shorts | $16 | Navy, Grey, Red | Kura Tokyo, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Clarks Originals | Wallabee | $88 | Maple, Black, Sand, Cola, Pale Grey | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Coach | Leather Turnlock Bag | $68 | British Tan, Black, Red | Encore, Second Chances, St. Brenda’s Rummage |
 | Coach | Signature C Tote | $42 | Khaki | Encore, Second Chances, St. Brenda’s Rummage |
 | Columbia | Bugaboo Ski Jacket | $40 | Teal/Purple, Navy/Yellow | Summit Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Columbia | PFG Bahama Shirt | $22 | Sail Blue, White Cap, Coral, Fossil | Summit Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
-| Converse | Run Star Hike | $52 | Black, Optical White, Rush Blue | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Converse | Chuck 70 Hi | $38 | Black, Parchment, Red | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Converse | Run Star Hike | $52 | Black, Optical White, Rush Blue | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Converse | Chuck 70 Hi | $38 | Black, Parchment, Red | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Converse | One Star | $29 | Black, Teal, Gold, Pink | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Coogi | 3D Knit Sweater | $160 | Biggie | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Cotopaxi | Teca Half-Zip Windbreaker | $44 | Cacao, Bright Side, Night Shift | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Crocs | Classic Clog | $24 | Lime, Pink, White, Navy, Lavender | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -456,19 +505,22 @@
 | Danner | Mountain Light Boot | $142 | Brown, Black, Cascade | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Dansko | Professional Clogs | $34 | Black Cabrio, Cordovan, Night Shift Floral | Summit Exchange, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | DC Shoes | Court Graffik | $42 | Black/Red, White/Navy, Brown/Sky | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Dickies | Double Knee Work Pants | $40 | Black, Khaki, Navy, Charcoal | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Dickies | Eisenhower Jacket | $35 | Khaki, Black, Charcoal | Summit Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Dickies | 874 Work Pants | $26 | Khaki, Black, Navy | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Dooney & Bourke | All-Weather Bucket Bag | $64 | Taupe/Tan, Navy/Tan, Forest/Tan, Red/Tan | Encore, Second Chances, St. Brenda’s Rummage |
 | Dr. Martens | 2976 Chelsea Boot | $80 | Black Smooth, Cherry Red, Dark Brown | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Dr. Martens | 1460 Boots | $72 | Black, Cherry Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Dr. Martens | Adrian Tassel Loafer | $66 | Black, Cherry | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Dr. Martens | 8065 Mary Jane | $62 | Black, Cherry Red, White | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
-| Ecko Unltd. | Rhino Full-Zip Hoodie | $38 | Red/White, Black/Grey, Olive/Cream | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Ecko Unltd. | Rhino Full-Zip Hoodie | $38 | Red/White, Black/Grey, Olive/Cream | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
 | Eddie Bauer | Ridge Line Down Parka | $78 | Navy/Tan, Forest/Tan, Burgundy/Navy | Summit Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Eddie Bauer | Goose Down Liner Vest | $38 | Hunter, Navy, Tan | Summit Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Edwin | 505 Kaihara Jeans | $48 | Rinsed, Mid Used | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Ellesse | Rimini Track Jacket | $38 | Navy, White, Red | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Escada | Gold Button Blazer | $66 | Fuchsia, Royal, Tomato, Kelly | Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Etienne Aigner | Oxblood A-Logo Bag | $30 | Oxblood, Cognac, Navy | Second Chances, St. Brenda’s Rummage |
+| etnies | Fader | $44 | Black/White, Brown/Gum, Grey/Blue | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Fila | Settanta Track Jacket | $46 | White/Navy, Navy/White, Red/White | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Fjällräven | Kånken | $48 | Ochre, Frost Green, Navy, Ox Red, Graphite | Summit Exchange, Second Chances, St. Brenda’s Rummage |
 | Free People | Festival Maxi Skirt | $34 | Rust, Midnight, Cream | Encore, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -482,9 +534,11 @@
 | Hard Rock Cafe | City Souvenir Tee | $18 | White, Black, Grey | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Harley-Davidson | Leather Riding Jacket | $140 | Black | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Harley-Davidson | Dealer Eagle Tee | $55 | Black, Faded Black | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Heelys | Launch Wheel Shoe | $32 | Black/Orange, White/Pink, Navy/Lime | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Helly Hansen | Crew Sailing Jacket | $54 | Navy, Alert Red, White | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | HOKA | Bondi 8 | $80 | Triple Black, Triple White, Harbor Mist, Goblin Blue | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | HOKA | Clifton 9 | $62 | Black/White, Bellwether Blue, Vanilla, Cloudless | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| HOKA | Speedgoat 5 | $62 | Thyme, Black, Peach | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Hugo Boss | Paddy Polo | $30 | Black/White, White/Navy, Green/White | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | J.Crew | Barn Jacket | $52 | Khaki, Olive, Navy | Second Chances, St. Brenda’s Rummage, Rewind Vintage, Last Stop Outlet |
 | J.Crew | Rollneck Sweater | $34 | Oatmeal, Navy, Barn Red, Heather Moss | Second Chances, St. Brenda’s Rummage, Rewind Vintage, Sole Exchange, Last Stop Outlet |
@@ -492,6 +546,7 @@
 | JanSport | SuperBreak Backpack | $18 | Navy, Red, Forest | Summit Exchange, Second Chances, St. Brenda’s Rummage |
 | JNCO Jeans | Twin Cannon Wide Jeans | $125 | Mid Wash, Dark | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Juicy Couture | Velour Track Jacket | $48 | Hot Pink, Black, Chocolate, Aqua | Encore, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Kangol | Bermuda Casual | $38 | Black, White, Red, Navy | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Kappa | Banda Track Pants | $34 | Black/White, Navy/Red, Red/White | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Kate Spade | Nylon Sam Bag | $38 | Black, Lime, Navy | Encore, Second Chances, St. Brenda’s Rummage |
 | KEEN | Newport H2 Sandal | $45 | Black/Grey, Navy, Slate Olive | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -501,12 +556,16 @@
 | Lacoste | Piqué Polo | $26 | White, Green, Navy, Pink | Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Lanz of Salzburg | Flannel Nightgown Dress | $38 | Tyrolean Red, Tyrolean Blue | Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Laura Ashley | Floral Tea Dress | $54 | Navy Rose, Sage Garden, Burgundy | Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Levi's | SilverTab Baggy Jeans | $62 | Stonewash, Dark, Black | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Levi's | Sherpa Trucker | $58 | Medium Wash, Black, Cord Tan | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Levi's | Type III Trucker Jacket | $55 | Mid Wash, Dark Rinse, Light Wash, Black | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Levi's | 501 Original Jeans | $42 | Mid Wash, Dark Rinse, Light Wash, Black | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Levi's | Batwing Logo Tee | $15 | White, Grey, Navy | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | London Fog | Maincoat | $40 | British Tan, Black, Slate | Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Longchamp | Le Pliage Tote | $48 | Navy, Black, Bilberry, Paprika | Encore, Second Chances, St. Brenda’s Rummage |
+| Looney Tunes | Taz Hip-Hop Tee | $44 | Black, White, Purple | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | lululemon | Define Jacket | $64 | Black, Heathered Graphite, Pink Mist, Rhino Grey | Encore, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
+| lululemon | Align High-Rise Pant | $44 | Black, Dark Olive, True Navy | Encore, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | lululemon | Everywhere Belt Bag | $28 | Black, White Opal, Pink Mist, Trench | Encore, Second Chances, St. Brenda’s Rummage |
 | Majestic | Teal Alternate Baseball Jersey | $52 | Seattle Teal, Seattle Grey | Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Marc Jacobs | The Tote Bag | $75 | Beige, Black | Encore, Second Chances, St. Brenda’s Rummage |
@@ -522,75 +581,92 @@
 | MUJI | Washed Oxford Shirt | $15 | White, Light Blue, Smoky Green | Rewind Vintage, Kura Tokyo, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Nautica | Sailing Jacket | $60 | Yellow/Navy, Red/Navy | Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Nautica | Competition Quarter-Zip Fleece | $36 | Navy/Yellow, Red/Navy, Forest/Navy | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
-| New Balance | 990v3 | $85 | Grey, Navy | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| New Balance | 530 | $54 | White/Silver/Navy, Beige, Black | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| New Balance | 327 | $44 | Moonbeam, Navy, Sage, Rust | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| New Balance | 574 | $38 | Burgundy, Green | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 990v3 | $85 | Grey, Navy | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 204L | $78 | Mushroom, Mercury Red, Black | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 530 | $54 | White/Silver/Navy, Beige, Black | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 327 | $44 | Moonbeam, Navy, Sage, Rust | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| New Balance | 574 | $38 | Burgundy, Green | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | New Era | 59FIFTY Yankees Fitted | $30 | Navy, Black, Pink | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Nike | Dunk Low | $80 | Panda, Kentucky, Syracuse, Pine | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Shox R4 | $78 | White/Comet Red, Black/Silver, Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Air Max 90 | $72 | Infrared, Triple White, Bacon, Black/Grey | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Nike | Center Swoosh Hoodie | $62 | Grey, Black, Navy | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Nike | Air Max Dn | $66 | All Night, Volt, Panda | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Nike | Center Swoosh Hoodie | $62 | Grey, Black, Navy | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
 | Nike | P-6000 | $62 | Metallic Silver, White/Gold, Black | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Nike | Killshot 2 | $58 | Sail/Navy, Sail/Cedar, Sail/Forest | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Air Force 1 Low | $55 | Triple White, White/Black, Wheat | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Blazer Mid ’77 | $48 | White/Black, White/Pine, Black/White | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Cortez | $46 | White/Red/Blue, Black/White, Forrest Nylon | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Big Swoosh Windbreaker | $45 | Navy/White, Teal/Purple | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Nike | Tech Fleece Joggers | $40 | Grey, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Nike | SB Stefan Janoski | $38 | Black/White, Navy/Gum, Khaki | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Nike | Just Do It Tee | $22 | Black, White, Red | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Nike | Swoosh Dad Cap | $18 | Black, White | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
+| No Fear | Second Place Tee | $36 | Black, White | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Nutmeg Mills | Team Logo Sweatshirt | $46 | Teal/Purple, Green/Gold, Navy/Orange | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Oakley | Frogskins | $88 | Acid Tortoise, Clear, Seafoam, Neon Pink | Kura Tokyo, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Obey | Icon Face Tee | $24 | Black, White, Heather | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | On | Cloudmonster | $86 | All Black, Undyed White/Flame, Frost/Surf | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Onitsuka Tiger | Tiger Corsair | $74 | White/Blue, Cream/Green, Black/White | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Onitsuka Tiger | Serrano | $62 | Navy/Silver, Red/White, Black/Gold, White/Green | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Onitsuka Tiger | Tiger Corsair | $74 | White/Blue, Cream/Green, Black/White | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Onitsuka Tiger | Serrano | $62 | Navy/Silver, Red/White, Black/Gold, White/Green | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Onitsuka Tiger | Logo Tee | $34 | White/Red, Black/Yellow, Navy/White | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | OshKosh B'gosh | Hickory Stripe Overalls | $48 | Hickory, Reverse Hickory | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Osprey | Talon 22 Pack | $54 | Eclipse Grey, Ceramic Blue, Black | Summit Exchange, Second Chances, St. Brenda’s Rummage |
 | Patagonia | Classic Retro-X | $98 | Natural/Navy, Dark Natural/Forge, Black, Pelican/Pumpkin | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Down Sweater | $92 | Black, Smolder Blue, Forge Grey, Paintbrush Red | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Black Hole Duffel 55L | $78 | Black, Matte Hot Ember, Abundant Blue | Summit Exchange, Second Chances, St. Brenda’s Rummage |
-| Patagonia | Torrentshell 3L | $64 | Black, Mango, Wetland Blue, Hemlock Green | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Patagonia | Torrentshell 3L | $64 | Black, Mango, Wetland Blue, Hemlock Green | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Synchilla Snap-T | $62 | Oatmeal/Navy, Forest/Red, Navy/Teal | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Nano Puff Vest | $50 | Black, Classic Navy, Raptor Brown | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Better Sweater 1/4-Zip | $46 | Stonewash, New Navy, Oatmeal, Industrial Green | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Fjord Flannel | $44 | Defender/New Navy, Burnt Orange, Ice Caps/Smolder | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | Fitz Roy Trout Trucker | $28 | White/Classic Tan, Black, New Navy | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
-| Patagonia | Baggies 5" | $26 | Black, Nouveau Green, Hawaiian Print, Quartz Coral | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Patagonia | Baggies 5" | $26 | Black, Nouveau Green, Hawaiian Print, Quartz Coral | Summit Exchange, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Patagonia | P-6 Logo Tee | $20 | White, Navy, Grey | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Pendleton | Shadow Plaid Board Shirt | $75 | Red/Navy, Blue/Grey, Green/Gold, Brown/Teal | Summit Exchange, Rewind Vintage, Encore, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Pendleton | 49er Wool Jacket | $62 | Turquoise, Rust, Grey/Red | Summit Exchange, Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Phat Farm | Argyle Sweater Vest | $28 | Navy/Pink, Brown/Sky, Grey/Red | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Polo Ralph Lauren | Polo Bear Sweater | $165 | Navy, Cream | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Polo Ralph Lauren | Polo Sport Flag Fleece | $60 | Navy, Grey | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
+| Polo Ralph Lauren | Striped Rugby | $52 | Navy/Yellow, Green/White, Burgundy/Navy | Kura Tokyo, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
+| Polo Ralph Lauren | Cable Knit Sweater | $48 | Cream, Navy, Hunter, Red | Kura Tokyo, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Polo Ralph Lauren | Corduroy Pony Cap | $25 | Tan, Navy | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Polo Ralph Lauren | Pony Oxford Shirt | $24 | White, Blue, Pink | Rewind Vintage, Kura Tokyo, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
-| Polo Ralph Lauren | Classic Pony Polo | $20 | Navy, Red, Forest, Yellow | Second Chances, Kura Tokyo, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
+| Polo Ralph Lauren | Classic Pony Polo | $20 | Navy, Red, Forest, Yellow | Kura Tokyo, Second Chances, Rewind Vintage, St. Brenda’s Rummage, Last Stop Outlet |
 | Puma | Speedcat OG | $76 | Black/White, Red/White, Haute Coffee, Pink Lilac | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Puma | Mostro | $74 | Black/Silver, White/Silver, Silver/Red | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Puma | Palermo | $42 | Green/Gum, Pink/Blue, Yellow/Navy | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Puma | Suede Classic | $36 | Black/White, Red/White, Royal/White, Green/Gold | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Rab | Microlight Alpine Jacket | $88 | Black, Ink, Ascent Red | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Ray-Ban | Wayfarer | $95 | Ebony, Tortoise, Red | Kura Tokyo, Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
-| Red Wing | 875 Moc Toe Boots | $110 | Oro Legacy, Black Prairie | Summit Exchange, Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Red Wing | 875 Moc Toe Boots | $110 | Oro Legacy, Black Prairie | Summit Exchange, Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Reebok | The Pump Court Highs | $82 | White/Navy, Black/Volt | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Reebok | Club C 85 | $34 | Chalk/Green, White/Navy, Black/Gum | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Reebok | Classic Leather | $30 | White/Gum, Black/Gum, Chalk | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Reformation | Nikita Floral Dress | $88 | Poppy, Blue Posy, Black Rose | Encore, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | REI Co-op | Trailmade Fleece | $24 | Saddle Tan, Night Blue, Heather Oat | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
-| Rocawear | Embroidered Jorts | $28 | Dark Rinse, Light Wash, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Rocawear | Embroidered Jorts | $28 | Dark Rinse, Light Wash, Black | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
+| Russell Athletic | Made in USA Crewneck | $28 | Ash Grey, Navy, Maroon, Forest | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Salvatore Ferragamo | Silk Animal Scarf | $74 | Leopard/Navy, Ocelot/Green | Encore, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Salvatore Ferragamo | Vara Bow Pumps | $49 | Black Patent, Navy, Bone, Red | Encore, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Sam Edelman | Michaela Mary Jane | $40 | Red Velvet, Black Patent, Silver, Leopard | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
+| Saucony | ProGrid Triumph 4 | $78 | Silver/Blue, Cream/Silver, Black/Silver | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Schott | Perfecto Riding Jacket | $190 | Black, Oxblood | Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Sean John | Velour Track Jacket | $46 | Navy, Burgundy, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Skims | Soft Lounge Slip Dress | $44 | Onyx, Cocoa, Bone, Heather Grey | Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Smartwool | Classic Thermal 1/4 Zip | $36 | Charcoal Heather, Deep Navy, Bordeaux | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Southpole | Embroidered Baggy Jeans | $42 | Dark Blue, Black | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Sperry | Authentic Original | $30 | Sahara, Classic Brown, Navy, Oatmeal | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | St. John | Santana Knit Cardigan | $84 | Black/Gold, Red/Gold, Ivory/Navy | Encore, Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Starter | Satin Team Jacket | $85 | Raiders, Bulls, Hornets | Rewind Vintage, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | Stetson | 4X Beaver Felt Hat | $90 | Silverbelly, Black, Chocolate | Sole Exchange, Rewind Vintage, Second Chances, St. Brenda’s Rummage |
 | Steve Madden | Slinky Platform Slides | $26 | Black, White, Denim | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| The Disney Store | Mickey Athletic Sweatshirt | $38 | Heather, Navy, Cream | Rewind Vintage, Sole Exchange, Second Chances, St. Brenda’s Rummage, Last Stop Outlet |
 | The Hundreds | Adam Bomb Tee | $26 | White, Black, Teal | Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | The North Face | Nuptse 700 Puffer | $150 | Black, Yellow, Blue, Red | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | The North Face | 1996 Nuptse Vest | $88 | TNF Black, Recycled Red, Pine Needle | Summit Exchange, Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | The North Face | Base Camp Duffel | $66 | Black, Summit Gold, TNF Red | Summit Exchange, Second Chances, St. Brenda’s Rummage |
-| The North Face | Denali Fleece | $48 | Black, Purple, Grey | Summit Exchange, Rewind Vintage, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| The North Face | Denali Fleece | $48 | Black, Purple, Grey | Summit Exchange, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
 | The North Face | Borealis Backpack | $42 | Black, Deep Teal, Plum | Summit Exchange, Second Chances, St. Brenda’s Rummage |
 | Theory | Wool Suit Blazer | $66 | Black, Dark Charcoal, Navy | Encore, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Timberland | 6-Inch Premium Boot | $75 | Wheat, Black | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
@@ -601,17 +677,20 @@
 | Tony Lama | Stitched Western Boots | $62 | Chestnut, Black, Bone | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Tory Burch | Ella Tote | $62 | Black, Tory Navy, French Grey | Encore, Second Chances, St. Brenda’s Rummage |
 | Tory Burch | Miller Sandal | $48 | Tan, Black, Light Sand, Red | Encore, Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
+| UGG | Tasman Slipper | $62 | Chestnut, Black, Sand | Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | UGG | Classic Short II | $58 | Chestnut, Grey, Chocolate, Pink | Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
-| Umbro | Checkered Soccer Shorts | $34 | Royal, Purple/Teal, Black, Kelly | Rewind Vintage, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
+| Umbro | Checkered Soccer Shorts | $34 | Royal, Purple/Teal, Black, Kelly | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Uniqlo | Fluffy Fleece Jacket | $22 | Off White, Brown, Black, Green | Kura Tokyo, Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Uniqlo | Round Mini Shoulder Bag | $18 | Black, Natural, Olive, Lilac | Second Chances, St. Brenda’s Rummage |
 | Uniqlo | U Crew Neck Tee | $15 | White, Black, Olive, Dusty Blue | Kura Tokyo, Second Chances, Rewind Vintage, Sole Exchange, Last Stop Outlet, St. Brenda’s Rummage |
-| Vans | Knu Skool | $46 | Black/White, Navy/White, Brown/White | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
-| Vans | Old Skool | $32 | Black/White, Navy, Red | Sole Exchange, Kura Tokyo, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Vans | Knu Skool | $46 | Black/White, Navy/White, Brown/White | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Vans | Half Cab | $40 | Navy, Black/White, Charcoal | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
+| Vans | Old Skool | $32 | Black/White, Navy, Red | Kura Tokyo, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Vans | Checkerboard Slip-On | $28 | Black/White, Pink/White, Checkerflame | Kura Tokyo, Rewind Vintage, Second Chances, Sole Exchange, Last Stop Outlet |
 | Veja | V-10 | $60 | White/Black, White/Green, White/Cobalt | Second Chances, Sole Exchange, Rewind Vintage, Last Stop Outlet |
 | Vera Bradley | Quilted Weekender | $26 | Raspberry Paisley, Blue Bandana, Java Floral | Second Chances, St. Brenda’s Rummage |
 | Vera Neumann | Ladybug Print Scarf | $22 | Poppy, Marigold, Seafoam | Rewind Vintage, Second Chances, St. Brenda’s Rummage |
+| Vibram FiveFingers | V-Soul | $70 | Black, Dark Grey/Red, Navy | Summit Exchange, Sole Exchange, Rewind Vintage, Second Chances, Last Stop Outlet |
 | Vintage (tag faded) | Nirvana Smiley Tee | $190 | Faded Black | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Vintage (tag faded) | Metal Tour Tee | $110 | Faded Black | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 | Vintage (tag faded) | Grateful Dead Tie-Dye Tee | $95 | Dye | Rewind Vintage, Kura Tokyo, Sole Exchange, Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
@@ -627,7 +706,7 @@
 | Zara | Oversized Blazer | $28 | Black, Camel, Check, Hot Pink | Second Chances, Rewind Vintage, Last Stop Outlet, St. Brenda’s Rummage |
 | Zara | Satin Midi Skirt | $20 | Champagne, Emerald, Black, Leopard | Second Chances, Last Stop Outlet, St. Brenda’s Rummage |
 
-## Common (142)
+## Common (144)
 
 | Brand | Piece | Resells for | Colors | Found at, likeliest first |
 |---|---|---|---|---|
@@ -654,9 +733,9 @@
 | George, Faded Glory, Merona, Croft & Barrow, Sonoma Life + Style, St. John's Bay, Old Navy, Gap, Arizona Jean Co., Route 66, H&M | Henley Waffle Long Sleeve | $7 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Summit Exchange, Sole Exchange, Kura Tokyo |
 | Athletic Works, Danskin Now, Old Navy | Dri-More Performance Tee | $5 | Neon Yellow, Grey, Royal, Red | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Summit Exchange, Sole Exchange, Kura Tokyo |
 | Hanes, Gildan, Fruit of the Loom, George, Old Navy | Long Sleeve Tee | $5 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Summit Exchange, Sole Exchange, Kura Tokyo |
-| Aéropostale, Hollister, American Eagle, Old Navy | Appliqué Logo Hoodie | $12 | Navy, Maroon, Grey, Pink | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
-| Fruit of the Loom, Hanes, Athletic Works, George | Plain Pullover Hoodie | $9 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
-| Athletic Works, George, Mossimo Supply Co., Old Navy | Basic Zip Hoodie | $9 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
+| Aéropostale, Hollister, American Eagle, Old Navy | Appliqué Logo Hoodie | $12 | Navy, Maroon, Grey, Pink | Second Chances, Last Stop Outlet, Summit Exchange, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo, Sole Exchange |
+| Fruit of the Loom, Hanes, Athletic Works, George | Plain Pullover Hoodie | $9 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, Summit Exchange, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo, Sole Exchange |
+| Athletic Works, George, Mossimo Supply Co., Old Navy | Basic Zip Hoodie | $9 | Navy, Heather Grey, Black, Forest, Burgundy, Khaki, White, Royal, Teal | Second Chances, Last Stop Outlet, Summit Exchange, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo, Sole Exchange |
 | Hanes, Gildan, Fruit of the Loom | State University Crewneck | $10 | Grey, Maroon, Forest, Navy | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
 | Hanes, Gildan, Fruit of the Loom | Grandma Holiday Sweatshirt | $8 | Red, Forest, White | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
 | Croft & Barrow, St. John's Bay, George, Sonoma Life + Style, Merona | Argyle Sweater | $8 | Grey, Tan, Navy | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
@@ -676,7 +755,7 @@
 | Merona, H&M, Croft & Barrow | Wool Blend Peacoat | $18 | Charcoal, Camel, Black, Navy | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo |
 | No brand | Company Windbreaker | $8 | Royal, Maroon, Forest | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo |
 | Charlotte Russe, SHEIN, Forever 21 | Pleather Moto Jacket | $13 | Black, Brown | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo |
-| Charlotte Russe, Time and Tru, Cherokee | Fleece Zip Jacket | $9 | Lavender, Teal, Red, Cream | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
+| Charlotte Russe, Time and Tru, Cherokee | Fleece Zip Jacket | $9 | Lavender, Teal, Red, Cream | Second Chances, Last Stop Outlet, Summit Exchange, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo, Sole Exchange |
 | Faded Glory, Route 66, Arizona Jean Co., Old Navy, Gap, George, Sonoma Life + Style | Regular Fit Jeans | $9 | Mid Wash, Dark Rinse, Light Wash, Black | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo |
 | Hollister, American Eagle, Forever 21, SHEIN, Charlotte Russe | Distressed Skinny Jeans | $8 | Light Wash, Black | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo |
 | Faded Glory, Route 66, Cherokee | Wide Leg Jeans | $10 | Mid Wash, Dark Rinse | Second Chances, Last Stop Outlet, St. Brenda’s Rummage, Rewind Vintage, Kura Tokyo |
@@ -773,3 +852,5 @@
 | Liz Claiborne | Logo Shoulder Bag | $10 | Navy, Taupe, Black | St. Brenda’s Rummage, Second Chances, Summit Exchange |
 | Alfred Dunner | Cruise Embroidered Set Top | $9 | Lilac, Aqua, Coral | St. Brenda’s Rummage, Second Chances, Last Stop Outlet, Summit Exchange, Rewind Vintage, Kura Tokyo, Sole Exchange |
 | Talbots | Pressed Wool Blazer | $15 | Camel, Red, Hunter | St. Brenda’s Rummage, Second Chances, Last Stop Outlet, Summit Exchange, Rewind Vintage, Kura Tokyo |
+| Skechers | Shape-Ups | $10 | White/Silver, Black | Sole Exchange, Last Stop Outlet, Second Chances, Kura Tokyo, Summit Exchange, Rewind Vintage |
+| Fila | Disruptor II | $18 | White, Pink | Sole Exchange, Last Stop Outlet, Second Chances, Kura Tokyo, Summit Exchange, Rewind Vintage |

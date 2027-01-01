@@ -405,7 +405,60 @@ def trailsandal():
     pair(ps, "trailsandal", 2400, gap=.060)
 
 
-ALL = [boot, trailsandal, airmax, shox, foamposite, pods, cushion, slim, platform, wallabee, sheepskin, chelsea, boatshoe, foamrunner, maryjane, sandal]
+def ballet():
+    """Ballet flat: a thin sole, a deep round opening and a small bow on the edge."""
+    def sole(c):
+        stack(c, [(-.004, lambda t: TOE(t) * .3 / .009, ""), (.0006, .12, "outsole"), (.0012, .62, "outsole"), (.0008, 1.0, "sole"), (0, 1.2, "sole")])
+
+    def extra(c):
+        i = int(np.searchsorted(c.T, c.collar + .045))
+        x, z = float(c.X[i]), float(c.S[i] + c.H[i]) + .002
+        for sg in (1, -1):
+            line(c, [(x + .009 * math.sin(a), sg * (.002 + .008 * (1 - math.cos(a))), z + .0022 * math.sin(a / 2)) for a in np.linspace(0, 2 * PI, 15)], .0017, "trim", 6)
+            line(c, [(x, sg * .001, z), (x + .012, sg * .006, z - .001), (x + .022, sg * .009, z - .003)], .0016, "trim", 6)
+        line(c, [(x - .003, 0, z), (x + .003, 0, z + .001)], .0036, "trim", 7)
+    shoe("ballet", sole=sole, extra=extra, top=(.046, .050, .044, .037, .033, .032, .034, .036, .032, .022), collar=.64, laces=0, apron=True, open_w=.62, flare=.001,
+         sole_h=(.010, .010, .009, .008, .008, .008, .008, .008, .008, .009), width=(.027, .031, .031, .029, .029, .035, .041, .039, .030, .010))
+
+
+def toeshoe():
+    """Barefoot shoe with a pocket for every toe."""
+    def sole(c):
+        stack(c, [(-.003, lambda t: TOE(t) * .2 / .007, ""), (.0008, .15, "outsole"), (.0016, .75, "outsole"), (.0012, 1.05, "outsole"), (0, 1.3, "outsole")])
+
+    def extra(c):
+        x0 = float(np.interp(.84, c.T, c.X))
+        # big toe on the inner side (-y here), then four smaller ones curling back
+        for y, r, ln, h in ((-.0285, .0125, .066, .016), (-.0095, .0094, .064, .0145), (.0065, .0088, .057, .014), (.0210, .0083, .048, .0135), (.0345, .0078, .037, .013)):
+            R = []
+            for k, a in enumerate(np.linspace(0, 1, 11)):
+                w = r * (1 if a < .72 else math.sqrt(max(.0, 1 - ((a - .72) / .28) ** 2)) * .999 + .001)
+                x = x0 - .012 + (ln + .013) * a
+                cz = h - .0015 * a
+                R.append([(x, y * (1 + .06 * a) + w * math.cos(q), cz + w * .92 * math.sin(q)) for q in np.linspace(0, 2 * PI, 23)[:-1]])
+            v, f = loft(np.array(R))
+            v = np.array(v)
+            v[:, 2] = np.maximum(v[:, 2], .0035)
+            put(c.parts, (v, f), "main", lambda q: np.c_[np.clip(.80 + (q[:, 0] - x0) * 2.4, 0, .99), np.clip((q[:, 2] - .004) / .024, 0, 1)])
+            # rubber cap under and over the tip
+            P = np.array(R[6:])
+            P = np.concatenate([P * 1.0], 0)
+            mid = P.mean(1, keepdims=True)
+            P = mid + (P - mid) * 1.07
+            P[:, :, 2] = np.clip(P[:, :, 2], .001, h)
+            put(c.parts, loft(P), "outsole")
+        # strap over the instep
+        A, B = [], []
+        for t, out in ((.40, A), (.50, B)):
+            i = int(np.searchsorted(c.T, t))
+            for a in np.linspace(.35, PI - .35, 15):
+                out.append((float(c.X[i]), (c.W[i] + .0015) * math.copysign(abs(math.cos(a)) ** .72, math.cos(a)), float(c.S[i]) + (c.H[i] + .0015) * math.sin(a) ** .82))
+        put(c.parts, loft(ribbon(np.array(A), np.array(B), .003, crown=.001, nu=5, out=(0, 0, 0))), "trim")
+    shoe("toeshoe", sole=sole, extra=extra, mirror=True, L=.235, top=(.058, .062, .056, .048, .046, .044, .038, .032, .028, .022), collar=.34, laces=0, apron=True, open_w=.64, flare=.001,
+         sole_h=(.008, .008, .008, .007, .007, .007, .007, .007, .007, .007), width=(.028, .032, .032, .031, .032, .037, .043, .045, .042, .030))
+
+
+ALL = [ballet, toeshoe, boot, trailsandal, airmax, shox, foamposite, pods, cushion, slim, platform, wallabee, sheepskin, chelsea, boatshoe, foamrunner, maryjane, sandal]
 
 if __name__ == "__main__":
     cli(ALL, __file__)

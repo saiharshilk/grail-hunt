@@ -3,6 +3,7 @@ import { DESIGNER_BRANDS } from './packs/designer-brands';
 import { EVERYDAY_BRANDS } from './packs/everyday-brands';
 import { FASHION_BRANDS } from './packs/fashion-brands';
 import { FRESH_BRANDS } from './packs/fresh-brands';
+import { FINDS_BRANDS } from './packs/finds-brands';
 import { ICONS_BRANDS } from './packs/icons-brands';
 import { IMPORTS_BRANDS } from './packs/imports-brands';
 import { STREET_BRANDS } from './packs/street-brands';
@@ -106,7 +107,7 @@ const list: Brand[] = [
   b('moncler', 'Moncler', 'grail', '#ffffff', '#1c2f5e', 'futura', ['Italy', 'Romania'], 'MONCLER', 'GRENOBLE'),
   b('fendi', 'Fendi', 'grail', '#f3c53a', '#1a1a1a', 'heavy', ['Italy'], 'FENDI', 'ROMA'),
   b('bottega', 'Bottega Veneta', 'grail', '#3b2a1e', '#e6dcc8', 'futuraLight', ['Italy'], 'BOTTEGA VENETA'),
-  ...DESIGNER_BRANDS, ...STREET_BRANDS, ...EVERYDAY_BRANDS, ...FRESH_BRANDS, ...FASHION_BRANDS, ...IMPORTS_BRANDS, ...ICONS_BRANDS,
+  ...DESIGNER_BRANDS, ...STREET_BRANDS, ...EVERYDAY_BRANDS, ...FRESH_BRANDS, ...FASHION_BRANDS, ...IMPORTS_BRANDS, ...ICONS_BRANDS, ...FINDS_BRANDS,
 ];
 export const BRANDS: Record<string, Brand> = Object.fromEntries(list.map((x) => [x.id, x]));
 export const BRAND_LIST = list;
